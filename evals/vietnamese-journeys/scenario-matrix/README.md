@@ -1,5 +1,7 @@
 # 120 tình huống tìm kiếm tiếng Việt
 
+Bộ tự soạn này giúp phát hiện lỗi kỹ thuật lặp lại. [Đánh giá chất lượng bằng câu hỏi tiếng Việt có nguồn công khai](../public-web/KET_QUA.md)
+
 ## Tìm theo mã, số đo, ngày giờ và trích dẫn
 
 Ngày 27/11/2026, bản `6764783` chạy lại cùng 120 câu trên 122 ghi chú tự soạn. Trong 13 câu từng trượt khi dùng BGE, chỉ L05 có ghi chú đúng trong năm ứng viên đầu. Mười câu thiếu ứng viên vì cách ghi giá trị hoặc vì câu hỏi có thêm từ mà ghi chú không dùng. PostgreSQL nay tìm theo phần văn bản còn lại và đối chiếu mã, số, đơn vị hay trích dẫn ngay trong nguồn trước khi phân trang. BGE tiếp tục xếp lại tối đa năm mục ở lượt **Tìm gần đúng**. [Mã chọn ứng viên](../../../apps/backend/search/structured.py) · [Đối chứng với dữ liệu riêng](../../../apps/backend/search/test_structured_lookup.py)

@@ -1,5 +1,7 @@
 # Thử mở rộng ứng viên khi bấm Tìm gần đúng
 
+Các số liệu trên trang này dùng 400 câu tự soạn, hiện phục vụ kiểm thử hồi quy. [Đánh giá mới trên câu hỏi tiếng Việt có nguồn công khai](../public-web/KET_QUA.md)
+
 ## Kết quả phép thử chính
 
 Ngày 27/11/2026, bản `f6c7a21` được đối chiếu với backend `f62b32c` qua API có đăng nhập, trên Windows với PostgreSQL và BGE chạy thật trên CPU. Cả 520 phản hồi mặc định trùng nguyên JSON, gồm thứ tự, đoạn trích, điểm, con trỏ và trạng thái nút. Phương án thử tắt sẵn.

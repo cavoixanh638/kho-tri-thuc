@@ -1,5 +1,7 @@
 # Trích bằng chứng khi bấm Tìm gần đúng
 
+Trang này lưu phép thử trên dữ liệu tự soạn. [Kết quả đo lại trên câu hỏi tiếng Việt có nguồn công khai](../public-web/KET_QUA.md)
+
 Trên bộ 400 câu, bộ đọc cục bộ tăng số câu tìm đúng từ **235 lên 256**. Trong 33 câu của cả ba bộ mà ghi chú đủ căn cứ trả lời **Không**, ứng dụng trả đúng nhãn và đúng ghi chú 13 lần. Chỉ **2/33** lần phần nguyên văn hiển thị đủ để người đọc xác minh câu trả lời. Thử nghiệm tắt sẵn.
 
 ## Điểm tìm kiếm qua API của app

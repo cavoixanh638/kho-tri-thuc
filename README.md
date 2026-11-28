@@ -1,5 +1,7 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
+**Đánh giá tìm kiếm ngày 28/11/2026.** [Kết quả trên 604 câu hỏi tiếng Việt có nguồn công khai](evals/vietnamese-journeys/public-web/KET_QUA.md) · [Nguồn câu hỏi và cách đưa tài liệu vào kho thử](evals/vietnamese-journeys/public-web/README.md)
+
 **Bản thử Windows ngày 26/11/2026.** Nhập điều còn nhớ vào ô tìm kiếm và chọn **Tìm gần đúng** khi có gợi ý. [Mở kho thử 36 ghi chú tiếng Việt](evals/vietnamese-journeys/README-browser.md) · [Kiểm thử dấu tiếng Việt, mã gần giống và ghi chú dễ nhầm](docs/CURRENT_STATE.md#kiem-thu-tim-kiem-20261126) · [Kết quả tìm theo trí nhớ](evals/vietnamese-journeys/README.md#tim-theo-tri-nho)
 
 **Kế hoạch hiện hành: V4.7 (18/11/2026) — tiếp nhận tức thì, tự tổ chức và bảo toàn lịch sử; PostgreSQL đã chốt.**

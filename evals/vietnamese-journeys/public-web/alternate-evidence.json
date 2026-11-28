@@ -1,0 +1,405 @@
+{
+  "corpus_sha256": "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301",
+  "protocol": "Mô hình đọc lại toàn bộ ghi chú đã hiện ở các câu trượt mã nguồn của cách ba cộng hai. Đối chiếu chủ thể, điều kiện, đối tượng và nội dung đáp án. Loại những trường hợp chỉ suy ra gián tiếp hoặc phải mở tài liệu khác. Đánh giá bổ sung sau phép đo, chưa được người dùng chấm độc lập.",
+  "cases_reviewed": 61,
+  "candidate_cards_reviewed": 222,
+  "counts": {
+    "du_y": 9,
+    "thieu_dieu_kien": 45,
+    "sai_chu_de": 3,
+    "chua_chac": 4
+  },
+  "counts_by_source": {
+    "rhe": 56,
+    "xquad": 2,
+    "review": 2,
+    "faq": 1
+  },
+  "cases": [
+    {
+      "id": "faq-bag",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "FAQ cùng thư viện chỉ giải thích cách vào cửa. Các thẻ còn lại dẫn sang địa điểm, vật dụng hay quy trình khác."
+    },
+    {
+      "id": "review-test-foody_2793",
+      "judgment": "sai_chu_de",
+      "alternative_notes": [],
+      "why": "Các thẻ dẫn sang món bánh tráng khác, bánh mì hoặc món tráng miệng. Không thấy thành phần của đúng bì bánh tráng."
+    },
+    {
+      "id": "review-train-foody_1270",
+      "judgment": "sai_chu_de",
+      "alternative_notes": [],
+      "why": "Cả năm thẻ là đánh giá món khác. Không có căn cứ về món mì bò hoặc sợi mì trụng chưa chín."
+    },
+    {
+      "id": "rhe-test-1372",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-68652e2e8cae9f0bb5"
+      ],
+      "why": "Điều 22 nêu thẩm quyền thu hồi văn bằng của trường và các căn cứ thu hồi, gồm cả gian lận khi làm khóa luận tốt nghiệp. Có đủ căn cứ trả lời Có."
+    },
+    {
+      "id": "rhe-test-1670",
+      "judgment": "chua_chac",
+      "alternative_notes": [],
+      "why": "Điều 8 yêu cầu xét cơ sở thực tập bên ngoài khi thẩm định ngành. Có thể suy ra ví dụ thực tập bên ngoài, nhưng đoạn này không quy định hoạt động nào được tổ chức ngoài trường. Giữ riêng trường hợp suy ra gián tiếp này."
+    },
+    {
+      "id": "rhe-test-2771",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 6 chỉ nêu thời gian tối đa của riêng chương trình ĐH-ThS và thời điểm bắt đầu tính thời gian học. Các ghi chú khác nói về khóa luận, điểm hoặc đảm bảo chất lượng; không nêu cơ sở xác định thời gian đào tạo theo học phần và khối lượng tích lũy."
+    },
+    {
+      "id": "rhe-test-2965",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Mốc 36 tháng ở Điều 6 thuộc chương trình đại học–thạc sĩ. Các thẻ khác dẫn điều khoản hoặc nói về trạm đào tạo từ xa. Không có giới hạn gấp đôi thời gian thiết kế cho chương trình từ xa."
+    },
+    {
+      "id": "rhe-test-3762",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 12 yêu cầu cung cấp học liệu điện tử và đăng bài giảng lên hệ thống công nghệ thông tin. Không có tên hệ thống UIT-Elearning mà câu hỏi cần."
+    },
+    {
+      "id": "rhe-test-3949",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 13 nêu trách nhiệm của sinh viên khi học trực tuyến; Điều 15 nói về sinh viên và cố vấn học tập. Chưa có ghi chú giao nhiệm vụ tuyên truyền, định hướng ấy cho Phòng Công tác Sinh viên."
+    },
+    {
+      "id": "rhe-test-4063",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 5 cho phép Hiệu trưởng quyết định đổi phương thức dạy-học trong tình huống đặc biệt như thiên tai, dịch bệnh; Điều 2 chỉ định nghĩa phương thức. Không ghi việc chuyển đổi phải linh hoạt và không làm gián đoạn đào tạo như đáp án."
+    },
+    {
+      "id": "rhe-test-4559",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Thấy trách nhiệm của Văn phòng các Chương trình đặc biệt và quy trình thi theo hình thức. Thiếu quyền lập kế hoạch thi riêng theo chương trình."
+    },
+    {
+      "id": "rhe-test-4595",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 2 có nêu người chỉ đạo công tác thi, nhưng không nêu tình huống lộ đề. Đình chỉ tuyển sinh mở ngành ở thẻ khác là một quyết định khác."
+    },
+    {
+      "id": "rhe-test-4801",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 13 yêu cầu sinh viên ghi họ tên và mã số trên giấy thi, giấy nháp; không nói giấy phải có chữ ký, họ tên của toàn bộ cán bộ coi thi. Các ghi chú còn lại chỉ nói xử lý vi phạm hoặc lưu trữ hồ sơ thi."
+    },
+    {
+      "id": "rhe-test-5540",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các thẻ nói về nội quy của người dự thi và việc xin thôi học. Chúng thiếu chế tài đối với sinh viên không tham gia công tác thi nhưng thi hộ, phát tán đề hoặc gây rối."
+    },
+    {
+      "id": "rhe-test-5625",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 21 quy định nơi lưu theo từng loại hồ sơ thi và phân trách nhiệm giữa Khoa, Phòng Đào tạo Đại học cùng các bên khác. Điều 25 là hồ sơ đào tạo từ xa. Chưa đủ căn cứ cho trách nhiệm chung của đơn vị quản lý môn học đối với hồ sơ thi của tất cả sinh viên."
+    },
+    {
+      "id": "rhe-test-6306",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các ghi chú chỉ phân biệt quyết định mở một ngành với quy định chung và dẫn số hiệu. Chưa xác định được chức danh người ban hành quy định."
+    },
+    {
+      "id": "rhe-test-6359",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-4b2da8bf2c6d2e4403"
+      ],
+      "why": "Điều 3 định nghĩa đơn vị chuyên môn phụ trách trình độ đại học hoặc sau đại học. Có đủ bốn dạng đơn vị thuộc Trường và điều kiện được Hiệu trưởng giao nhiệm vụ đào tạo."
+    },
+    {
+      "id": "rhe-test-6596",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 10 xác nhận có học phần ngoài giờ hành chính nhưng chỉ nêu cần Hiệu trưởng chấp thuận; Điều 4 nói về học phí ngoài giờ. Các ghi chú không nêu lợi ích nâng tỷ lệ tốt nghiệp hay tốt nghiệp đúng hạn."
+    },
+    {
+      "id": "rhe-test-6743",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Nhiều đoạn dùng các tên chương trình chuẩn, đại trà hoặc chính quy đại trà khi nói về một chương trình cụ thể. Không đoạn nào giải thích tên gọi chung mà câu hỏi yêu cầu."
+    },
+    {
+      "id": "rhe-test-6758",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các Điều 10 và 12 có mô tả nhiệm vụ của giảng viên, trợ giảng và phân công giảng dạy; quy trình còn lại chủ yếu nói về báo nghỉ, thay người dạy. Không có ghi chú nào nêu đầy đủ trách nhiệm trong việc tổ chức dạy ngoài giờ hành chính như đáp án."
+    },
+    {
+      "id": "rhe-test-7098",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-28f615b56e6f901b71"
+      ],
+      "why": "Điều 10 cho thấy cách xác định chương trình đại trà tương ứng khi chuyển khỏi chương trình chất lượng cao. Chấp nhận diễn đạt bằng trường hợp áp dụng."
+    },
+    {
+      "id": "rhe-test-7172",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-c2c26097a8a1fe3714"
+      ],
+      "why": "Điều 9 khoản 2 là nguồn khác xếp hạng 1, khớp cả nhóm chương trình, mục đích xét tốt nghiệp và ngưỡng N3."
+    },
+    {
+      "id": "rhe-test-749",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-5f826d2f05805a0717"
+      ],
+      "why": "Điều 14 khoản 2 nêu chứng chỉ phải được cấp chậm nhất 30 ngày kể từ ngày kết thúc khóa đào tạo hoặc bồi dưỡng nâng cao trình độ. Ghi chú trả lời trực tiếp thời điểm nhận chứng chỉ."
+    },
+    {
+      "id": "rhe-test-7783",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 12 nêu chuẩn ngoại ngữ cho giảng viên dạy chuyên môn bằng ngoại ngữ và cho trợ giảng. Hai thẻ còn lại nói về sinh viên và đơn vị phụ trách các môn ngoại ngữ. Tiêu chuẩn của cán bộ phụ trách đào tạo và hỗ trợ sinh viên chưa được nêu."
+    },
+    {
+      "id": "rhe-test-859",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 28 yêu cầu đánh số trang của sổ cấp bản sao. Điều 11 quy định số vào sổ gốc theo từng văn bằng, chứng chỉ. Chưa có quy tắc đánh số trang của chính sổ gốc."
+    },
+    {
+      "id": "rhe-test-8957",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 13 nêu nhiệm vụ của đơn vị quản lý đào tạo ngoại ngữ nhưng không định danh. Điều 3 có tên hai phòng tương ứng, song vai trò được nói đến ở đó là quản lý cấp văn bằng, chứng chỉ."
+    },
+    {
+      "id": "rhe-test-9507",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-192066a562fbc84ebe"
+      ],
+      "why": "Điều 31 nói rõ, căn cứ đề nghị của Trưởng khoa/bộ môn và Trưởng Phòng Đào tạo Đại học, Hiệu trưởng ra quyết định giao nhiệm vụ hướng dẫn khóa luận tốt nghiệp. Đây chính là nhiệm vụ được hỏi."
+    },
+    {
+      "id": "rhe-train-3318",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Có quy định về học phí, ứng xử trực tuyến và theo dõi học phần. Các đoạn thiếu quy định cụ thể của hệ đào tạo từ xa về nộp hồ sơ, lập kế hoạch học tập và chủ động liên hệ để được hỗ trợ."
+    },
+    {
+      "id": "rhe-train-3355",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 3 khoản 2 và 7 giao Phòng Đào tạo Đại học quản lý cấp phát, lưu hồ sơ văn bằng và nêu trách nhiệm lập sổ gốc nói chung. Trong các ghi chú đã hiện, Điều 2 về đào tạo từ xa chưa chỉ nơi giữ sổ của đúng chương trình này."
+    },
+    {
+      "id": "rhe-train-3392",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Hai thẻ nói cách công bố hình thức đánh giá và trọng số trong đề cương. Chúng thiếu nội dung cho phép thiết kế khác giáo dục chính quy để phù hợp với đào tạo từ xa."
+    },
+    {
+      "id": "rhe-train-4255",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-a4f9e29422bd59c79e"
+      ],
+      "why": "Điều 19 nêu điều kiện và cách xem xét chuyển ngành/chương trình theo quy chế hiện hành, gồm điều kiện trúng tuyển, năm học, tín chỉ, điểm và chấp thuận của các đơn vị quản lý. Nội dung này trực tiếp trả lời việc xin chuyển ngành được quy định ra sao."
+    },
+    {
+      "id": "rhe-train-4540",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-ffc7159fbd4a60a55d"
+      ],
+      "why": "Điều 10 nêu người học chưa tốt nghiệp bậc đại học nhưng dừng chương trình ĐH-ThS có thể hoàn tất phần học bậc đại học để được cấp bằng tốt nghiệp đại học. Ghi chú xác nhận loại bằng được nhận; phạm vi là trường hợp dừng chương trình."
+    },
+    {
+      "id": "rhe-train-6076",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các thẻ đề cập tín chỉ của người học hoặc nghiên cứu khoa học trong tiêu chuẩn giảng viên. Chúng thiếu quy định lấy giảng dạy và nghiên cứu khoa học làm hai chỉ tiêu đo khối lượng công tác."
+    },
+    {
+      "id": "rhe-train-6385",
+      "judgment": "chua_chac",
+      "alternative_notes": [],
+      "why": "Điều 5 xác định người quyết định mở ngành. Câu hỏi lại hỏi về định hướng và chủ trương chung. Có thể đoán đúng hai cấp quản lý từ thẻ này, nhưng thiếu câu khẳng định về chủ trương."
+    },
+    {
+      "id": "rhe-train-7522",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các thẻ nói về chương trình và việc dạy ngoại ngữ. Tên riêng bằng tiếng Anh của Chương trình Tiên tiến không xuất hiện."
+    },
+    {
+      "id": "rhe-train-7745",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Có nhắc đúng loại hoạt động nhưng thiếu giới hạn sĩ số. Con số 35 ở kết quả khác là số nhạc cụ."
+    },
+    {
+      "id": "rhe-train-8093",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Có đoạn nói về năng lực của sinh viên đại học nói chung, về chuẩn ngoại ngữ và về việc phát triển sinh viên xuất sắc. Không thẻ nào xác định đầy đủ các mặt được phát triển riêng cho chương trình tài năng."
+    },
+    {
+      "id": "rhe-train-8179",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 3 định nghĩa học phần tài năng theo mục tiêu tăng tương tác, tư duy phản biện và sáng tạo. Điều 2 nói về sinh viên chương trình tài năng và môn cốt lõi. Không ghi rằng các môn được chọn học riêng với nội dung tăng cường hoặc phần bổ sung như đáp án."
+    },
+    {
+      "id": "rhe-train-8307",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 8 mô tả chương trình chuẩn; Điều 2 định nghĩa chương trình đại trà; Điều 5 mô tả chương trình chất lượng cao. Không ghi rõ chương trình chuẩn là tên gọi khác của chương trình đại trà, nên các định nghĩa riêng này chưa chứng minh được quan hệ đồng nghĩa."
+    },
+    {
+      "id": "rhe-train-8383",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các ghi chú đề cập đăng ký môn ngoại ngữ, chuẩn quá trình hoặc mục tiêu học ngoại ngữ, nhưng không xác định các hình thức được tính là sử dụng ngoại ngữ trong quá trình học, như học môn bằng ngoại ngữ hoặc viết luận án bằng ngoại ngữ."
+    },
+    {
+      "id": "rhe-train-9630",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 31 cho phép học chuyên đề và dẫn người đọc đến chương trình đào tạo. Đoạn này thiếu điều kiện tổng số tín chỉ của các chuyên đề thay thế phải đạt ít nhất số tín chỉ khóa luận."
+    },
+    {
+      "id": "rhe-val-1556",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 3 khoản 7 yêu cầu thông tin chính xác và đối chiếu giấy khai sinh. Điều 17 yêu cầu ghi đủ họ tên của người ký văn bằng. Không có đoạn nào liệt kê họ, chữ đệm và tên của người được cấp trên chứng chỉ."
+    },
+    {
+      "id": "rhe-val-1971",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Hai điều khoản nói về tốt nghiệp và chứng chỉ ngoại ngữ. Không điều nào ràng buộc việc xét chương trình thứ hai với điều kiện tốt nghiệp chương trình thứ nhất."
+    },
+    {
+      "id": "rhe-val-2270",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Các ghi chú có bằng tốt nghiệp nhưng thiếu thông tin về bảng điểm đi kèm."
+    },
+    {
+      "id": "rhe-val-2954",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Có công thức giống đáp án nhưng điều kiện trong đoạn là kỳ hè. Không đủ bằng chứng cho hệ đào tạo từ xa."
+    },
+    {
+      "id": "rhe-val-3847",
+      "judgment": "sai_chu_de",
+      "alternative_notes": [],
+      "why": "Điều 3 và Điều 27 quy định quản lý văn bằng và thủ tục xin bản sao. Hai thẻ nói về đối chiếu thông tin cá nhân trên hồ sơ văn bằng, không quy định tiêu chuẩn ảnh đại diện hồ sơ học trực tuyến."
+    },
+    {
+      "id": "rhe-val-4185",
+      "judgment": "du_y",
+      "alternative_notes": [
+        "d-ceb9706b50d595367b",
+        "d-e0112ca301d27d5c08"
+      ],
+      "why": "Điều 20 về kết quả học tập, khoản 1–2, nêu cả kiểm tra và đánh giá môn học; Điều 20 về tổ chức đánh giá môn học, khoản 2–3, thể hiện hai hoạt động qua kiểm tra giữa kỳ và đánh giá theo đề cương."
+    },
+    {
+      "id": "rhe-val-4509",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 15 nói về công nhận và chuyển đổi tín chỉ ở đào tạo từ xa, văn bằng hai và liên thông; các điều khác nói về tiêu chuẩn giảng viên, trợ giảng hoặc xét tốt nghiệp. Không ghi điều kiện phải trúng tuyển ĐH-ThS trước khi đăng ký học phần thạc sĩ được công nhận."
+    },
+    {
+      "id": "rhe-val-5657",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 13 yêu cầu xuất trình giấy tờ cá nhân hợp lệ. Cả hai thẻ đều thiếu yêu cầu về trường cấp thẻ sinh viên."
+    },
+    {
+      "id": "rhe-val-5686",
+      "judgment": "chua_chac",
+      "alternative_notes": [],
+      "why": "Điều 11 bước 4a nói Phòng Đào tạo bàn giao vật tư cho đơn vị tổ chức thi. Điều 12 khoản 1 cho thấy cán bộ coi thi nhận vật tư tại đơn vị này. Điều 9 giao đơn vị tổ chức thi đóng gói đề theo phòng, nhưng bước chia toàn bộ vật tư cho từng phòng chỉ suy ra gián tiếp."
+    },
+    {
+      "id": "rhe-val-6337",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 6 có việc Phòng TTPC-ĐBCL phối hợp khảo sát nhu cầu và đối chiếu chương trình với cơ sở khác, nhưng không giao cho Phòng này cùng ĐVQL nhiệm vụ kiểm chứng, đối chiếu trong mở ngành. Các ghi chú khác nói về văn bằng hoặc thẩm định chung, không đủ xác định đúng đầu mối."
+    },
+    {
+      "id": "rhe-val-7643",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Hai đoạn giới thiệu chương trình đào tạo và cách gắn chương trình với một ngành. Chúng thiếu định nghĩa trong quy định về Chương trình Tiên tiến và điều kiện được ĐHQG-HCM cho phép triển khai."
+    },
+    {
+      "id": "rhe-val-7883",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 12 về tốt nghiệp tài năng có nhắc cả sinh viên, Khoa và Ban điều hành trong quy trình gia hạn. Đoạn này chưa xác lập ba nhóm thuộc phạm vi áp dụng chung. Các Điều 1 hiện lên thuộc quy định về khóa luận, ngoại ngữ hoặc chương trình chất lượng cao."
+    },
+    {
+      "id": "rhe-val-8080",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 9 nêu điều kiện tuyển và chuyển diện dự bị. Những đoạn về học bổng nói đến hoàn trả, chưa giải thích quyền học cùng chương trình và việc sinh viên dự bị không được hưởng học bổng tài năng."
+    },
+    {
+      "id": "rhe-val-9369",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 7 xếp Khoa, bộ môn và các đơn vị khác vào nhóm quản lý môn học. Điều 16 cũng dùng cách gọi Khoa/Bộ môn trong quản lý chấm thi. Chưa có căn cứ để xác định nghĩa riêng của Khoa trong quan hệ quản lý sinh viên."
+    },
+    {
+      "id": "rhe-val-953",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 3 khoản 7 và Điều 4 cho người học kiểm tra thông tin và yêu cầu cung cấp hồ sơ, đồng thời nêu yêu cầu chính xác, đầy đủ. Chưa xác nhận tính công khai của quá trình cấp phát nói chung."
+    },
+    {
+      "id": "rhe-val-9551",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 5 về khóa luận mô tả khâu xét đủ điều kiện, giao đề tài và giao cán bộ hướng dẫn trước khi làm. Điều 15 nói về nghĩa vụ học tập thông thường. Thiếu bước hoàn thành và nộp báo cáo cho Khoa đúng hạn sau khi được đồng ý."
+    },
+    {
+      "id": "rhe-val-9650",
+      "judgment": "chua_chac",
+      "alternative_notes": [],
+      "why": "Có đủ tên ba nhóm giảng dạy ở Điều 10 của Chương trình Tiên tiến. Chưa đủ căn cứ để khái quát danh sách này thành định nghĩa cán bộ giảng dạy áp dụng cho toàn trường."
+    },
+    {
+      "id": "rhe-val-9674",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Điều 16 khoản 3 nhắc thi giữa kỳ và cuối kỳ có lịch trên hệ thống. Khoản 7 chỉ nói cách nộp bảng điểm nếu một thành phần điểm được thi tập trung, chưa xác định rằng cả hai kỳ thi đều tập trung. Điều 11 và Điều 15 mô tả quy trình chuẩn bị hoặc hình thức thi."
+    },
+    {
+      "id": "xquad-571c8539dd7acb1400e4c0e5",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Đoạn Oxygen gần chủ đề nhất trả lời mốc sản xuất oxi lỏng, không nêu người sử dụng tên oxi lần đầu."
+    },
+    {
+      "id": "xquad-5733d4c8d058e614000b6353",
+      "judgment": "thieu_dieu_kien",
+      "alternative_notes": [],
+      "why": "Nguồn cùng bài cho mốc 1756 nhưng thiếu mốc kết thúc năm 1763."
+    }
+  ]
+}

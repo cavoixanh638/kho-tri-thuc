@@ -1,4 +1,4 @@
-"""Replay authenticated Vietnamese search and quote-evidence clicks on synthetic notes."""
+"""Replay authenticated Vietnamese search and quote-evidence clicks on an evaluation corpus."""
 
 import argparse
 import hashlib
@@ -96,6 +96,22 @@ def load_suite(suite):
         (f"quote-evidence/{path.name}" if path.parent == HERE else path.relative_to(JOURNEYS).as_posix()):
         file_sha(path) for path in files
     }
+
+
+def load_public_corpus(path):
+    digest = file_sha(path)
+    if digest != "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301":
+        raise ValueError("Rebuild the frozen public corpus with public-web/build.py")
+    data = read(path)
+    gold = {}
+    for case in data["cases"]:
+        if case["kind"] in {"yes", "no"}:
+            gold[case["id"]] = {"polarity": case["kind"], "evidence": [{
+                "source_id": case["reference_doc"], "field": "note", "excerpt": case["evidence"],
+            }]}
+        elif case["kind"] == "withheld":
+            gold[case["id"]] = {"polarity": "unknown", "evidence": []}
+    return data, gold, {"public-vi/corpus.json": digest}
 
 
 def guard_database(connection, *, lock=False):
@@ -202,7 +218,7 @@ def evidence_score(result, gold, items):
     return {"status": status, "verified_hits": inspected, "gold_pass": passed}
 
 
-def replay(data, gold, mode, meter):
+def replay(data, gold, mode, meter, page_limit=5):
     from catalog.models import Item
     from django.contrib.auth import get_user_model
     from django.db import connection, transaction
@@ -231,7 +247,7 @@ def replay(data, gold, mode, meter):
             key = case["id"]
             scope = scopes[key]
             client = sessions[scope.owner_id]
-            params = {"q": case["query"], "limit": 5}
+            params = {"q": case["query"], "limit": page_limit}
             params.update({name: str(getattr(scope, name)) for name in FILTERS if getattr(scope, name) is not None})
             default = search(client, params, ids)
             page = default["page"]
@@ -259,7 +275,9 @@ def replay(data, gold, mode, meter):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=SUITES, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--suite", choices=SUITES)
+    source.add_argument("--public-corpus", type=Path, help="604 published Vietnamese questions from public-web/build.py")
     parser.add_argument("--validate", action="store_true", help="Validate fixtures without PostgreSQL or models")
     parser.add_argument("--backend", type=Path, default=HERE.parents[2])
     parser.add_argument("--expected-source", default="HEAD")
@@ -272,9 +290,14 @@ def main():
     parser.add_argument("--energy", action="store_true", help="Record Windows RAPL energy for each click")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    data, gold, fixture_hashes = load_suite(args.suite)
+    if args.public_corpus:
+        data, gold, fixture_hashes = load_public_corpus(args.public_corpus)
+        suite_name, page_limit = "public-vi-604", 25
+    else:
+        data, gold, fixture_hashes = load_suite(args.suite)
+        suite_name, page_limit = args.suite, 5
     if args.validate:
-        print(f"{args.suite}: {len(data['items'])} items, {len(data['cases'])} cases, {len(gold)} answer labels")
+        print(f"{suite_name}: {len(data['items'])} items, {len(data['cases'])} cases, {len(gold)} answer labels")
         return
     if not (args.mode and args.bge and args.output):
         parser.error("Provide --mode, --bge and --output for a measurement")
@@ -335,7 +358,7 @@ def main():
             if meter is not None:
                 meter.read()
             emit({
-                "type": "metadata", "suite": args.suite, "mode": args.mode, "backend_source": commit,
+                "type": "metadata", "suite": suite_name, "page_limit": page_limit, "mode": args.mode, "backend_source": commit,
                 "backend_tree": tree, "fixtures": fixture_hashes, "runner_sha256": file_sha(Path(__file__)),
                 "cases": len(data["cases"]), "python": platform.python_version(), "platform": platform.platform(),
                 "postgres": connection.pg_version, "bge_revision": MODEL_REVISION,
@@ -346,7 +369,7 @@ def main():
                 "energy_helper_sha256": file_sha(HERE / "package_energy.py") if meter else None,
                 "energy_setup_error": meter.last_error if meter else None,
             })
-            for row in replay(data, gold, args.mode, meter):
+            for row in replay(data, gold, args.mode, meter, page_limit):
                 emit(row)
             emit({"type": "complete", "cases": len(data["cases"])})
     finally:

@@ -3,6 +3,8 @@
 **Ngày:** 15/11/2026 · **Theo:** `MASTER_PLAN.md` v4.7 và `ARCHITECTURE_AND_DATA.md` v4.7. **Đã chốt PostgreSQL** cho local/test/production; không dùng SQLite làm DB chính.  
 **Trạng thái tại baseline 18/11/2026:** chưa có app, môi trường hay runtime test PASS; **trạng thái cập nhật duy nhất** được theo dõi ở [CURRENT_STATE.md](CURRENT_STATE.md). Checklist ở đây là tiêu chí nghiệm thu, không tự chứng minh PASS.
 
+Khi nghiệm thu chất lượng tìm kiếm tiếng Việt, sử dụng [bộ câu hỏi có nguồn và đáp án đối chiếu](../evals/vietnamese-journeys/public-web/README.md). Ghi riêng số câu tìm thấy tài liệu trong năm mục đầu, số câu vẫn có gợi ý khi thiếu tài liệu, và khả năng đưa ra căn cứ cho câu có đáp án **Không**. Các ca tự soạn tiếp tục kiểm tra hồi quy chức năng.
+
 ## 0. Chuẩn bị repository trước KT-001 — hoàn thành ở cấp tài liệu
 
 | Đầu việc | Kết quả kiểm tra | Ranh giới |
