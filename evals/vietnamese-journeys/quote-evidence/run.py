@@ -100,18 +100,26 @@ def load_suite(suite):
 
 def load_public_corpus(path):
     digest = file_sha(path)
-    if digest != "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301":
-        raise ValueError("Rebuild the frozen public corpus with public-web/build.py")
+    releases = {
+        "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301": "public-vi",
+        "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec": "public-1000",
+    }
+    if digest not in releases:
+        raise ValueError("Rebuild a frozen published corpus with public-web/build.py or public-1000/build.py")
     data = read(path)
     gold = {}
     for case in data["cases"]:
         if case["kind"] in {"yes", "no"}:
-            gold[case["id"]] = {"polarity": case["kind"], "evidence": [{
-                "source_id": case["reference_doc"], "field": "note", "excerpt": case["evidence"],
-            }]}
+            if "evidence" in case:
+                gold[case["id"]] = {"polarity": case["kind"], "evidence": [{
+                    "source_id": case["reference_doc"], "field": "note", "excerpt": case["evidence"],
+                }]}
+            else:
+                # These FAQs label the source and polarity, without a graded minimal supporting quote.
+                gold[case["id"]] = {"polarity": case["kind"], "evidence": [], "passage_only": True}
         elif case["kind"] == "withheld":
             gold[case["id"]] = {"polarity": "unknown", "evidence": []}
-    return data, gold, {"public-vi/corpus.json": digest}
+    return data, gold, {f"{releases[digest]}/corpus.json": digest}
 
 
 def guard_database(connection, *, lock=False):
@@ -213,7 +221,7 @@ def evidence_score(result, gold, items):
     passed = None
     if polarity == "unknown":
         passed = status == "checked" and not result["result_ids"]
-    elif polarity:
+    elif polarity and not gold.get("passage_only"):
         passed = bool(top and top["answer"] == polarity and top["verbatim"] and top["matched_gold_anchors"])
     return {"status": status, "verified_hits": inspected, "gold_pass": passed}
 
@@ -277,7 +285,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--suite", choices=SUITES)
-    source.add_argument("--public-corpus", type=Path, help="604 published Vietnamese questions from public-web/build.py")
+    source.add_argument("--public-corpus", type=Path, help="Frozen published Vietnamese QA corpus (604 or 1,000 questions)")
     parser.add_argument("--validate", action="store_true", help="Validate fixtures without PostgreSQL or models")
     parser.add_argument("--backend", type=Path, default=HERE.parents[2])
     parser.add_argument("--expected-source", default="HEAD")
@@ -292,7 +300,7 @@ def main():
     args = parser.parse_args()
     if args.public_corpus:
         data, gold, fixture_hashes = load_public_corpus(args.public_corpus)
-        suite_name, page_limit = "public-vi-604", 25
+        suite_name, page_limit = f"public-vi-{len(data['cases'])}", 25
     else:
         data, gold, fixture_hashes = load_suite(args.suite)
         suite_name, page_limit = args.suite, 5

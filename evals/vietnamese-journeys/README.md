@@ -1,6 +1,6 @@
 # Đo khả năng xếp nhóm và tìm lại ghi chú tiếng Việt
 
-Để đánh giá chất lượng tìm kiếm, dùng [604 câu hỏi tiếng Việt có nguồn công khai](public-web/README.md). Mỗi câu có đáp án đối chiếu và địa chỉ nguồn. Các bộ tự soạn bên dưới được giữ để phát hiện lỗi kỹ thuật lặp lại và đối chiếu những phép thử cũ.
+Có hai bộ câu hỏi tiếng Việt lấy từ nguồn công khai. Mỗi bộ dùng một kho ghi chú riêng, có đáp án và vị trí đối chiếu cho từng câu. Các bộ tự soạn bên dưới dùng để phát hiện lỗi kỹ thuật lặp lại. [1.000 câu bổ sung](public-1000/README.md) · [604 câu đã đo trước đó](public-web/README.md)
 
 Vietnamese Embedding v2 và bộ xếp hạng lại BGE đã được chạy thử bằng CPU trên bộ 120 ca. [So sánh ba cấu hình trên Windows](semantic-pilot/README.md)
 

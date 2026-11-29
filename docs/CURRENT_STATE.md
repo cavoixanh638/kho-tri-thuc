@@ -2,6 +2,8 @@
 
 ## Đánh giá tìm kiếm bằng câu hỏi tiếng Việt đã công bố
 
+Ngày 29/11/2026, Kho Tri Thức có thêm 1.000 câu được đối chiếu với bốn nguồn công khai. Kho thử mới gồm 940 ghi chú. Trong năm mục đầu, tìm mặc định đưa đúng nguồn ở 392/940 câu, bấm **Tìm gần đúng** khi có nút đạt 714/940, dùng QLVB đạt 896/940 và giữ ba mục của app rồi bổ sung hai mục đạt 866/940. Trong 60 câu đã rút tài liệu chứa đáp án, số câu vẫn có gợi ý lần lượt là 9, 50, 60 và 60. [Báo cáo trên 1.000 câu](../evals/vietnamese-journeys/public-1000/KET_QUA.md) · [Cách dựng lại bộ thử](../evals/vietnamese-journeys/public-1000/README.md)
+
 Ngày 28/11/2026, bộ đánh giá chất lượng đã thay toàn bộ 604 câu tự soạn bằng câu tiếng Việt có nguồn đối chiếu. Kho dùng chung có 451 ghi chú. Có 568 câu tìm được căn cứ trong kho và 36 câu đã chủ động bỏ tài liệu chứa đáp án. Các kết quả lịch sử dưới đây vẫn dùng được để phát hiện lỗi kỹ thuật lặp lại. Khi đánh giá khả năng tìm lại tài liệu có nguồn, dùng [kết quả trên bộ 604 câu thay thế](../evals/vietnamese-journeys/public-web/KET_QUA.md).
 
 Trong năm mục đầu, mặc định tìm đúng tài liệu gốc ở **316/568 câu**. Bấm **Tìm gần đúng** khi có nút đạt **429/568**. Quy trình thử giữ ba mục rồi bổ sung hai mục từ QLVB đạt **507/568**. Khi soát thêm toàn bộ 61 câu trượt mã tài liệu, có chín câu chứa một đoạn khác đủ căn cứ. Cách này vẫn gợi ý ở **36/36** câu đã bỏ nguồn. Bật bộ đọc Qwen giữ mức **429/568**, chỉ **2/29** câu có đáp án Không hiện đúng nhãn và trích dẫn đủ ý. Các phép đo này chưa sử dụng câu hỏi lấy từ kho riêng của người dùng.
