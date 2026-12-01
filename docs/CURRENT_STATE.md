@@ -2,6 +2,8 @@
 
 ## Đánh giá tìm kiếm bằng câu hỏi tiếng Việt đã công bố
 
+Ngày 01/12/2026, thử cho người dùng bấm **Tìm nguồn khác** cả ở trang đã có kết quả. Danh sách ghép của app và QLVB đưa đúng ghi chú vào năm mục đầu ở **911/940** câu, tăng **19** so với quy trình cũ. Khi mở rộng, cả **60/60** câu đã rút nguồn vẫn nhận gợi ý. Một phép thử khác cho hai ghi chú mới tranh vị trí cuối. Cách đó tìm thêm **17** câu ở bộ phát triển và **0** câu ở bộ 1.000, mất thêm trung bình **0,51 giây/lượt**. Thao tác người dùng được mô phỏng theo bản ghi của app. [Kết quả, 29 câu còn trượt và dữ liệu để kiểm tra lại](../evals/vietnamese-journeys/public-fusion/HOI_Y_TIM_NGUON.md)
+
 Ngày 01/12/2026, phép thử đọc lại một đoạn ngắn ở các trang chưa đủ căn cứ nâng số câu đúng trong năm mục từ **821 lên 839/940**. Số câu vẫn nhận gợi ý khi đã rút nguồn tăng từ **5 lên 7/60**. Trong 33 gợi ý được thêm, 18 trúng ghi chú gốc. Cả 18 nguồn này vốn đã có trong danh sách người dùng có thể mở thêm. [Kết quả thử đoạn gợi ý và thời gian chờ](../evals/vietnamese-journeys/public-fusion/DOAN_GOI_Y.md)
 
 Ngày 01/12/2026, đã đối chiếu lại phép thử ghép kết quả của app và QLVB bằng BGE. Trên bộ 1.000, quy trình thử cho bấm **Tìm gần đúng** cả ở trang trống và lọc theo độ tin cậy tìm đúng trong năm mục ở **821/940** câu, còn gợi ý ở **5/60** câu đã rút nguồn. Với nút hiện tại của app, các số tương ứng là **714/940** và **50/60**. Nếu người dùng mở cả danh sách có điểm thấp, quy trình thử đạt **892/940** và hiện gợi ý ở **60/60** câu đã rút nguồn. Đây là kết quả mô phỏng thao tác bật nút trên hai bộ truy vấn đã chạy thật. [Báo cáo, thời gian chờ và dữ liệu kiểm lại](../evals/vietnamese-journeys/public-fusion/KET_QUA.md)

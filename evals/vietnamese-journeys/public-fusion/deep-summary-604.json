@@ -39,6 +39,19 @@
     ],
     "lost": []
   },
+  "versus_previous": {
+    "gained": 32,
+    "lost": 1
+  },
+  "gained_by_nomination": {
+    "whole_corpus": 7,
+    "top25_union": 10
+  },
+  "remaining_supported_misses": {
+    "in_top25_but_not_nominated": 9,
+    "outside_both_top25_and_not_nominated": 4,
+    "inside_original_pool": 2
+  },
   "groups": {
     "dataset/xquad": {
       "hit1": 164,
@@ -168,6 +181,19 @@
       "gained": 1,
       "lost": 0
     }
+  },
+  "paired_bootstrap_95": {
+    "reference_groups": 451,
+    "replicates": 10000,
+    "seed": 20261201,
+    "vs_universal_pp": [
+      1.7361,
+      4.4643
+    ],
+    "vs_previous_pp": [
+      3.5906,
+      7.4733
+    ]
   },
   "additional_time_ms": {
     "n": 604,

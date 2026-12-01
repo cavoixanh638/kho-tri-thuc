@@ -5,10 +5,25 @@ from collections import Counter, defaultdict
 from math import isclose, isfinite, sqrt
 from pathlib import Path
 
+import numpy as np
+
 from encode_pool import keyed, read, sha
 from passage_index import PassageIndex
 from passage_rescue import metrics, timings
 from replay import HERE, load_benchmark, reranked, write
+
+
+def paired_intervals(clusters):
+    values = np.array([clusters[k] for k in sorted(clusters)], dtype=np.int64)
+    rng = np.random.Generator(np.random.PCG64(20261201))
+    samples = []
+    for _ in range(100):
+        chosen = rng.integers(len(values), size=(100, len(values)))
+        totals = values[chosen].sum(axis=1)
+        samples.append(100 * totals[:, 1:] / totals[:, :1])
+    bounds = np.percentile(np.concatenate(samples), [2.5, 97.5], axis=0)
+    return {"reference_groups": len(values), "replicates": 10000, "seed": 20261201,
+            "vs_universal_pp": bounds[:, 0].round(4).tolist(), "vs_previous_pp": bounds[:, 1].round(4).tolist()}
 
 
 def verify(path, corpus_path, signals_path, old_path):
@@ -26,6 +41,10 @@ def verify(path, corpus_path, signals_path, old_path):
         raise ValueError("Mismatched question IDs")
     counts = Counter()
     paired = {"gained": [], "lost": []}
+    gains_by_route = Counter()
+    missed = Counter()
+    versus_previous = Counter(gained=0, lost=0)
+    clusters = defaultdict(lambda: [0, 0, 0])
     grouped = defaultdict(Counter)
     for case, signal in cases:
         key = case["id"]
@@ -65,8 +84,27 @@ def verify(path, corpus_path, signals_path, old_path):
         if row["selected"] != chosen or row["page"] != new:
             raise ValueError(f"Different displayed results for {key}")
         before, after = metrics(case, old), metrics(case, new)
+        accepted = set(case["accept"])
+        previous_hit = bool(accepted.intersection(original[key]["previous"]))
+        versus_previous.update(gained=int(after["hit5"] > previous_hit), lost=int(after["hit5"] < previous_hit))
+        if accepted:
+            group = clusters[case["reference_doc"]]
+            group[0] += 1
+            group[1] += after["hit5"] - before["hit5"]
+            group[2] += after["hit5"] - previous_hit
         if before["hit5"] != after["hit5"]:
             paired["gained" if after["hit5"] else "lost"].append(key)
+            if after["hit5"]:
+                gains_by_route[next(route for route, doc in nominees if doc == chosen)] += 1
+        if accepted and not after["hit5"]:
+            if accepted.intersection(signal["ids"]):
+                missed["inside_original_pool"] += 1
+            elif any(doc in accepted for _, doc in nominees):
+                missed["nominated_but_did_not_make_page"] += 1
+            elif accepted.intersection(priors):
+                missed["in_top25_but_not_nominated"] += 1
+            else:
+                missed["outside_both_top25_and_not_nominated"] += 1
         for bucket in (counts, grouped["dataset/" + case["dataset"]], grouped["kind/" + case["kind"]]):
             bucket.update(after)
             bucket.update(baseline_hit5=before["hit5"], changed=int(new != old), pairs=len(nominees),
@@ -78,9 +116,11 @@ def verify(path, corpus_path, signals_path, old_path):
             raise ValueError(f"Mismatched published total for {name}")
     if counts["pairs"] != tally["candidate_pairs"]:
         raise ValueError("Mismatched number of scored candidates")
-    latency = timings([r["lookup_ms"] + r["model_ms"] for r in rows.values()])
+    latency = timings([round(r["lookup_ms"] + r["model_ms"], 3) for r in rows.values()])
     return {"corpus_sha256": sha(corpus_path), "deep_receipt_sha256": sha(path), "counts": counts,
-            "paired_question_ids": paired, "groups": grouped, "additional_time_ms": latency}
+            "paired_question_ids": paired, "versus_previous": versus_previous,
+            "gained_by_nomination": gains_by_route, "remaining_supported_misses": missed,
+            "groups": grouped, "paired_bootstrap_95": paired_intervals(clusters), "additional_time_ms": latency}
 
 
 if __name__ == "__main__":
