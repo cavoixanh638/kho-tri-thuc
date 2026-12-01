@@ -2,6 +2,8 @@
 
 ## Đánh giá tìm kiếm bằng câu hỏi tiếng Việt đã công bố
 
+Ngày 01/12/2026, đã đối chiếu lại phép thử ghép kết quả của app và QLVB bằng BGE. Trên bộ 1.000, quy trình thử cho bấm **Tìm gần đúng** cả ở trang trống và lọc theo độ tin cậy tìm đúng trong năm mục ở **821/940** câu, còn gợi ý ở **5/60** câu đã rút nguồn. Với nút hiện tại của app, các số tương ứng là **714/940** và **50/60**. Nếu người dùng mở cả danh sách có điểm thấp, quy trình thử đạt **892/940** và hiện gợi ý ở **60/60** câu đã rút nguồn. Đây là kết quả mô phỏng thao tác bật nút trên hai bộ truy vấn đã chạy thật. [Báo cáo, thời gian chờ và dữ liệu kiểm lại](../evals/vietnamese-journeys/public-fusion/KET_QUA.md)
+
 Ngày 29/11/2026, Kho Tri Thức có thêm 1.000 câu được đối chiếu với bốn nguồn công khai. Kho thử mới gồm 940 ghi chú. Trong năm mục đầu, tìm mặc định đưa đúng nguồn ở 392/940 câu, bấm **Tìm gần đúng** khi có nút đạt 714/940, dùng QLVB đạt 896/940 và giữ ba mục của app rồi bổ sung hai mục đạt 866/940. Trong 60 câu đã rút tài liệu chứa đáp án, số câu vẫn có gợi ý lần lượt là 9, 50, 60 và 60. [Báo cáo trên 1.000 câu](../evals/vietnamese-journeys/public-1000/KET_QUA.md) · [Cách dựng lại bộ thử](../evals/vietnamese-journeys/public-1000/README.md)
 
 Ngày 28/11/2026, bộ đánh giá chất lượng đã thay toàn bộ 604 câu tự soạn bằng câu tiếng Việt có nguồn đối chiếu. Kho dùng chung có 451 ghi chú. Có 568 câu tìm được căn cứ trong kho và 36 câu đã chủ động bỏ tài liệu chứa đáp án. Các kết quả lịch sử dưới đây vẫn dùng được để phát hiện lỗi kỹ thuật lặp lại. Khi đánh giá khả năng tìm lại tài liệu có nguồn, dùng [kết quả trên bộ 604 câu thay thế](../evals/vietnamese-journeys/public-web/KET_QUA.md).
