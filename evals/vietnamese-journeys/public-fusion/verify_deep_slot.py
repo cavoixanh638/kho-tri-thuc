@@ -1,0 +1,91 @@
+"""Reconstruct the two nominations and the published fifth-place decision from saved logits."""
+
+import argparse
+from collections import Counter, defaultdict
+from math import isclose, isfinite, sqrt
+from pathlib import Path
+
+from encode_pool import keyed, read, sha
+from passage_index import PassageIndex
+from passage_rescue import metrics, timings
+from replay import HERE, load_benchmark, reranked, write
+
+
+def verify(path, corpus_path, signals_path, old_path):
+    corpus, _, cases = load_benchmark(corpus_path, signals_path)
+    receipt = read(path)
+    if (receipt["runner_sha256"] != sha(HERE / "deep_slot.py") or receipt["index_sha256"] != sha(HERE / "passage_index.py")
+            or receipt["corpus_sha256"] != sha(corpus_path) or receipt["signals_sha256"] != sha(signals_path)
+            or receipt["rows_sha256"] != sha(old_path)
+            or receipt["settings"] != {"rank_depth": 25, "page_size": 5, "replacement_margin": 1.0, "min_append_logit": -2.0}):
+        raise ValueError("The receipt does not match the frozen rule or inputs")
+    index = PassageIndex(corpus["items"])
+    rows = keyed(receipt["rows"])
+    original = keyed(read(old_path)["rows"])
+    if original.keys() != rows.keys() or rows.keys() != {case["id"] for case, _ in cases}:
+        raise ValueError("Mismatched question IDs")
+    counts = Counter()
+    paired = {"gained": [], "lost": []}
+    grouped = defaultdict(Counter)
+    for case, signal in cases:
+        key = case["id"]
+        row = rows[key]
+        old = reranked(signal, 1, 1)
+        if row["baseline"] != old or original[key]["universal"] != old:
+            raise ValueError(f"Different baseline for {key}")
+        priors = defaultdict(float)
+        for system in (signal["app"], signal["qlvb"]):
+            for rank, doc in enumerate(system[:25], 1):
+                priors[doc] += 1 / sqrt(rank)
+        matches = index.search(case["query"].strip())
+        outsiders = [doc for doc in matches if doc not in signal["ids"]]
+        local = next((doc for doc in outsiders if doc in priors), None)
+        global_doc = next((doc for doc in outsiders if doc != local), None)
+        nominees = [(route, doc) for route, doc in (("top25_union", local), ("whole_corpus", global_doc)) if doc]
+        if [(entry["route"], entry["doc"]) for entry in row["choices"]] != nominees:
+            raise ValueError(f"Different lexical nominations for {key}")
+        incumbent = None
+        if len(old) == 5:
+            incumbent = signal["logits"][signal["ids"].index(old[4])] + priors[old[4]]
+        expected_last = {"doc": old[4], "score": incumbent} if incumbent is not None else None
+        if row["previous_last"] != expected_last:
+            raise ValueError(f"Different fifth-place score for {key}")
+        eligible = []
+        for entry in row["choices"]:
+            doc = entry["doc"]
+            score = entry["logit"] + priors[doc]
+            if (not isfinite(score) or not isclose(score, entry["score"]) or not isclose(priors[doc], entry["prior"])
+                    or entry["bm25"] != matches[doc].score or entry["coverage"] != matches[doc].coverage):
+                raise ValueError(f"Different retrieval signals for {key}")
+            qualifies = score >= incumbent + 1 if incumbent is not None else entry["logit"] >= -2
+            if qualifies:
+                eligible.append((score, doc))
+        chosen = max(eligible, key=lambda pair: pair[0])[1] if eligible else None
+        new = old[:4] + [chosen] if chosen else old
+        if row["selected"] != chosen or row["page"] != new:
+            raise ValueError(f"Different displayed results for {key}")
+        before, after = metrics(case, old), metrics(case, new)
+        if before["hit5"] != after["hit5"]:
+            paired["gained" if after["hit5"] else "lost"].append(key)
+        for bucket in (counts, grouped["dataset/" + case["dataset"]], grouped["kind/" + case["kind"]]):
+            bucket.update(after)
+            bucket.update(baseline_hit5=before["hit5"], changed=int(new != old), pairs=len(nominees),
+                          changed_missing=int(new != old and not case["accept"]),
+                          gained=int(after["hit5"] > before["hit5"]), lost=int(after["hit5"] < before["hit5"]))
+    tally = receipt["summary"]["total"]
+    for name in ("supported", "missing", "baseline_hit5", "hit5", "gained", "lost", "changed", "changed_missing"):
+        if counts[name] != tally[name]:
+            raise ValueError(f"Mismatched published total for {name}")
+    if counts["pairs"] != tally["candidate_pairs"]:
+        raise ValueError("Mismatched number of scored candidates")
+    latency = timings([r["lookup_ms"] + r["model_ms"] for r in rows.values()])
+    return {"corpus_sha256": sha(corpus_path), "deep_receipt_sha256": sha(path), "counts": counts,
+            "paired_question_ids": paired, "groups": grouped, "additional_time_ms": latency}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("deep", "corpus", "signals", "rows", "out"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    args = parser.parse_args()
+    write(args.out, verify(args.deep, args.corpus, args.signals, args.rows))
