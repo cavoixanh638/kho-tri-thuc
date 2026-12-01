@@ -4,6 +4,8 @@
 
 Lượt chạy ngày 30/11/2026 dùng 604 câu để chọn quy tắc, sau đó kiểm trên 1.000 câu khác. Cùng một cấu hình đã khóa được dùng cho hai bộ. Các số dưới đây đã được tính lại độc lập ngày 01/12/2026. Đây là phép mô phỏng trên kết quả truy vấn và điểm BGE chạy thật tại máy. App đang dùng quy trình cũ. [Nguồn dữ liệu và cách chấm lại](README.md)
 
+Lượt thử tiếp theo xét một đoạn nguyên văn khi bộ lọc báo chưa đủ căn cứ. Trên cùng bộ 1.000 câu, số câu đúng trước khi mở danh sách liên quan tăng thêm 18. [Kết quả thử đoạn gợi ý](DOAN_GOI_Y.md)
+
 ## Người dùng thấy gì trên bộ 1.000 câu?
 
 Với 940 câu có tài liệu trong kho, ba cột đầu đếm số câu người dùng thấy đúng ghi chú gốc. Với 60 câu đã rút tài liệu, cột cuối đếm số câu hệ thống để trống danh sách. Số lớn hơn tốt hơn ở cả bốn cột. Khi có nút, phép thử giả định người dùng bấm.
