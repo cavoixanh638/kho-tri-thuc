@@ -1,9 +1,10 @@
-import { Button, NativeSelect, TextInput } from '@mantine/core';
-import { useState, type SubmitEvent } from 'react';
+import { Button, Group, NativeSelect, Stack, Text, TextInput } from '@mantine/core';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { groupKinds, type GroupFilter, type Groups } from './groups';
 import { Empty, ErrorNotice, itemHref, Loading, PageTitle, useResource } from './views';
 
 type Criteria = { q: string } & Record<GroupFilter, string>;
+type SearchMode = { kind: 'standard' | 'expanded' } | { kind: 'other-sources'; detail: string };
 type Cursor = { score: number | string; item_id: string };
 type Evidence = { source: string; snippet: string; locator?: unknown; provenance?: unknown };
 type Verification = { answer: 'yes' | 'no'; quotes: string[] };
@@ -17,7 +18,7 @@ type Result = {
 type SearchPage = {
   results: Result[];
   next_cursor: Cursor | null;
-  match_kind?: 'standard' | 'partial';
+  match_kind?: 'standard' | 'partial' | 'other_sources';
   can_expand?: boolean;
   quote_check?: { status: 'checked' | 'unavailable' };
 };
@@ -33,8 +34,7 @@ const sourceLabels: Record<string, string> = {
   capture_annotation: 'Ghi chú kèm lượt gửi',
 };
 
-function criteriaFor(path: string): Criteria {
-  const params = new URLSearchParams(path.split('?', 2)[1]);
+function criteriaFor(params = new URLSearchParams()): Criteria {
   return {
     q: params.get('q') ?? '',
     topic_id: params.get('topic_id') ?? '',
@@ -47,13 +47,21 @@ function hasCriteria(criteria: Criteria) {
   return Boolean(criteria.q.trim() || groupKinds.some((group) => criteria[group.filter]));
 }
 
-function parameters(criteria: Criteria, expanded = false) {
+function parameters(criteria: Criteria, mode: SearchMode = { kind: 'standard' }) {
   const params = new URLSearchParams({ q: criteria.q.trim() });
   for (const group of groupKinds) {
     if (criteria[group.filter]) params.set(group.filter, criteria[group.filter]);
   }
-  if (expanded) params.set('expand', 'true');
+  if (mode.kind === 'expanded') params.set('expand', 'true');
+  if (mode.kind === 'other-sources') {
+    params.set('other_sources', 'true');
+    if (mode.detail) params.set('detail', mode.detail);
+  }
   return params;
+}
+
+function searchHref(criteria: Criteria, mode?: SearchMode) {
+  return `#/tim-kiem?${parameters(criteria, mode)}`;
 }
 
 function formatLocator(value: unknown) {
@@ -85,41 +93,101 @@ function ResultEvidence({ result, checked }: { result: Result; checked: boolean 
   });
 }
 
-function SearchResults({ criteria, expanded }: { criteria: Criteria; expanded: boolean }) {
+const OTHER_SOURCE_LIMIT = 5;
+const DETAIL_LIMIT = 120;
+
+function OtherSourceControls({ criteria, detail }: { criteria: Criteria; detail?: string }) {
+  const [editing, setEditing] = useState(false);
+  const [detailError, setDetailError] = useState<string>();
+  const editButton = useRef<HTMLButtonElement>(null);
+  const detailInput = useRef<HTMLInputElement>(null);
+  const active = detail !== undefined;
+
+  function closeEditor() {
+    setEditing(false);
+    setDetailError(undefined);
+    editButton.current?.focus();
+  }
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = detailInput.current?.value.trim() ?? '';
+    if (Array.from(value).length > DETAIL_LIMIT) {
+      setDetailError(`Nhập tối đa ${DETAIL_LIMIT} ký tự.`);
+      detailInput.current?.focus();
+      return;
+    }
+    window.location.hash = searchHref(criteria, { kind: 'other-sources', detail: value });
+    closeEditor();
+  }
+
+  return <Stack gap="xs" my="sm">
+    {detail && <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
+      Chi tiết đã nhập <strong>{detail}</strong>
+    </Text>}
+    <Group gap="xs">
+      <Button ref={editButton} variant="default" aria-expanded={editing}
+        aria-controls={editing ? 'search-other-source-form' : undefined}
+        onClick={() => editing ? closeEditor() : setEditing(true)}>
+        {active ? (detail ? 'Sửa chi tiết' : 'Thêm chi tiết') : 'Tìm nguồn khác'}
+      </Button>
+      {active && <Button component="a" variant="subtle" href={searchHref(criteria)}>Về kết quả ban đầu</Button>}
+    </Group>
+    {editing && <form id="search-other-source-form" aria-label="Tìm nguồn khác" onSubmit={submit}>
+      <Stack gap="xs">
+        <TextInput ref={detailInput} name="detail" label="Chi tiết còn nhớ"
+          description="Không bắt buộc. Có thể nhập tên, mốc thời gian hoặc một cụm từ."
+          defaultValue={detail} error={detailError} onChange={() => setDetailError(undefined)} autoFocus />
+        <Group gap="xs">
+          <Button type="submit">Tìm nguồn</Button>
+          <Button type="button" variant="subtle" onClick={closeEditor}>Hủy</Button>
+        </Group>
+      </Stack>
+    </form>}
+  </Stack>;
+}
+
+function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMode }) {
   const [cursors, setCursors] = useState<(Cursor | null)[]>([null]);
   const cursor = cursors.at(-1);
-  const params = parameters(criteria, expanded);
-  params.set('limit', '25');
-  if (cursor) {
+  const expanded = mode.kind === 'expanded';
+  const otherSources = mode.kind === 'other-sources';
+  const params = parameters(criteria, mode);
+  params.set('limit', otherSources ? String(OTHER_SOURCE_LIMIT) : '25');
+  if (!otherSources && cursor) {
     params.set('cursor_score', String(cursor.score));
     params.set('cursor_item_id', cursor.item_id);
   }
   const results = useResource<SearchPage>(`/search?${params}`);
-  const quoteStatus = expanded ? results.data?.quote_check?.status : undefined;
+  const hits = otherSources ? results.data?.results.slice(0, OTHER_SOURCE_LIMIT) : results.data?.results;
+  const quoteStatus = mode.kind === 'standard' ? undefined : results.data?.quote_check?.status;
   const checked = quoteStatus === 'checked';
   const unavailable = quoteStatus === 'unavailable';
-  const partial = !quoteStatus && results.data?.match_kind === 'partial' && results.data.results.length > 0;
+  const partial = !quoteStatus && results.data?.match_kind === 'partial' && Boolean(hits?.length);
+  const hasQuery = Boolean(criteria.q.trim());
+  const showOtherSources = otherSources || (mode.kind === 'standard' && hasQuery && results.data);
 
   return <section className="panel search-results" aria-labelledby="search-results-title">
-    <h2 id="search-results-title">{criteria.q.trim() ? 'Kết quả tìm kiếm' : 'Mục trong nhóm'}</h2>
+    <h2 id="search-results-title">{otherSources ? 'Nguồn khác' : hasQuery ? 'Kết quả tìm kiếm' : 'Mục trong nhóm'}</h2>
+    {showOtherSources && <OtherSourceControls criteria={criteria} detail={otherSources ? mode.detail : undefined} />}
     {partial && <p id="search-partial-match" role="status">Ghi chú khớp một phần từ khóa</p>}
     {unavailable && <p id="search-quote-unavailable" role="status">Chưa kiểm tra được trích dẫn. Các gợi ý trên trang này chưa được đối chiếu với câu hỏi.</p>}
     {results.error ? <ErrorNotice retry={results.retry}>Chưa tải được kết quả tìm kiếm.</ErrorNotice>
-      : !results.data ? <Loading label={expanded ? 'Đang tải kết quả tìm gần đúng' : undefined} />
-        : results.data.results.length ? <ol className="search-list"
+      : !hits ? <Loading label={otherSources ? 'Đang tìm nguồn khác' : expanded ? 'Đang tải kết quả tìm gần đúng' : undefined} />
+        : hits.length ? <ol className="search-list"
           aria-describedby={unavailable ? 'search-quote-unavailable' : partial ? 'search-partial-match' : undefined}>
-          {results.data.results.map((result) => <li key={result.item_id} className="search-result">
+          {hits.map((result) => <li key={result.item_id} className="search-result">
             <h3><a href={itemHref(result.item_id)}>{result.title || 'Mở mục trong thư viện'}</a></h3>
             <ResultEvidence result={result} checked={checked} />
           </li>)}
         </ol> : checked
           ? <div id="search-insufficient-evidence" role="status"><Empty>Chưa tìm thấy trích dẫn đủ để trả lời trên trang này.</Empty></div>
-          : <Empty>Không tìm thấy mục phù hợp.</Empty>}
+          : <Empty>{otherSources ? 'Chưa tìm thấy nguồn khác phù hợp.' : 'Không tìm thấy mục phù hợp.'}</Empty>}
     {expanded
-      ? <Button component="a" variant="subtle" href={`#/tim-kiem?${parameters(criteria)}`}>Về kết quả ban đầu</Button>
-      : results.data?.can_expand && <Button component="a" variant="default"
-        href={`#/tim-kiem?${parameters(criteria, true)}`}>Tìm gần đúng</Button>}
-    {results.data && (cursors.length > 1 || results.data.next_cursor !== null) && <nav aria-label="Phân trang" className="paging">
+      ? <Button component="a" variant="subtle" href={searchHref(criteria)}>Về kết quả ban đầu</Button>
+      : !otherSources && hasQuery && results.data?.can_expand && <Button component="a" variant="default"
+        href={searchHref(criteria, { kind: 'expanded' })}>Tìm gần đúng</Button>}
+    {!otherSources && results.data && (cursors.length > 1 || results.data.next_cursor !== null) && <nav aria-label="Phân trang" className="paging">
       <Button variant="default" disabled={cursors.length === 1} onClick={() => setCursors((current) => current.slice(0, -1))}>Trang trước</Button>
       <Button variant="default" disabled={results.data.next_cursor === null} onClick={() => {
         const next = results.data?.next_cursor;
@@ -130,14 +198,19 @@ function SearchResults({ criteria, expanded }: { criteria: Criteria; expanded: b
 }
 
 export function SearchScreen({ path }: { path: string }) {
-  const criteria = criteriaFor(path);
-  const expanded = new URLSearchParams(path.split('?', 2)[1]).get('expand') === 'true';
+  const params = new URLSearchParams(path.split('?', 2)[1]);
+  const criteria = criteriaFor(params);
+  let mode: SearchMode = { kind: 'standard' };
+  if (criteria.q.trim()) {
+    if (params.get('other_sources') === 'true') mode = { kind: 'other-sources', detail: params.get('detail')?.trim() ?? '' };
+    else if (params.get('expand') === 'true') mode = { kind: 'expanded' };
+  }
   const [draft, setDraft] = useState(criteria);
   const groups = useResource<Groups>('/groups');
 
   function search(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (hasCriteria(draft)) window.location.hash = `#/tim-kiem?${parameters(draft)}`;
+    if (hasCriteria(draft)) window.location.hash = searchHref(draft);
   }
 
   return <>
@@ -165,14 +238,14 @@ export function SearchScreen({ path }: { path: string }) {
         {groups.error && <ErrorNotice retry={groups.retry}>Chưa tải được nhóm.</ErrorNotice>}
         {(hasCriteria(draft) || hasCriteria(criteria)) && <div>
           <Button variant="subtle" onClick={() => {
-            setDraft(criteriaFor('#/tim-kiem'));
+            setDraft(criteriaFor());
             window.location.hash = '#/tim-kiem';
           }}>Xóa bộ lọc</Button>
         </div>}
       </form>
     </section>
     {hasCriteria(criteria)
-      ? <SearchResults criteria={criteria} expanded={expanded} />
+      ? <SearchResults criteria={criteria} mode={mode} />
       : <section className="panel search-results" aria-label="Kết quả tìm kiếm"><Empty>Nhập từ khóa hoặc chọn một nhóm để tìm mục.</Empty></section>}
   </>;
 }

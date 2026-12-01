@@ -164,6 +164,119 @@ test('approximate search is explicit and keeps group filters and pagination in t
   assert.ok(container.querySelector('.empty-state'));
 });
 
+test('other sources are opt-in after a text search, including when the default page is empty', async () => {
+  const requested = [];
+  globalThis.fetch = async path => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname === '/api/v1/groups') return response({ topics: [], projects: [], tags: [] });
+    const params = url.searchParams;
+    requested.push(params);
+    return response({ results: [], next_cursor: null });
+  };
+  const route = async hash => render(ui.SearchScreen, { key: hash, path: hash });
+  const otherSourcesButton = () => [...container.querySelectorAll('button')].find(button => button.textContent === 'Tìm nguồn khác');
+
+  await route('#/tim-kiem');
+  assert.equal(requested.length, 0);
+  assert.equal(otherSourcesButton(), undefined);
+  await route('#/tim-kiem?topic_id=4&other_sources=true&detail=unused');
+  assert.equal(requested.at(-1).get('topic_id'), '4');
+  assert.equal(requested.at(-1).has('other_sources'), false);
+  assert.equal(requested.at(-1).has('detail'), false);
+  assert.equal(otherSourcesButton(), undefined);
+
+  await route('#/tim-kiem?q=d%E1%BA%A5u+v%E1%BA%BFt');
+  assert.ok(container.querySelector('.empty-state'));
+  assert.equal(requested.at(-1).get('limit'), '25');
+  assert.equal(requested.at(-1).has('other_sources'), false);
+  await click('Tìm nguồn khác');
+  assert.equal(otherSourcesButton().getAttribute('aria-expanded'), 'true');
+  const input = container.querySelector('input[name="detail"]');
+  assert.equal(document.activeElement, input);
+  assert.equal(input.required, false);
+  input.value = 'ứ'.repeat(121);
+  await click('Tìm nguồn');
+  assert.match(container.querySelector('#search-other-source-form').textContent, /Nhập tối đa 120 ký tự/);
+  assert.equal(document.activeElement, input);
+  input.value = '   ';
+  assert.equal(requested.length, 2);
+  await click('Tìm nguồn');
+  assert.equal(new URLSearchParams(window.location.hash.split('?')[1]).has('detail'), false);
+  await route(window.location.hash);
+  assert.equal(requested.at(-1).get('q'), 'dấu vết');
+  assert.equal(requested.at(-1).get('limit'), '5');
+  assert.equal(requested.at(-1).get('other_sources'), 'true');
+  assert.equal(requested.at(-1).has('detail'), false);
+  assert.match(container.querySelector('.empty-state').textContent, /Chưa tìm thấy nguồn khác/);
+});
+
+test('other sources preserve the original query and filters without inheriting default pagination', async () => {
+  const requested = [];
+  globalThis.fetch = async path => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname === '/api/v1/groups') return response({
+      topics: [{ id: 4, name: 'Ảnh' }], projects: [{ id: 8, name: 'Bộ sưu tập' }], tags: [{ id: 2, name: 'Ghi chú' }],
+    });
+    const params = url.searchParams;
+    requested.push(params);
+    const other = params.has('other_sources');
+    const paged = params.has('cursor_item_id');
+    return response({
+      results: Array.from({ length: other ? 6 : 1 }, (_, index) => ({
+        item_id: `${other ? 'other' : 'default'}-${index}`, title: `Nguồn ${index + 1}`, evidence: [],
+      })),
+      next_cursor: paged ? null : { score: 3, item_id: other ? 'other-4' : 'default-0' },
+    });
+  };
+  const route = async hash => {
+    window.history.replaceState(null, '', hash);
+    await render(ui.SearchScreen, { key: hash, path: hash });
+  };
+  const detailField = () => container.querySelector('input[name="detail"]');
+  const original = '#/tim-kiem?q=tr%C3%AD+nh%E1%BB%9B&topic_id=4&project_id=8&tag_id=2';
+
+  await route(original);
+  await click('Trang sau');
+  assert.equal(requested.at(-1).get('cursor_item_id'), 'default-0');
+  await click('Tìm nguồn khác');
+  detailField().value = '  tên & nơi   ';
+  await click('Hủy');
+  assert.equal(detailField(), null);
+  assert.equal(document.activeElement.textContent, 'Tìm nguồn khác');
+  await click('Tìm nguồn khác');
+  assert.equal(detailField().value, '');
+  detailField().value = '  tên & nơi   ';
+  await click('Tìm nguồn');
+  await route(window.location.hash);
+  assert.deepEqual(Object.fromEntries(requested.at(-1)), {
+    q: 'trí nhớ', topic_id: '4', project_id: '8', tag_id: '2', other_sources: 'true', detail: 'tên & nơi', limit: '5',
+  });
+  assert.equal(container.querySelector('#search-results-title').textContent, 'Nguồn khác');
+  assert.equal(container.querySelectorAll('.search-result').length, 5);
+  assert.match(container.querySelector('.search-results').textContent, /tên & nơi/);
+  assert.equal(container.querySelector('.search-results nav'), null);
+
+  await click('Sửa chi tiết');
+  assert.equal(detailField().value, 'tên & nơi');
+  detailField().value = '';
+  await click('Tìm nguồn');
+  await route(window.location.hash);
+  assert.equal(requested.at(-1).has('detail'), false);
+  assert.equal(requested.at(-1).has('cursor_item_id'), false);
+  const back = [...container.querySelectorAll('.search-results a')].find(link => link.textContent === 'Về kết quả ban đầu');
+  assert.equal(back.hash, original);
+  await route(back.hash);
+  assert.equal(requested.at(-1).get('limit'), '25');
+  assert.equal(requested.at(-1).has('other_sources'), false);
+  assert.equal(requested.at(-1).has('cursor_item_id'), false);
+
+  await click('Xóa bộ lọc');
+  await route(window.location.hash);
+  assert.equal(window.location.hash, '#/tim-kiem');
+  assert.equal(container.querySelector('input[type="search"]').value, '');
+  assert.equal(container.querySelector('.search-results button'), null);
+});
+
 test('checked approximate results distinguish a cited no from a page without evidence', async () => {
   const literal = 'Dùng ký hiệu <em>mẫu</em> & giữ nguyên.\nKý tên trước khi gửi.';
   const next = { score: 3, item_id: 'boundary' };

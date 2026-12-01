@@ -82,11 +82,15 @@ def search(
     limit: int = 20,
     expand: bool = False,
     exclude_item_id: UUID | None = None,
+    other_sources: bool = False,
+    detail: str = "",
 ):
     if (
         (cursor_score is None) != (cursor_item_id is None)
         or (cursor_score is not None and not math.isfinite(cursor_score))
         or not 1 <= limit <= MAX_PAGE_SIZE
+        or (other_sources and (expand or cursor_item_id is not None))
+        or (not other_sources and bool(detail))
         or any(
             value is not None and not 1 <= value < 2**63
             for value in (topic_id, project_id, tag_id)
@@ -100,7 +104,7 @@ def search(
     )
     try:
         q.encode("utf-8")
-        if not q.strip():
+        if not q.strip() and not other_sources:
             group_filters = {
                 field: value
                 for field, value in (
@@ -118,6 +122,8 @@ def search(
             cursor,
             limit=limit,
             expand=expand,
+            other_sources=other_sources,
+            detail=detail,
         )
         results = []
         for hit in page.hits:

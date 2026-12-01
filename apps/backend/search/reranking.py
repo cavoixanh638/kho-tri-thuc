@@ -73,6 +73,13 @@ def rerank_order(query: str, passages: list[str]) -> tuple[int, ...] | None:
     return _infer(query, passages, scores=False)
 
 
+def score_passages(query: str, passages: list[str]) -> tuple[float, ...] | None:
+    """Score the bounded pool for the explicit alternative search."""
+    if not 1 <= len(passages) <= 11:
+        return None
+    return _infer(query, passages, scores=True)
+
+
 def best_addition(query, original, extra):
     """Admit one challenger when it clearly outscores all the existing suggestions."""
     if not (0 < len(original) < WINDOW_SIZE and 0 < len(extra) <= EXTRA_CANDIDATES):

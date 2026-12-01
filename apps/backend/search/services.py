@@ -19,6 +19,7 @@ from .structured import ASCII_GRAPHIC, VI_LOWER, WIDE_GRAPHIC, digit_probes, loo
 CAPTURE_SCAN_LIMIT = 1000
 MAX_QUERY_LENGTH = 300
 MAX_PAGE_SIZE = 100
+MAX_DETAIL_LENGTH = 120
 
 
 @dataclass(frozen=True)
@@ -57,9 +58,9 @@ class SearchHit:
 class SearchPage:
     hits: tuple[SearchHit, ...] = ()
     next_cursor: SearchCursor | None = None
-    match_kind: Literal["standard", "partial"] = "standard"
+    match_kind: Literal["standard", "partial", "other_sources"] = "standard"
     can_expand: bool = False
-    ranking: Literal["lexical", "bge"] = "lexical"
+    ranking: Literal["lexical", "bge", "local_lexical", "local_bge"] = "lexical"
     quote_check: quote_reader.QuoteCheck | None = None
 
 
@@ -73,6 +74,9 @@ class SearchService:
         limit: int = 20,
         allow_partial: bool = True,
         expand: bool = False,
+        other_sources: bool = False,
+        detail: str = "",
+        verify_quotes: bool = True,
     ) -> SearchPage:
         """Return visible items in rank order with the best match per source.
 
@@ -83,6 +87,20 @@ class SearchService:
             raise ValueError(f"limit must be between 1 and {MAX_PAGE_SIZE}")
         if cursor is not None and not math.isfinite(cursor.score):
             raise ValueError("cursor score must be finite")
+        if other_sources:
+            from .related_sources import find_other_sources
+
+            if cursor is not None or expand:
+                raise ValueError("alternative search does not use a cursor or expand")
+            if len(query) > MAX_QUERY_LENGTH or "\0" in query:
+                raise ValueError(f"query must be at most {MAX_QUERY_LENGTH} characters without NUL")
+            if len(detail) > MAX_DETAIL_LENGTH or "\0" in detail:
+                raise ValueError(f"detail must be at most {MAX_DETAIL_LENGTH} characters without NUL")
+            query.encode("utf-8")
+            detail.encode("utf-8")
+            return find_other_sources(self, filters, query, detail, min(limit, 5))
+        if detail:
+            raise ValueError("detail requires alternative search")
         query = normalize_query(query)
         if len(query) > MAX_QUERY_LENGTH or "\0" in query:
             raise ValueError(f"query must be at most {MAX_QUERY_LENGTH} characters without NUL")
@@ -136,7 +154,7 @@ class SearchService:
                     window = min(limit, reranking.WINDOW_SIZE) if (
                         expand and cursor is None and settings.SEARCH_BGE_MODEL_DIR
                     ) else 0
-                    if expand and settings.SEARCH_QUOTE_EVIDENCE_ENABLED:
+                    if expand and verify_quotes and settings.SEARCH_QUOTE_EVIDENCE_ENABLED:
                         quote_mode = quote_reader.intent(query)
                     quote_window = min(limit, quote_reader.MAX_DOCUMENTS) if quote_mode else 0
                     db_cursor.execute(RECALL_SQL, {**params, **partial, "rerank_window": max(window, quote_window),
@@ -173,20 +191,7 @@ class SearchService:
                 if rows:
                     match_kind = "partial"
 
-        summaries = {}
-        for item_id, title, score, source, snippet, locator, provenance in rows:
-            if item_id not in summaries:
-                summaries[item_id] = (title, score, [])
-            summaries[item_id][2].append(SearchEvidence(
-                source=source,
-                snippet=snippet,
-                locator=json.loads(locator) if locator is not None else None,
-                provenance=json.loads(provenance),
-            ))
-        hits = tuple(
-            SearchHit(item_id, title, score, tuple(evidence))
-            for item_id, (title, score, evidence) in summaries.items()
-        )
+        hits = _hits_from_rows(rows)
         next_cursor = None
         if len(hits) > limit:
             hits = hits[:limit]
@@ -213,6 +218,23 @@ class SearchService:
                 hits = tuple(replace(hit, verification=matches[i]) for i, hit in enumerate(window_hits) if i in matches)
                 next_cursor = checked_cursor
         return SearchPage(hits, next_cursor, match_kind, can_expand, ranking, checked)
+
+
+def _hits_from_rows(rows):
+    summaries = {}
+    for item_id, title, score, source, snippet, locator, provenance in rows:
+        if item_id not in summaries:
+            summaries[item_id] = (title, score, [])
+        summaries[item_id][2].append(SearchEvidence(
+            source=source,
+            snippet=snippet,
+            locator=json.loads(locator) if locator is not None else None,
+            provenance=json.loads(provenance),
+        ))
+    return tuple(
+        SearchHit(item_id, title, score, tuple(evidence))
+        for item_id, (title, score, evidence) in summaries.items()
+    )
 
 
 def _search_params(filters, query, cursor, limit):
