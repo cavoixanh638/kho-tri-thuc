@@ -1,5 +1,7 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
+**Tìm nguồn khác (02/12/2026).** Sau khi tìm bằng từ khóa, bạn có thể mở thêm năm gợi ý và nhập một chi tiết còn nhớ, kể cả khi trang đầu đã có kết quả. [Cách dùng và kết quả thử trên 1.000 câu](evals/vietnamese-journeys/public-fusion/CHI_TIET_CON_NHO.md)
+
 **Đánh giá tìm kiếm ngày 29/11/2026.** Bộ mới bổ sung 1.000 câu từ WebFAQ, MLQA, Belebele và Sở Công Thương Đồng Nai. [Kết quả trên 1.000 câu](evals/vietnamese-journeys/public-1000/KET_QUA.md) · [Nguồn và cách dựng bộ thử](evals/vietnamese-journeys/public-1000/README.md)
 
 **Đánh giá tìm kiếm ngày 28/11/2026.** [Kết quả trên 604 câu hỏi tiếng Việt có nguồn công khai](evals/vietnamese-journeys/public-web/KET_QUA.md) · [Nguồn câu hỏi và cách đưa tài liệu vào kho thử](evals/vietnamese-journeys/public-web/README.md)

@@ -1,5 +1,7 @@
 # Ghép kết quả của Kho Tri Thức và QLVB
 
+Ngày 02/12/2026, tên website giúp bộ ghép tìm lại 10 trong 29 câu còn trượt. Nút **Tìm nguồn khác** trong app dùng tìm kiếm cục bộ tìm lại 5 câu trong cùng nhóm. [Thử thêm một chi tiết còn nhớ](CHI_TIET_CON_NHO.md)
+
 Ngày 01/12/2026, nhóm thử tiếp việc cho người dùng mở danh sách ghép ngay cả khi app đã trả kết quả, rồi đo liệu tìm thêm ngoài danh sách có đưa được đúng nguồn vào năm mục đầu. [Khi người dùng muốn tìm một nguồn khác](HOI_Y_TIM_NGUON.md)
 
 Phép thử dùng hai kho riêng. Bộ 604 câu dùng để chọn trọng số và ngưỡng dừng. Bộ 1.000 câu dùng để kiểm tra các tham số đã khóa. Các kết quả cũ của hai hệ thống trên bộ 1.000 đã được công bố trước phép thử này. [Kết quả so sánh](KET_QUA.md) · [Bộ 604](../public-web/README.md) · [Bộ 1.000](../public-1000/README.md)

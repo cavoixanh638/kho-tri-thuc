@@ -1,0 +1,142 @@
+{
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "native_sha256": "63b8ac0466fd2caec23d46fcfcdb2ac95f7bdd291449bc8742f60aded38598ff",
+  "cues_sha256": "69de3a6c9bc579d3c261151d67167c9811ee0a8de5f30353c04b272d24029d71",
+  "sampling": "First 24 unique-publisher queries ordered by SHA-256(detail-wait-v1: + case ID).",
+  "times_ms": {
+    "base": {
+      "n": 24,
+      "mean": 5276.177,
+      "median": 5456.905,
+      "p95": 8812.256
+    },
+    "hostname": {
+      "n": 24,
+      "mean": 5318.194,
+      "median": 5718.114,
+      "p95": 8728.194
+    }
+  },
+  "rows": [
+    {
+      "id": "webfaq-81fdda1ed28d074b2ae7e0c62eb129b1",
+      "base": 5583.246,
+      "hostname": 5816.324
+    },
+    {
+      "id": "webfaq-c9167b93e3b5e249d7f0e22b4f3fa999",
+      "hostname": 5020.779,
+      "base": 5150.799
+    },
+    {
+      "id": "webfaq-0328bb1a29e179054b8263e6dd5497b1",
+      "base": 8812.256,
+      "hostname": 8917.558
+    },
+    {
+      "id": "webfaq-624fb49ab85f3f47d50267821ef91951",
+      "hostname": 8728.194,
+      "base": 9294.054
+    },
+    {
+      "id": "webfaq-848504d4be173f9e604aa0b00db52447",
+      "base": 8189.635,
+      "hostname": 8092.869
+    },
+    {
+      "id": "webfaq-0815e83c8f51332022c6a0a5c76ffdb4",
+      "hostname": 1659.141,
+      "base": 1695.82
+    },
+    {
+      "id": "webfaq-f93c58af9231f865a5aa4f389ad24fdb",
+      "base": 1170.987,
+      "hostname": 1213.518
+    },
+    {
+      "id": "webfaq-6eb64079d450c58b4d2ef4fc576bacea",
+      "hostname": 7285.524,
+      "base": 7148.267
+    },
+    {
+      "id": "webfaq-608022fa6b383f8f7348f90e441e414f",
+      "base": 6978.16,
+      "hostname": 7348.815
+    },
+    {
+      "id": "webfaq-8bc45362f36bf287b42ef4be7a7be790",
+      "hostname": 5619.904,
+      "base": 5330.563
+    },
+    {
+      "id": "webfaq-311dbebd9e2e056c8ed1b62f9b2355fa",
+      "base": 1064.888,
+      "hostname": 1055.816
+    },
+    {
+      "id": "webfaq-6e31c109655930fdfc9fc3a385664038",
+      "hostname": 1596.741,
+      "base": 1597.79
+    },
+    {
+      "id": "webfaq-da368d161fca3c3743a2b73f5028a738",
+      "base": 7378.305,
+      "hostname": 7512.678
+    },
+    {
+      "id": "webfaq-cdce4982c0659760e2c9d434696021ae",
+      "hostname": 4832.22,
+      "base": 4873.168
+    },
+    {
+      "id": "webfaq-afcc19c41895cdd86f172638af96350b",
+      "base": 1356.083,
+      "hostname": 1324.91
+    },
+    {
+      "id": "webfaq-4dddb4d1d6db087ff3ec0e879819d286",
+      "hostname": 8067.617,
+      "base": 8035.069
+    },
+    {
+      "id": "webfaq-72785873c12d7da7f32a037832f8af83",
+      "base": 1462.348,
+      "hostname": 1443.217
+    },
+    {
+      "id": "webfaq-b5f1d0b249c5f8158c1c2152bd107a1d",
+      "hostname": 4527.754,
+      "base": 4493.805
+    },
+    {
+      "id": "webfaq-e987cd7c56234128f21c76d5893df1d5",
+      "base": 7646.147,
+      "hostname": 7771.743
+    },
+    {
+      "id": "webfaq-d42d5cdb5cecf82d227d87631cdf09b2",
+      "hostname": 8330.437,
+      "base": 7963.9
+    },
+    {
+      "id": "webfaq-06ea5a19ade54df90cc4e296595bbca8",
+      "base": 6935.715,
+      "hostname": 7115.826
+    },
+    {
+      "id": "webfaq-e8cc132e10135330190b2654573420c1",
+      "hostname": 7512.157,
+      "base": 7734.836
+    },
+    {
+      "id": "webfaq-00e14b172ddb743d471c37921f21a29f",
+      "base": 2466.229,
+      "hostname": 2538.504
+    },
+    {
+      "id": "webfaq-99be34d9a5702b142944a5c997664b6a",
+      "hostname": 4304.407,
+      "base": 4266.179
+    }
+  ]
+}

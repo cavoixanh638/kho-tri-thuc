@@ -2,6 +2,8 @@
 
 ## Đánh giá tìm kiếm bằng câu hỏi tiếng Việt đã công bố
 
+Ngày 02/12/2026, bản thử có nút **Tìm nguồn khác** sau truy vấn chữ, kể cả khi đã có kết quả. Người dùng có thể thêm một chi tiết hoặc để trống. Trên 1.000 câu, thứ tự mặc định được đối chiếu trùng khớp ở cả 1.000 lượt. Trong 29 câu bộ ghép app–QLVB trước đây bỏ sót, giả lập nhớ đúng website tìm lại **10 câu** và giữ cả **911 câu** đã đúng, đạt **921/940**. Nút mới dùng tìm kiếm cục bộ của app đạt **816/940** khi có website so với **748/940** khi bỏ trống, tìm lại **5 câu** trong chính nhóm 29. [Kết quả, đối chứng nhớ nhầm và dữ liệu chấm lại](../evals/vietnamese-journeys/public-fusion/CHI_TIET_CON_NHO.md)
+
 Ngày 01/12/2026, thử cho người dùng bấm **Tìm nguồn khác** cả ở trang đã có kết quả. Danh sách ghép của app và QLVB đưa đúng ghi chú vào năm mục đầu ở **911/940** câu, tăng **19** so với quy trình cũ. Khi mở rộng, cả **60/60** câu đã rút nguồn vẫn nhận gợi ý. Một phép thử khác cho hai ghi chú mới tranh vị trí cuối. Cách đó tìm thêm **17** câu ở bộ phát triển và **0** câu ở bộ 1.000, mất thêm trung bình **0,51 giây/lượt**. Thao tác người dùng được mô phỏng theo bản ghi của app. [Kết quả, 29 câu còn trượt và dữ liệu để kiểm tra lại](../evals/vietnamese-journeys/public-fusion/HOI_Y_TIM_NGUON.md)
 
 Ngày 01/12/2026, phép thử đọc lại một đoạn ngắn ở các trang chưa đủ căn cứ nâng số câu đúng trong năm mục từ **821 lên 839/940**. Số câu vẫn nhận gợi ý khi đã rút nguồn tăng từ **5 lên 7/60**. Trong 33 gợi ý được thêm, 18 trúng ghi chú gốc. Cả 18 nguồn này vốn đã có trong danh sách người dùng có thể mở thêm. [Kết quả thử đoạn gợi ý và thời gian chờ](../evals/vietnamese-journeys/public-fusion/DOAN_GOI_Y.md)

@@ -1,0 +1,1488 @@
+{
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "signals_sha256": "c92d799cd18743a6cf3d6103a044e9113b446b9b4cbbe8aa0773ab692733c922",
+  "prior_sha256": "5c009c4bbebef5cde863818ea700e09c5ceac267e81d9deaabc3f703a4f27e45",
+  "pools_sha256": "f02451a564d440a336dbd7d01a28ffa340ff51c833670e3761c8f283e55153bb",
+  "cues_sha256": "69de3a6c9bc579d3c261151d67167c9811ee0a8de5f30353c04b272d24029d71",
+  "native_sha256": "63b8ac0466fd2caec23d46fcfcdb2ac95f7bdd291449bc8742f60aded38598ff",
+  "app_sha256": "65595b1615682d5b25f75344799fc5107993aad1860f7eac2eca336f73447cbc",
+  "protocol_sha256": "849b6c388df81f9b1508168146f59b713bb7a69b7d457cb6ad0f3dcab4632255",
+  "positions_sha256": "ed07c65d1d85b48c6faa9909cdf4b79ac09d949ffbc981e776ac9cc7c5156eba",
+  "counts": {
+    "all": {
+      "historical_base": {
+        "hit1": 870,
+        "hit3": 908,
+        "hit5": 911,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 881,
+        "hit3": 920,
+        "hit5": 921,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 409,
+        "hit3": 495,
+        "hit5": 886,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 759,
+        "hit3": 845,
+        "hit5": 910,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 378,
+        "hit3": 389,
+        "hit5": 392,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 9,
+        "missing_empty": 51,
+        "supported_empty": 496
+      },
+      "app_base": {
+        "hit1": 739,
+        "hit3": 748,
+        "hit5": 748,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 91
+      },
+      "app_hostname": {
+        "hit1": 760,
+        "hit3": 800,
+        "hit5": 816,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 10
+      },
+      "app_wrong_hostname": {
+        "hit1": 370,
+        "hit3": 436,
+        "hit5": 743,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 12
+      },
+      "app_emphasis": {
+        "hit1": 700,
+        "hit3": 755,
+        "hit5": 793,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 56,
+        "missing_empty": 4,
+        "supported_empty": 54
+      }
+    },
+    "dataset/belebele": {
+      "historical_base": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 113,
+        "hit3": 122,
+        "hit5": 129,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 34,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 95
+      },
+      "app_base": {
+        "hit1": 116,
+        "hit3": 116,
+        "hit5": 116,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 1
+      },
+      "app_hostname": {
+        "hit1": 116,
+        "hit3": 116,
+        "hit5": 116,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 1
+      },
+      "app_wrong_hostname": {
+        "hit1": 116,
+        "hit3": 116,
+        "hit5": 116,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 1
+      },
+      "app_emphasis": {
+        "hit1": 107,
+        "hit3": 117,
+        "hit5": 124,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "kind/lookup": {
+      "historical_base": {
+        "hit1": 823,
+        "hit3": 856,
+        "hit5": 859,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 834,
+        "hit3": 867,
+        "hit5": 868,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 408,
+        "hit3": 489,
+        "hit5": 836,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 718,
+        "hit3": 797,
+        "hit5": 858,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 354,
+        "hit3": 365,
+        "hit5": 368,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 467
+      },
+      "app_base": {
+        "hit1": 700,
+        "hit3": 709,
+        "hit5": 709,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 81
+      },
+      "app_hostname": {
+        "hit1": 720,
+        "hit3": 756,
+        "hit5": 772,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 10
+      },
+      "app_wrong_hostname": {
+        "hit1": 370,
+        "hit3": 433,
+        "hit5": 704,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 12
+      },
+      "app_emphasis": {
+        "hit1": 664,
+        "hit3": 717,
+        "hit5": 752,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 46
+      }
+    },
+    "no_unique_publisher": {
+      "historical_base": {
+        "hit1": 395,
+        "hit3": 400,
+        "hit5": 400,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 395,
+        "hit3": 400,
+        "hit5": 400,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 395,
+        "hit3": 400,
+        "hit5": 400,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 349,
+        "hit3": 373,
+        "hit5": 401,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 170,
+        "hit3": 173,
+        "hit5": 174,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 9,
+        "missing_empty": 51,
+        "supported_empty": 202
+      },
+      "app_base": {
+        "hit1": 358,
+        "hit3": 360,
+        "hit5": 360,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 10
+      },
+      "app_hostname": {
+        "hit1": 358,
+        "hit3": 360,
+        "hit5": 360,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 10
+      },
+      "app_wrong_hostname": {
+        "hit1": 358,
+        "hit3": 360,
+        "hit5": 360,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 10
+      },
+      "app_emphasis": {
+        "hit1": 333,
+        "hit3": 356,
+        "hit5": 376,
+        "supported": 404,
+        "missing": 60,
+        "missing_shown": 56,
+        "missing_empty": 4,
+        "supported_empty": 5
+      }
+    },
+    "dataset/webfaq": {
+      "historical_base": {
+        "hit1": 478,
+        "hit3": 512,
+        "hit5": 515,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 489,
+        "hit3": 524,
+        "hit5": 525,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 19,
+        "hit3": 101,
+        "hit5": 490,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 412,
+        "hit3": 475,
+        "hit5": 513,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 209,
+        "hit3": 217,
+        "hit5": 218,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 299
+      },
+      "app_base": {
+        "hit1": 383,
+        "hit3": 390,
+        "hit5": 390,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 82
+      },
+      "app_hostname": {
+        "hit1": 404,
+        "hit3": 442,
+        "hit5": 458,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 1
+      },
+      "app_wrong_hostname": {
+        "hit1": 16,
+        "hit3": 80,
+        "hit5": 385,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 3
+      },
+      "app_emphasis": {
+        "hit1": 369,
+        "hit3": 401,
+        "hit5": 419,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 49
+      }
+    },
+    "unique_publisher": {
+      "historical_base": {
+        "hit1": 475,
+        "hit3": 508,
+        "hit5": 511,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 486,
+        "hit3": 520,
+        "hit5": 521,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 14,
+        "hit3": 95,
+        "hit5": 486,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 410,
+        "hit3": 472,
+        "hit5": 509,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 208,
+        "hit3": 216,
+        "hit5": 218,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 294
+      },
+      "app_base": {
+        "hit1": 381,
+        "hit3": 388,
+        "hit5": 388,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 81
+      },
+      "app_hostname": {
+        "hit1": 402,
+        "hit3": 440,
+        "hit5": 456,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 12,
+        "hit3": 76,
+        "hit5": 383,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2
+      },
+      "app_emphasis": {
+        "hit1": 367,
+        "hit3": 399,
+        "hit5": 417,
+        "supported": 536,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 49
+      }
+    },
+    "webfaq_unique_publisher": {
+      "historical_base": {
+        "hit1": 473,
+        "hit3": 506,
+        "hit5": 509,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 484,
+        "hit3": 518,
+        "hit5": 519,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 14,
+        "hit3": 95,
+        "hit5": 484,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 408,
+        "hit3": 470,
+        "hit5": 507,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 208,
+        "hit3": 216,
+        "hit5": 217,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 294
+      },
+      "app_base": {
+        "hit1": 379,
+        "hit3": 386,
+        "hit5": 386,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 81
+      },
+      "app_hostname": {
+        "hit1": 400,
+        "hit3": 438,
+        "hit5": 454,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 12,
+        "hit3": 76,
+        "hit5": 381,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2
+      },
+      "app_emphasis": {
+        "hit1": 365,
+        "hit3": 397,
+        "hit5": 415,
+        "supported": 534,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 49
+      }
+    },
+    "hostname_new_to_question": {
+      "historical_base": {
+        "hit1": 458,
+        "hit3": 491,
+        "hit5": 494,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 469,
+        "hit3": 503,
+        "hit5": 504,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 13,
+        "hit3": 88,
+        "hit5": 469,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 393,
+        "hit3": 455,
+        "hit5": 492,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 202,
+        "hit3": 210,
+        "hit5": 212,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 283
+      },
+      "app_base": {
+        "hit1": 366,
+        "hit3": 373,
+        "hit5": 373,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 80
+      },
+      "app_hostname": {
+        "hit1": 386,
+        "hit3": 424,
+        "hit5": 440,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 11,
+        "hit3": 69,
+        "hit5": 368,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2
+      },
+      "app_emphasis": {
+        "hit1": 351,
+        "hit3": 383,
+        "hit5": 401,
+        "supported": 519,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 48
+      }
+    },
+    "kind/yes": {
+      "historical_base": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 31,
+        "hit3": 35,
+        "hit5": 35,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 0,
+        "hit3": 4,
+        "hit5": 32,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 29,
+        "hit3": 33,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 16,
+        "hit3": 16,
+        "hit5": 16,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 19
+      },
+      "app_base": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 7
+      },
+      "app_hostname": {
+        "hit1": 27,
+        "hit3": 29,
+        "hit5": 29,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 0,
+        "hit3": 2,
+        "hit5": 26,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_emphasis": {
+        "hit1": 25,
+        "hit3": 26,
+        "hit5": 27,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 6
+      }
+    },
+    "dataset/mlqa": {
+      "historical_base": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 213,
+        "hit3": 226,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 122,
+        "hit3": 123,
+        "hit5": 123,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 9,
+        "missing_empty": 51,
+        "supported_empty": 96
+      },
+      "app_base": {
+        "hit1": 217,
+        "hit3": 219,
+        "hit5": 219,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 8
+      },
+      "app_hostname": {
+        "hit1": 217,
+        "hit3": 219,
+        "hit5": 219,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 8
+      },
+      "app_wrong_hostname": {
+        "hit1": 217,
+        "hit3": 219,
+        "hit5": 219,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 8
+      },
+      "app_emphasis": {
+        "hit1": 204,
+        "hit3": 217,
+        "hit5": 227,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 56,
+        "missing_empty": 4,
+        "supported_empty": 5
+      }
+    },
+    "kind/withheld": {
+      "historical_base": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 9,
+        "missing_empty": 51,
+        "supported_empty": 0
+      },
+      "app_base": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 0
+      },
+      "app_hostname": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 53,
+        "missing_empty": 7,
+        "supported_empty": 0
+      },
+      "app_emphasis": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 56,
+        "missing_empty": 4,
+        "supported_empty": 0
+      }
+    },
+    "dataset/de-an-06": {
+      "historical_base": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 24,
+        "hit3": 24,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 21,
+        "hit3": 22,
+        "hit5": 28,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 13,
+        "hit3": 15,
+        "hit5": 17,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 6
+      },
+      "app_base": {
+        "hit1": 23,
+        "hit3": 23,
+        "hit5": 23,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_hostname": {
+        "hit1": 23,
+        "hit3": 23,
+        "hit5": 23,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 21,
+        "hit3": 21,
+        "hit5": 23,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_emphasis": {
+        "hit1": 20,
+        "hit3": 20,
+        "hit5": 23,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "kind/no": {
+      "historical_base": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_hostname": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_wrong_hostname": {
+        "hit1": 1,
+        "hit3": 2,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "historical_emphasis": {
+        "hit1": 12,
+        "hit3": 15,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_default": {
+        "hit1": 8,
+        "hit3": 8,
+        "hit5": 8,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 10
+      },
+      "app_base": {
+        "hit1": 13,
+        "hit3": 13,
+        "hit5": 13,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 3
+      },
+      "app_hostname": {
+        "hit1": 13,
+        "hit3": 15,
+        "hit5": 15,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_wrong_hostname": {
+        "hit1": 0,
+        "hit3": 1,
+        "hit5": 13,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "app_emphasis": {
+        "hit1": 11,
+        "hit3": 12,
+        "hit5": 14,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2
+      }
+    }
+  },
+  "paired_top5": {
+    "historical_hostname": {
+      "gained": [
+        "webfaq-77e85aa6bc6c758efdead8b96c310b2d",
+        "webfaq-a53fcd265007eaefd8c26a3a0285b6f2",
+        "webfaq-72785873c12d7da7f32a037832f8af83",
+        "webfaq-ead4f395298893dbfca40580ac2ea568",
+        "webfaq-be3672d47ba61bb314490ec593b2584d",
+        "webfaq-2e525fc344e096e7aac36c351a57e35e",
+        "webfaq-9b02abedea1060f51274c135c0959f8f",
+        "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+        "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+        "webfaq-9546456b4f515beb4145c351d7dbac1a"
+      ],
+      "lost": []
+    },
+    "historical_wrong_hostname": {
+      "gained": [],
+      "lost": [
+        "webfaq-71cafee78e50f1d93b7d13478298902a",
+        "webfaq-f64450d0075371934c8a3f2758d8114d",
+        "webfaq-dd4fd73f8d951f477ab7dc1b4cb469d1",
+        "webfaq-41dc059fbc3570f573c1f5f0385d4ae6",
+        "webfaq-ea6a693028552c85f97f5289f0c8c1f2",
+        "webfaq-e0e8f9474579d447f852d88d0fd2b90e",
+        "webfaq-adc64558269d602db81ee74613ee9e11",
+        "webfaq-09262c1c584a08f2647f0a3bd210c720",
+        "webfaq-4e5bec628af8cab84d38af911cae247f",
+        "webfaq-196848680a9594e85f6c1271f196e191",
+        "webfaq-d265bbd2c3f2dead86c39c4f178a166c",
+        "webfaq-c0ae91e21453bcd829664e6386982742",
+        "webfaq-220253a5503a90b081c0124869ffb48c",
+        "webfaq-5a0b1d08b16161ec9a31de312e5ff554",
+        "webfaq-3e6253d4d44a244d89d860a5f32ae1ba",
+        "webfaq-485d89bcb3e4427846118609addc69f5",
+        "webfaq-212e8985f623cf1bd7ba7282319f205e",
+        "webfaq-cb31d597ecb9ff1df99fcd848d7f1167",
+        "webfaq-7e7fe3ec87434f7055c1654507a47487",
+        "webfaq-2757b3218fd9388b5548019ce4e82a88",
+        "webfaq-df3c509d679748cfd5475bc0f14bab3b",
+        "webfaq-c358591644d68b931f14dfe915ef2820",
+        "webfaq-0542c8469d47998df0a3f0b2b97eb175",
+        "webfaq-4e50e172b0ea1801a57c63b1a3f78bb1",
+        "webfaq-c98ec4b4137bf0cee337d9a3ed9167cd"
+      ]
+    },
+    "historical_emphasis": {
+      "gained": [
+        "webfaq-a99561a7c832868db46beb23fc0b9659",
+        "de-an-06-15",
+        "de-an-06-47"
+      ],
+      "lost": [
+        "webfaq-1ff6bc7b3b3c613755c8d93cf4f8eab0",
+        "belebele-vi-0489",
+        "webfaq-212e8985f623cf1bd7ba7282319f205e",
+        "webfaq-c98ec4b4137bf0cee337d9a3ed9167cd"
+      ]
+    },
+    "app_hostname": {
+      "gained": [
+        "webfaq-b3a0048d14f40cbbe4845f51908c4671",
+        "webfaq-71cafee78e50f1d93b7d13478298902a",
+        "webfaq-12fe06749093f3a2adf12165d09d0d64",
+        "webfaq-6c90504331b88213577a85873dec71f0",
+        "webfaq-77e85aa6bc6c758efdead8b96c310b2d",
+        "webfaq-2f898b88e618659c734e0ba28fd65be3",
+        "webfaq-0b68033123c8ae7308beabeb5f2dacd4",
+        "webfaq-4adecd79d8ff34284f9eb3f21fe61a9d",
+        "webfaq-db9c77d992f4745469497188b4131435",
+        "webfaq-546352bbda70de6a5b126dd0c56de88e",
+        "webfaq-957332e384f42bb9bb6e08e9f1c46f41",
+        "webfaq-7adb5d1543fcd78fb6937b50347b3e7e",
+        "webfaq-e0e8f9474579d447f852d88d0fd2b90e",
+        "webfaq-8e10e45dd1bae67a11200e2c7844c006",
+        "webfaq-b5f1d0b249c5f8158c1c2152bd107a1d",
+        "webfaq-fdc14aea60f56846e9ea6ba6f2089a0f",
+        "webfaq-4e5bec628af8cab84d38af911cae247f",
+        "webfaq-67d5d2247ba57e095d1d57a7af5d1419",
+        "webfaq-a8b819ea489bc78e5f9ccd0f03795020",
+        "webfaq-be3672d47ba61bb314490ec593b2584d",
+        "webfaq-e41577886b7044a72f61fb9b6da64cbe",
+        "webfaq-cc7e26943bbd362b00dd8347cc31f589",
+        "webfaq-db1d7d67fa033a9449c106dd0ca5e0d6",
+        "webfaq-d265bbd2c3f2dead86c39c4f178a166c",
+        "webfaq-a9f4764cce2a03f8ad38e0fc7e038cfd",
+        "webfaq-c0ae91e21453bcd829664e6386982742",
+        "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+        "webfaq-6365687e187fcbded9f8814614c72558",
+        "webfaq-c09a085536ef9017b8bdacaca986f189",
+        "webfaq-220253a5503a90b081c0124869ffb48c",
+        "webfaq-38e0e543e3a45bc293667f3b8486e2a2",
+        "webfaq-f3c5f018312bf56eb8df3e2401d3249e",
+        "webfaq-3e6253d4d44a244d89d860a5f32ae1ba",
+        "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+        "webfaq-dddb6e818e74601f6a6c8d16e0f79ed5",
+        "webfaq-f98a54da6d7f6165f35f98486c9fb932",
+        "webfaq-8c798348c13385de4729d5cd3b5a250d",
+        "webfaq-096540af682cda363b1e069036764db0",
+        "webfaq-ba48b05abed84b90b58afa96554bac34",
+        "webfaq-5d010e1d831fe66c6d6ebd17d2520422",
+        "webfaq-d899bf9562b2e4d25d83b868ce0bdf2e",
+        "webfaq-f7fe7174850e3849009577c6d85be104",
+        "webfaq-0328bb1a29e179054b8263e6dd5497b1",
+        "webfaq-65038801404a71a03fd558842b36b173",
+        "webfaq-cfbf7731d828df81a6065b4b4b0330d5",
+        "webfaq-4fcf5bd24dde4a77bf0854eba4e8cf17",
+        "webfaq-e108d265e479cc0319f90c5cc2d1d063",
+        "webfaq-6644eb056082f6fe7bb5859af8713222",
+        "webfaq-a6c89e4830b56e4cd17b17cec1691e80",
+        "webfaq-0fac32fdc8b855b3b8ef8fabd9d06670",
+        "webfaq-ab1aacc7c013bff607a40a3a9d856acf",
+        "webfaq-b23515d97cfe8bb55b0a0e05ed35b97f",
+        "webfaq-2a866bfdf937987ce586023922153d89",
+        "webfaq-c142d842522ef51d3c1e039b8b8bbd82",
+        "webfaq-a743c7d139e73d2a7ee0c6460f0cb76d",
+        "webfaq-c1286b7a3ba6e896049bb4ccee9b809e",
+        "webfaq-caf3dfcda9b8d38cc4fa1ddabc48d21d",
+        "webfaq-b7c8e3e16c7c3ef61cdcca5780e55784",
+        "webfaq-c51cdac02d40e4a0a2bd2d62e8f84fa2",
+        "webfaq-4e50e172b0ea1801a57c63b1a3f78bb1",
+        "webfaq-e3e19e4cce836ba87d61fc15e73dae4f",
+        "webfaq-85035e5924a96485644d3557d94e72f6",
+        "webfaq-7f8b2cfc0e255e3cce337c2a2eeae4ca",
+        "webfaq-e00475b3c8b5fe1c1c1dd201b5a39a62",
+        "webfaq-69f4bc0463f8b2fe955c96f2d043c058",
+        "webfaq-c98ec4b4137bf0cee337d9a3ed9167cd",
+        "webfaq-2ead3b6872e206956f2b5bfb23ad9895",
+        "webfaq-fea4ad76fece78c05ba3f06e8fd1e086"
+      ],
+      "lost": []
+    },
+    "app_wrong_hostname": {
+      "gained": [],
+      "lost": [
+        "webfaq-f64450d0075371934c8a3f2758d8114d",
+        "webfaq-41dc059fbc3570f573c1f5f0385d4ae6",
+        "webfaq-196848680a9594e85f6c1271f196e191",
+        "webfaq-212e8985f623cf1bd7ba7282319f205e",
+        "webfaq-2757b3218fd9388b5548019ce4e82a88"
+      ]
+    },
+    "app_emphasis": {
+      "gained": [
+        "belebele-vi-0161",
+        "webfaq-9576aa7c6e98c1cb7e4c025fe52d77b8",
+        "webfaq-8ac50da11a9a3bc52a20d4f91f9c3bcf",
+        "belebele-vi-0326",
+        "webfaq-f6dced12f24022ececcf611ae473a75f",
+        "webfaq-3f7d0b2a46e61dcf40ac26f6ed73b389",
+        "webfaq-db9c77d992f4745469497188b4131435",
+        "webfaq-00e14b172ddb743d471c37921f21a29f",
+        "mlqa-dfebac6881c14d776ea7e1fa936a965e6304273f",
+        "webfaq-7adb5d1543fcd78fb6937b50347b3e7e",
+        "mlqa-ac3f891347c017ddec7a1f0a85afcb041c155774",
+        "webfaq-8e10e45dd1bae67a11200e2c7844c006",
+        "webfaq-ddae119c2a7966447d68ffb39b218796",
+        "webfaq-e8546a40dfe8fcea7810ca12e5ad6e08",
+        "webfaq-a99561a7c832868db46beb23fc0b9659",
+        "webfaq-68bd4c4f2e3e87ac992ae9ea0ed7b316",
+        "webfaq-f93c58af9231f865a5aa4f389ad24fdb",
+        "webfaq-8e7fa38fc97e7d0b0513fc3c93f45f40",
+        "webfaq-239e595cf06f9edc259f9d4e57a6b2b3",
+        "mlqa-b58dd3389710ca3d742cf80d44e03d1b638db031",
+        "mlqa-cb11fc5bab4bd3860a325866feba9b4b067a1b83",
+        "belebele-vi-0476",
+        "webfaq-c0ae91e21453bcd829664e6386982742",
+        "webfaq-63c2f377638e1ed63de72a736033ade1",
+        "webfaq-c09a085536ef9017b8bdacaca986f189",
+        "mlqa-c4825ad38760353e1a0d0774c46d3605422aad8e",
+        "belebele-vi-0655",
+        "mlqa-80901755f069f271ab0c6c6132488d8c7c86e7e2",
+        "belebele-vi-0755",
+        "belebele-vi-0422",
+        "webfaq-f7fe7174850e3849009577c6d85be104",
+        "webfaq-65038801404a71a03fd558842b36b173",
+        "webfaq-1993863f46742a8c1cd64da8725beb8d",
+        "webfaq-a6c89e4830b56e4cd17b17cec1691e80",
+        "belebele-vi-0726",
+        "webfaq-42ee3534456aaf49b95829b8c975e6a1",
+        "webfaq-e30fc8434eabbd171afe7370752e1424",
+        "webfaq-caf3dfcda9b8d38cc4fa1ddabc48d21d",
+        "belebele-vi-0068",
+        "webfaq-1fd5089537be3288fabb5be6724859e1",
+        "mlqa-924434a4321ed58822299ffdfbdffdaec9b127e6",
+        "mlqa-b73cd2fde7f83ea1a0a26b4f6ea84f64285e55b4",
+        "webfaq-1cf269183f38c55b8896bc329383bee4",
+        "webfaq-e00475b3c8b5fe1c1c1dd201b5a39a62",
+        "webfaq-69f4bc0463f8b2fe955c96f2d043c058",
+        "webfaq-e48ef78c3d13413ca3571c68e8c69098"
+      ],
+      "lost": [
+        "webfaq-212e8985f623cf1bd7ba7282319f205e"
+      ]
+    }
+  },
+  "fixed_29_recovered": {
+    "historical_base": [],
+    "historical_hostname": [
+      "webfaq-77e85aa6bc6c758efdead8b96c310b2d",
+      "webfaq-a53fcd265007eaefd8c26a3a0285b6f2",
+      "webfaq-72785873c12d7da7f32a037832f8af83",
+      "webfaq-ead4f395298893dbfca40580ac2ea568",
+      "webfaq-be3672d47ba61bb314490ec593b2584d",
+      "webfaq-2e525fc344e096e7aac36c351a57e35e",
+      "webfaq-9b02abedea1060f51274c135c0959f8f",
+      "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+      "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+      "webfaq-9546456b4f515beb4145c351d7dbac1a"
+    ],
+    "historical_wrong_hostname": [],
+    "historical_emphasis": [
+      "webfaq-a99561a7c832868db46beb23fc0b9659",
+      "de-an-06-15",
+      "de-an-06-47"
+    ],
+    "app_default": [],
+    "app_base": [],
+    "app_hostname": [
+      "webfaq-77e85aa6bc6c758efdead8b96c310b2d",
+      "webfaq-be3672d47ba61bb314490ec593b2584d",
+      "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+      "webfaq-6365687e187fcbded9f8814614c72558",
+      "webfaq-0d712b2f74b009a0f24a0bd72fdfed53"
+    ],
+    "app_wrong_hostname": [],
+    "app_emphasis": [
+      "webfaq-a99561a7c832868db46beb23fc0b9659"
+    ]
+  },
+  "fixed_29_with_hint": {
+    "hostname": 25,
+    "wrong_hostname": 25,
+    "emphasis": 29
+  },
+  "hostname_diagnostics": {
+    "webfaq_publisher_verified_after_ranking": 534,
+    "still_below_page": 15,
+    "no_hint": 4,
+    "recovered_from_top25": 9,
+    "recovered_via_detail_candidates": 1
+  },
+  "unchanged_default_pages": 1000,
+  "native_base_ranking": {
+    "local_bge": 902,
+    "local_lexical": 98
+  },
+  "native_replay_ms": {
+    "default": {
+      "n": 1000,
+      "mean": 973.068,
+      "median": 931.251,
+      "p95": 1515.78
+    },
+    "base": {
+      "n": 1000,
+      "mean": 5534.148,
+      "median": 6359.78,
+      "p95": 8378.976
+    },
+    "emphasis": {
+      "n": 1000,
+      "mean": 1375.001,
+      "median": 1290.381,
+      "p95": 2100.101
+    },
+    "hostname": {
+      "n": 536,
+      "mean": 1257.354,
+      "median": 1190.603,
+      "p95": 1946.764
+    },
+    "wrong_hostname": {
+      "n": 536,
+      "mean": 1256.755,
+      "median": 1187.406,
+      "p95": 1947.578
+    }
+  }
+}
