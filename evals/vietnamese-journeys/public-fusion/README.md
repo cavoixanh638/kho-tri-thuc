@@ -1,5 +1,7 @@
 # Ghép kết quả của Kho Tri Thức và QLVB
 
+Ngày 02/12/2026, thử tìm theo nghĩa và từ khóa trên toàn kho, sau đó chỉ đọc kỹ các câu còn phân vân. Trên 1.000 câu, quy trình trả ngay một ghi chú ở 667 lượt và đúng 662 lượt. Trước khi người dùng mở thêm, cách mới tìm đúng ở 854/940 câu có nguồn, còn gợi ý ở 5/60 câu đã rút nguồn. [Số liệu theo nguồn, thời gian và chi phí](TIM_TREN_TOAN_KHO.md)
+
 Ngày 02/12/2026, tên website giúp bộ ghép tìm lại 10 trong 29 câu còn trượt. Nút **Tìm nguồn khác** trong app dùng tìm kiếm cục bộ tìm lại 5 câu trong cùng nhóm. [Thử thêm một chi tiết còn nhớ](CHI_TIET_CON_NHO.md)
 
 Ngày 01/12/2026, nhóm thử tiếp việc cho người dùng mở danh sách ghép ngay cả khi app đã trả kết quả, rồi đo liệu tìm thêm ngoài danh sách có đưa được đúng nguồn vào năm mục đầu. [Khi người dùng muốn tìm một nguồn khác](HOI_Y_TIM_NGUON.md)
