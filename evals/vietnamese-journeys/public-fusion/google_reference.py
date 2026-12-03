@@ -29,6 +29,10 @@ APP_BASELINE_TOP5 = 911
 # See rows_sha256 in wide-expanded-1000.json.
 APP_BASELINE_FILE = "expanded-results-1000.json"
 APP_BASELINE_SHA256 = "11307962ac31c059a97ee2f40257a25d92377b8bb01a2a05a29fe5f09675bc20"
+APP_STUDY_FILE = "context-pages-1000.json"
+APP_STUDY_SHA256 = "58996846bed1bfe39305568c6798947f658ec8c55facc201a4842340c0766571"
+APP_STUDY_FIELDS = {"deep_text": ("title", "text"), "deep_context": ("title", "text", "source_path")}
+COMPARISON_METRICS = ("top1_hits", "top3_hits", "top5_hits", "without_source_with_results")
 CONTRACT = "agent-search-vi-title-text-v1"
 API_ROOT = "https://discoveryengine.googleapis.com/v1/"
 SEARCH_FIELDS = {"pageSize": 5, "languageCode": "vi"}
@@ -188,22 +192,31 @@ def score_results(documents, queries, gold, provider_rows):
     return summary
 
 
-def pinned_baseline(path, gold):
+def pinned_replay(path, gold, filename, expected_sha256):
     if path.suffix.lower() == ".zip":
         with ZipFile(path) as archive:
-            data = archive.read(APP_BASELINE_FILE)
+            data = archive.read(filename)
     else:
         data = path.read_bytes()
-    if sha256(data).hexdigest() != APP_BASELINE_SHA256:
-        raise ValueError(f"The app baseline must match rows_sha256 in wide-expanded-1000.json ({APP_BASELINE_SHA256})")
+    if sha256(data).hexdigest() != expected_sha256:
+        raise ValueError(f"{filename} must match the frozen SHA-256 ({expected_sha256})")
     replay = json.loads(data)
     if replay["corpus_sha256"] != CORPUS_SHA256:
-        raise ValueError("The app baseline uses a different corpus")
+        raise ValueError(f"{filename} uses a different corpus")
     query_by_case = {row["case_id"]: row["id"] for row in gold}
     if index(replay["rows"]).keys() != query_by_case.keys():
-        raise ValueError("The app baseline does not cover every original case")
-    return [{"id": query_by_case[row["id"]], "response": {"results": [{"id": doc_id} for doc_id in row["pages"]["open"]]}}
-            for row in replay["rows"]]
+        raise ValueError(f"{filename} does not cover every original case")
+    return {query_by_case[row["id"]]: row["pages"] for row in replay["rows"]}
+
+
+def app_result_rows(pages_by_query, arm):
+    return [{"id": query_id, "response": {"results": [{"id": doc_id} for doc_id in pages[arm]]}}
+            for query_id, pages in pages_by_query.items()]
+
+
+def pinned_baseline(path, gold):
+    pages = pinned_replay(path, gold, APP_BASELINE_FILE, APP_BASELINE_SHA256)
+    return app_result_rows(pages, "open")
 
 
 def paired_top5(gold, app_rows, google_rows):
@@ -483,6 +496,7 @@ def main():
     grade.add_argument("--bundle", type=Path, required=True)
     grade.add_argument("--results", type=Path, required=True)
     grade.add_argument("--baseline", type=Path, help="Pinned expanded-results-1000.json or its wide-replay.zip")
+    grade.add_argument("--app-study", type=Path, help="Pinned context-pages-1000.json or its context-replay.zip")
     setup = actions.add_parser("provision", help="Create or verify the dedicated Standard Google resources")
     setup.add_argument("--bundle", type=Path, required=True)
     setup.add_argument("--project", required=True)
@@ -515,10 +529,22 @@ def main():
             baseline = score_results(documents, queries, gold, app_rows)
             if baseline["top5_hits"] != APP_BASELINE_TOP5:
                 raise ValueError("The supplied app baseline does not reproduce 911/940 in the top five")
-            keys = ("top1_hits", "top3_hits", "top5_hits", "without_source_with_results")
-            summary["app_baseline"] = {key: baseline[key] for key in keys}
-            summary["delta_vs_app_baseline"] = {key: summary[key] - baseline[key] for key in keys}
+            summary["app_baseline"] = {key: baseline[key] for key in COMPARISON_METRICS}
+            summary["delta_vs_app_baseline"] = {key: summary[key] - baseline[key] for key in COMPARISON_METRICS}
             summary["paired_top5"] = paired_top5(gold, app_rows, google_rows)
+        if args.app_study:
+            pages = pinned_replay(args.app_study, gold, APP_STUDY_FILE, APP_STUDY_SHA256)
+            summary["app_study"] = {}
+            for arm, fields in APP_STUDY_FIELDS.items():
+                app_rows = app_result_rows(pages, arm)
+                app = score_results(documents, queries, gold, app_rows)
+                metrics = {key: app[key] for key in COMPARISON_METRICS}
+                summary["app_study"][arm] = {
+                    "app_used_fields": fields,
+                    **metrics,
+                    "delta_vs_app": {key: summary[key] - value for key, value in metrics.items()},
+                    "paired_top5": paired_top5(gold, app_rows, google_rows),
+                }
     elif args.action == "provision":
         schema, = read_bundle(args.bundle, SCHEMA)
         if schema != SEARCH_SCHEMA:
