@@ -1,5 +1,7 @@
 # Ghép kết quả của Kho Tri Thức và QLVB
 
+Ngày 03/12/2026, bản thử chỉ dùng câu hỏi gốc tìm đúng ghi chú trong năm mục ở **920/940 câu**, lấy lại **9 trong 29 câu trượt** và giữ toàn bộ 911 câu đã đúng. Cách chỉ đọc văn bản đạt 916. Dùng thêm từ trong đường dẫn của trang gốc tìm lại bốn câu nữa. Bộ đối chứng Google đã sẵn sàng trên máy và đang chờ liên kết Cloud Billing. [Chín câu tìm lại và kết quả chấm đủ 1.000 câu](TIM_LAI_29.md) · [Phép đối chứng Google](DOI_CHIEU_GOOGLE.md)
+
 Ngày 02/12/2026, thử tìm theo nghĩa và từ khóa trên toàn kho, sau đó chỉ đọc kỹ các câu còn phân vân. Trên 1.000 câu, quy trình trả ngay một ghi chú ở 667 lượt và đúng 662 lượt. Trước khi người dùng mở thêm, cách mới tìm đúng ở 854/940 câu có nguồn, còn gợi ý ở 5/60 câu đã rút nguồn. [Số liệu theo nguồn, thời gian và chi phí](TIM_TREN_TOAN_KHO.md)
 
 Ngày 02/12/2026, tên website giúp bộ ghép tìm lại 10 trong 29 câu còn trượt. Nút **Tìm nguồn khác** trong app dùng tìm kiếm cục bộ tìm lại 5 câu trong cùng nhóm. [Thử thêm một chi tiết còn nhớ](CHI_TIET_CON_NHO.md)
