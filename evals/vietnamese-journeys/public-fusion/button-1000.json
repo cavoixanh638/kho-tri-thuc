@@ -1,0 +1,828 @@
+{
+  "version": "public-vi-1000-v1",
+  "input_sha256": {
+    "corpus": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+    "app": "65595b1615682d5b25f75344799fc5107993aad1860f7eac2eca336f73447cbc",
+    "positions": "6692e813851cfc4fa8c45053de248ebb7f1f8d2d5b7d8f2f371f43506c71608a",
+    "signals": "c92d799cd18743a6cf3d6103a044e9113b446b9b4cbbe8aa0773ab692733c922"
+  },
+  "method": {
+    "offered_only": "Click whenever the app offered the button, otherwise use the default page.",
+    "offered_or_empty": "Also simulate a click when the button was absent and the default page was empty. Use the saved lanes. The app lane has no additional expanded results for those cases.",
+    "hit_denominator": "supported",
+    "second_click": "When the coverage gate withheld the page, explicitly reveal the same cached BGE list.",
+    "bge_model_only": "Saved BGE time for simulated clicks with candidates. P95 uses nearest rank."
+  },
+  "scenarios": {
+    "offered_only": {
+      "groups": {
+        "all": {
+          "clicks": {
+            "total": 714,
+            "supported": 667,
+            "missing": 47,
+            "extra": 0,
+            "extra_supported": 0,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 701,
+              "hit3": 713,
+              "hit5": 714,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 128
+            },
+            "qlvb": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 670,
+              "hit3": 739,
+              "hit5": 764,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 128
+            },
+            "promote_within_five": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 716,
+              "hit3": 751,
+              "hit5": 764,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 128
+            },
+            "reranked": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 744,
+              "hit3": 772,
+              "hit5": 774,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 128
+            },
+            "coverage_gate": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 724,
+              "hit3": 743,
+              "hit5": 743,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 171
+            },
+            "strict_gate": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 717,
+              "hit3": 732,
+              "hit5": 732,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 183
+            }
+          }
+        },
+        "kind/lookup": {
+          "clicks": {
+            "total": 639,
+            "supported": 639,
+            "missing": 0,
+            "extra": 0,
+            "extra_supported": 0,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 664,
+              "hit3": 676,
+              "hit5": 677,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 115
+            },
+            "qlvb": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 634,
+              "hit3": 701,
+              "hit5": 725,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 115
+            },
+            "promote_within_five": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 679,
+              "hit3": 713,
+              "hit5": 725,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 115
+            },
+            "reranked": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 706,
+              "hit3": 732,
+              "hit5": 734,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 115
+            },
+            "coverage_gate": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 687,
+              "hit3": 705,
+              "hit5": 705,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 155
+            },
+            "strict_gate": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 680,
+              "hit3": 695,
+              "hit5": 695,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 166
+            }
+          }
+        },
+        "kind/yes": {
+          "clicks": {
+            "total": 18,
+            "supported": 18,
+            "missing": 0,
+            "extra": 0,
+            "extra_supported": 0,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 24,
+              "hit5": 24,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 9
+            },
+            "qlvb": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 25,
+              "hit5": 25,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 9
+            },
+            "promote_within_five": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 25,
+              "hit5": 25,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 9
+            },
+            "reranked": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 25,
+              "hit5": 25,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 9
+            },
+            "coverage_gate": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 25,
+              "hit5": 25,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 10
+            },
+            "strict_gate": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 24,
+              "hit5": 24,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 11
+            }
+          }
+        },
+        "kind/withheld": {
+          "clicks": {
+            "total": 47,
+            "supported": 0,
+            "missing": 47,
+            "extra": 0,
+            "extra_supported": 0,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 0
+            },
+            "qlvb": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 0
+            },
+            "strict_gate": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 0
+            }
+          }
+        },
+        "kind/no": {
+          "clicks": {
+            "total": 10,
+            "supported": 10,
+            "missing": 0,
+            "extra": 0,
+            "extra_supported": 0,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 13,
+              "hit3": 13,
+              "hit5": 13,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 4
+            },
+            "qlvb": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 12,
+              "hit3": 13,
+              "hit5": 14,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 4
+            },
+            "promote_within_five": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 13,
+              "hit3": 13,
+              "hit5": 14,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 4
+            },
+            "reranked": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 14,
+              "hit3": 15,
+              "hit5": 15,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 4
+            },
+            "coverage_gate": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 13,
+              "hit3": 13,
+              "hit5": 13,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 6
+            },
+            "strict_gate": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 13,
+              "hit3": 13,
+              "hit5": 13,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 6
+            }
+          }
+        }
+      },
+      "second_click_after_coverage_gate": {
+        "offered": 88,
+        "source_in_five": 31,
+        "supported_without_source_in_five": 12,
+        "missing_shown": 45
+      },
+      "bge_model_only": {
+        "timed_calls": 714,
+        "median_ms": 4754.602999999999,
+        "p95_ms": 7779.344
+      }
+    },
+    "offered_or_empty": {
+      "groups": {
+        "all": {
+          "clicks": {
+            "total": 852,
+            "supported": 795,
+            "missing": 57,
+            "extra": 138,
+            "extra_supported": 128,
+            "extra_missing": 10
+          },
+          "counts": {
+            "app": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 701,
+              "hit3": 713,
+              "hit5": 714,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 128
+            },
+            "qlvb": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 749,
+              "hit3": 844,
+              "hit5": 878,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 795,
+              "hit3": 856,
+              "hit5": 878,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 849,
+              "hit3": 889,
+              "hit5": 892,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 802,
+              "hit3": 821,
+              "hit5": 821,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 91
+            },
+            "strict_gate": {
+              "questions": 1000,
+              "supported": 940,
+              "missing": 60,
+              "hit1": 789,
+              "hit3": 804,
+              "hit5": 804,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 110
+            }
+          }
+        },
+        "kind/lookup": {
+          "clicks": {
+            "total": 754,
+            "supported": 754,
+            "missing": 0,
+            "extra": 115,
+            "extra_supported": 115,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 664,
+              "hit3": 676,
+              "hit5": 677,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 115
+            },
+            "qlvb": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 706,
+              "hit3": 796,
+              "hit5": 827,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 751,
+              "hit3": 808,
+              "hit5": 827,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 802,
+              "hit3": 837,
+              "hit5": 840,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 759,
+              "hit3": 777,
+              "hit5": 777,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 81
+            },
+            "strict_gate": {
+              "questions": 886,
+              "supported": 886,
+              "missing": 0,
+              "hit1": 746,
+              "hit3": 761,
+              "hit5": 761,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 99
+            }
+          }
+        },
+        "kind/yes": {
+          "clicks": {
+            "total": 27,
+            "supported": 27,
+            "missing": 0,
+            "extra": 9,
+            "extra_supported": 9,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 24,
+              "hit3": 24,
+              "hit5": 24,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 9
+            },
+            "qlvb": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 29,
+              "hit3": 33,
+              "hit5": 34,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 29,
+              "hit3": 33,
+              "hit5": 34,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 31,
+              "hit3": 34,
+              "hit5": 34,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 29,
+              "hit3": 30,
+              "hit5": 30,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 5
+            },
+            "strict_gate": {
+              "questions": 35,
+              "supported": 35,
+              "missing": 0,
+              "hit1": 29,
+              "hit3": 29,
+              "hit5": 29,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 6
+            }
+          }
+        },
+        "kind/withheld": {
+          "clicks": {
+            "total": 57,
+            "supported": 0,
+            "missing": 57,
+            "extra": 10,
+            "extra_supported": 0,
+            "extra_missing": 10
+          },
+          "counts": {
+            "app": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 50,
+              "missing_empty": 10,
+              "supported_empty": 0
+            },
+            "qlvb": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 60,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 0
+            },
+            "strict_gate": {
+              "questions": 60,
+              "supported": 0,
+              "missing": 60,
+              "hit1": 0,
+              "hit3": 0,
+              "hit5": 0,
+              "missing_shown": 5,
+              "missing_empty": 55,
+              "supported_empty": 0
+            }
+          }
+        },
+        "kind/no": {
+          "clicks": {
+            "total": 14,
+            "supported": 14,
+            "missing": 0,
+            "extra": 4,
+            "extra_supported": 4,
+            "extra_missing": 0
+          },
+          "counts": {
+            "app": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 13,
+              "hit3": 13,
+              "hit5": 13,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 4
+            },
+            "qlvb": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 14,
+              "hit3": 15,
+              "hit5": 17,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "promote_within_five": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 15,
+              "hit3": 15,
+              "hit5": 17,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "reranked": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 16,
+              "hit3": 18,
+              "hit5": 18,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 0
+            },
+            "coverage_gate": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 14,
+              "hit3": 14,
+              "hit5": 14,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 5
+            },
+            "strict_gate": {
+              "questions": 19,
+              "supported": 19,
+              "missing": 0,
+              "hit1": 14,
+              "hit3": 14,
+              "hit5": 14,
+              "missing_shown": 0,
+              "missing_empty": 0,
+              "supported_empty": 5
+            }
+          }
+        }
+      },
+      "second_click_after_coverage_gate": {
+        "offered": 146,
+        "source_in_five": 71,
+        "supported_without_source_in_five": 20,
+        "missing_shown": 55
+      },
+      "bge_model_only": {
+        "timed_calls": 852,
+        "median_ms": 4307.6895,
+        "p95_ms": 7656.665
+      }
+    }
+  }
+}

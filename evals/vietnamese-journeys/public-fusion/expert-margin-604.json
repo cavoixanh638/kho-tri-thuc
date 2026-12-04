@@ -1,0 +1,89 @@
+{
+  "corpus_sha256": "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301",
+  "scores_sha256": "adc5ced26671c2e1eccd080b4c4b5c90d5a7d22d1ee39632a18a33006d0263ec",
+  "eligible": 63,
+  "supported": 33,
+  "source_groups": 62,
+  "baseline": {
+    "correct": 13,
+    "wrong_with_source": 8,
+    "missing_shown": 0
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "eligible": 16,
+      "rule": [
+        -2,
+        1
+      ],
+      "results": {
+        "correct": 2,
+        "wrong_with_source": 1,
+        "missing_shown": 0
+      }
+    },
+    {
+      "fold": 1,
+      "eligible": 7,
+      "rule": [
+        -2,
+        null
+      ],
+      "results": {
+        "correct": 2,
+        "wrong_with_source": 3,
+        "missing_shown": 0
+      }
+    },
+    {
+      "fold": 2,
+      "eligible": 15,
+      "rule": [
+        -2,
+        null
+      ],
+      "results": {
+        "correct": 3,
+        "wrong_with_source": 0,
+        "missing_shown": 0
+      }
+    },
+    {
+      "fold": 3,
+      "eligible": 9,
+      "rule": [
+        -2,
+        null
+      ],
+      "results": {
+        "correct": 1,
+        "wrong_with_source": 2,
+        "missing_shown": 0
+      }
+    },
+    {
+      "fold": 4,
+      "eligible": 16,
+      "rule": [
+        -2,
+        null
+      ],
+      "results": {
+        "correct": 4,
+        "wrong_with_source": 0,
+        "missing_shown": 0
+      }
+    }
+  ],
+  "out_of_fold": {
+    "correct": 12,
+    "wrong_with_source": 6,
+    "missing_shown": 0
+  },
+  "full_development_rule": [
+    -2,
+    null
+  ],
+  "promoted": false
+}
