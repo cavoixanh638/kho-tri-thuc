@@ -1,5 +1,7 @@
 # Ghép kết quả của Kho Tri Thức và QLVB
 
+Ngày 04/12/2026, đã đối chiếu cả 1.000 câu trên Google Drive với chi phí API 0 đồng. Trong 20 câu bản thử tìm sâu còn bỏ sót, Drive tìm thêm 0 câu bằng câu hỏi nguyên văn và 1 câu bằng từ khóa. [Kết quả trên 940 ghi chú, thời gian chờ và dữ liệu chấm lại](GOOGLE_DRIVE_MIEN_PHI.md)
+
 Ngày 03/12/2026, bản thử chỉ dùng câu hỏi gốc tìm đúng ghi chú trong năm mục ở **920/940 câu**, lấy lại **9 trong 29 câu trượt** và giữ toàn bộ 911 câu đã đúng. Cách chỉ đọc văn bản đạt 916. Dùng thêm từ trong đường dẫn của trang gốc tìm lại bốn câu nữa. Bộ đối chứng Google đã sẵn sàng trên máy và đang chờ liên kết Cloud Billing. [Chín câu tìm lại và kết quả chấm đủ 1.000 câu](TIM_LAI_29.md) · [Phép đối chứng Google](DOI_CHIEU_GOOGLE.md)
 
 Ngày 02/12/2026, thử tìm theo nghĩa và từ khóa trên toàn kho, sau đó chỉ đọc kỹ các câu còn phân vân. Trên 1.000 câu, quy trình trả ngay một ghi chú ở 667 lượt và đúng 662 lượt. Trước khi người dùng mở thêm, cách mới tìm đúng ở 854/940 câu có nguồn, còn gợi ý ở 5/60 câu đã rút nguồn. [Số liệu theo nguồn, thời gian và chi phí](TIM_TREN_TOAN_KHO.md)

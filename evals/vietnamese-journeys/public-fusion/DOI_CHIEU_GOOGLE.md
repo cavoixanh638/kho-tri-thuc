@@ -1,6 +1,8 @@
 # Đối chứng với Google Cloud Agent Search
 
-Ngày 03/12/2026, phép đo ở trạng thái **NOT_RUN**. Đã gửi 0 truy vấn và nhập 0 ghi chú vào Google. Dự án thử đã được tạo. Google Cloud yêu cầu bật Cloud Billing trước khi cho kích hoạt Discovery Engine API. Phiên kiểm tra chưa có tài khoản thanh toán có quyền liên kết với dự án. Dữ liệu và mã chấm đã sẵn sàng trên máy. [Điều kiện thiết lập Google Cloud](https://docs.cloud.google.com/generative-ai-app-builder/docs/try-enterprise-search#before_you_begin)
+Ngày 04/12/2026, phép thử miễn phí bằng ô tìm tệp trên Google Drive đã hoàn thành trên cùng kho. Drive tìm thêm một trong 20 câu bản thử tìm sâu còn sót khi tự chọn từ khóa. [Kết quả tìm kiếm Google Drive](GOOGLE_DRIVE_MIEN_PHI.md)
+
+Ngày 03/12/2026, phép đo Google Cloud Agent Search ở trạng thái **NOT_RUN**. Đã gửi 0 truy vấn và nhập 0 ghi chú vào Agent Search. Dự án thử đã được tạo. Google Cloud yêu cầu bật Cloud Billing trước khi cho kích hoạt Discovery Engine API. Phiên kiểm tra chưa có tài khoản thanh toán có quyền liên kết với dự án. Dữ liệu và mã chấm đã sẵn sàng trên máy. [Điều kiện thiết lập Google Cloud](https://docs.cloud.google.com/generative-ai-app-builder/docs/try-enterprise-search#before_you_begin)
 
 | Cách tìm | Top 1 | Top 3 | Top 5 | Vẫn có kết quả khi thiếu nguồn |
 |---|---:|---:|---:|---:|
