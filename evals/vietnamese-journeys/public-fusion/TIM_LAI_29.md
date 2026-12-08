@@ -40,11 +40,13 @@ So giữa các cách, ghép danh sách đủ để lấy lại ba câu về visa
 
 Trong 940 ghi chú, 656 có đường dẫn cho biết thêm thông tin. Có hai đường dẫn chỉ gồm từ chung, 42 ghi chú khớp với nhiều trang nên được bỏ qua khi lấy thông tin này, và 240 ghi chú thiếu đường dẫn trang gốc. Khi đường dẫn chép lại toàn bộ hoặc gần như toàn bộ câu hỏi theo quy tắc đối chiếu cụm từ, bước xếp hạng bỏ qua phần đường dẫn cho riêng cặp đó. Quy tắc đã loại 20 cặp thuộc 17 câu hỏi. Trọng số của trường này được chọn trên **300 câu WebFAQ khác**, có thêm 500 ghi chú gây nhiễu. Câu hỏi, nội dung, URL và tên miền dùng để chọn trọng số đều tách khỏi hai bộ đánh giá. Riêng phép tìm bằng từ khóa trên 300 câu tăng từ 255 lên 273 câu đúng trong năm mục. [Cách khôi phục địa chỉ từ nguồn công khai](source_context.py) · [Cách tạo bộ 300](context_development.py) · [Kết quả chọn trọng số](context-weight.json)
 
-## Thời gian xử lý và đối chứng Google
+## Thời gian xử lý và các phép đối chứng
 
 Trên CPU Intel i5-12400, mã hóa 1.105 đoạn của 940 ghi chú mất 203 giây. Sau khi có véc-tơ ghi chú và câu hỏi, riêng bước đối chiếu từng phần mất trung vị 19 ms và 95% lượt hoàn thành trong 32 ms. Bản chính còn đọc kỹ 3.502 cặp câu hỏi – ghi chú mới ở 333 lượt cần xét thêm. Thời gian đo theo lô gồm cả các cách đem so sánh. Thời gian người dùng chờ từ lúc bấm đến khi thấy kết quả của cách mới vẫn chưa được đo trực tiếp trong app. Mô hình chạy trên máy, phí API ngoài của phép thử cục bộ là 0 USD. [Dữ liệu đo bằng CPU](context-replay.zip)
 
-Mốc Google dùng Google Cloud Agent Search Standard, tìm trên đúng 940 ghi chú với từng câu hỏi gốc. Dữ liệu để lập chỉ mục và bộ chấm đã được kiểm tra trên máy. Google yêu cầu liên kết Cloud Billing trước khi bật dịch vụ cho dự án thử, nên chưa có điểm Google để so. Khi chạy, bộ chấm sẽ đếm riêng các ca Google tìm lại và các ca app từng đúng mà Google bỏ sót. [Cấu hình, trạng thái và cách chấm Google](DOI_CHIEU_GOOGLE.md)
+Ngày 04/12/2026, phép thử miễn phí bằng ô tìm tệp trên web của Google Drive đã chấm đủ 1.000 câu trên cùng 940 ghi chú. Trong 20 câu bản thử tìm sâu còn trượt, Drive tìm thêm 0 câu khi nhận nguyên câu hỏi và 1 câu khi chương trình tự chọn một từ khóa. [Kết quả Google Drive](GOOGLE_DRIVE_MIEN_PHI.md)
+
+Tính đến 04/12/2026, phép đo Google Cloud Agent Search Standard vẫn ở trạng thái **NOT_RUN**. Dữ liệu và bộ chấm đã được kiểm tra trên máy. Dự án thử cần liên kết Cloud Billing để bật dịch vụ. [Cấu hình, trạng thái và cách chấm Google Cloud Agent Search](DOI_CHIEU_GOOGLE.md)
 
 ## Chấm lại từ dữ liệu công bố
 

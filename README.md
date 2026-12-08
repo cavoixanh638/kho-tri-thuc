@@ -1,5 +1,7 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
+**Đối chiếu tìm kiếm ngày 08/12/2026.** Khi người dùng xem tối đa năm gợi ý, bản thử tìm sâu của Kho Tri Thức tìm đúng ghi chú ở 920/940 câu có nguồn. Dành vị trí thứ năm cho Google Drive tìm theo từ khóa đạt 917/940. [Kết quả trên 1.000 câu và bốn ghi chú bị bỏ sót](evals/vietnamese-journeys/public-fusion/GOOGLE_DRIVE_MIEN_PHI.md)
+
 **Tìm nguồn khác (02/12/2026).** Sau khi tìm bằng từ khóa, bạn có thể mở thêm năm gợi ý và nhập một chi tiết còn nhớ, kể cả khi trang đầu đã có kết quả. [Cách dùng và kết quả thử trên 1.000 câu](evals/vietnamese-journeys/public-fusion/CHI_TIET_CON_NHO.md)
 
 **Đánh giá tìm kiếm ngày 29/11/2026.** Bộ mới bổ sung 1.000 câu từ WebFAQ, MLQA, Belebele và Sở Công Thương Đồng Nai. [Kết quả trên 1.000 câu](evals/vietnamese-journeys/public-1000/KET_QUA.md) · [Nguồn và cách dựng bộ thử](evals/vietnamese-journeys/public-1000/README.md)

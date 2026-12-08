@@ -127,6 +127,39 @@ def latency_summary(rows, mode, term_by_id):
     }
 
 
+def fixed_five_page(app_ids, drive_ids):
+    prefix = app_ids[:4]
+    for doc_id in drive_ids:
+        if doc_id not in prefix:
+            return prefix + [doc_id]
+    return app_ids[:5]
+
+
+def score_fixed_five(documents, queries, gold, drive_rows, app_rows, no_ids):
+    app = reference.index(app_rows)
+    combined = []
+    changed = set()
+    for row in drive_rows:
+        query_id = row["id"]
+        original = reference.result_ids(app[query_id]["response"])
+        page = fixed_five_page(original, reference.result_ids(row["response"]))
+        if page != original:
+            changed.add(query_id)
+        combined.append({"id": query_id, "response": {"results": [{"id": doc_id} for doc_id in page]}})
+
+    score = reference.score_results(documents, queries, gold, combined)
+    return {
+        "app_arm": "deep_context",
+        "query_count": len(combined),
+        "max_results": 5,
+        "changed_pages": len(changed),
+        "changed_withheld_pages": sum(row["id"] in changed for row in gold if not row["accept"]),
+        **{key: score[key] for key in reference.COMPARISON_METRICS},
+        "answer_no": score_no(gold, combined, no_ids),
+        "paired_top5": reference.paired_top5(gold, app_rows, combined),
+    }
+
+
 def score_extra_suggestion(documents, gold, rows, app_pages, term_by_id):
     notes = {}
     for document in documents:
@@ -217,6 +250,11 @@ def score(bundle, data, mode="original", index_controls=None):
             "paired_top5": reference.paired_top5(gold, app_rows, rows),
             "answer_no": score_no(gold, app_rows, no_ids),
         }
+        if arm == "deep_context":
+            summary["offline_fixed_five"] = score_fixed_five(documents, queries, gold, rows, app_rows, no_ids)
+
+    baseline_rows = reference.pinned_baseline(HERE / "wide-replay.zip", gold)
+    summary["paired_top5_vs_prior_911"] = reference.paired_top5(gold, baseline_rows, rows)
     if mode == "rarest-term":
         app_pages = {query_id: arms["deep_context"] for query_id, arms in pages.items()}
         summary["offline_extra_suggestion"] = score_extra_suggestion(documents, gold, rows, app_pages, term_by_id)

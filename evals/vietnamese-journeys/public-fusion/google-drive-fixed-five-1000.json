@@ -1,0 +1,154 @@
+{
+  "rule_commit": "2d6403895b029c5f5d7918dd7f3002f0cb715810",
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "drive_replay_sha256": "21eb5323bf1b2d7d69e89fade955c421189342447fe996005259f9a291e03ee4",
+  "app_pages_sha256": "58996846bed1bfe39305568c6798947f658ec8c55facc201a4842340c0766571",
+  "questions": 1000,
+  "questions_with_source": 940,
+  "app_deep_context_top5": 920,
+  "offline_fixed_five": {
+    "original": {
+      "app_arm": "deep_context",
+      "query_count": 1000,
+      "max_results": 5,
+      "changed_pages": 8,
+      "changed_withheld_pages": 0,
+      "top1_hits": 871,
+      "top3_hits": 907,
+      "top5_hits": 920,
+      "without_source_with_results": 60,
+      "answer_no": {
+        "query_count": 19,
+        "top1_hits": 16,
+        "top3_hits": 19,
+        "top5_hits": 19,
+        "top5_miss_case_ids": []
+      },
+      "paired_top5": {
+        "recovered_app_miss": {
+          "count": 0,
+          "case_ids": []
+        },
+        "lost_app_hit": {
+          "count": 0,
+          "case_ids": []
+        },
+        "both_hit": {
+          "count": 920
+        },
+        "both_miss": {
+          "count": 20,
+          "case_ids": [
+            "webfaq-07269e1c08ec38afc9176257a2932663",
+            "webfaq-1229c1fc06a43082ed4316fb27e3fa10",
+            "webfaq-8936b166c002b8be897a42cf7580a07d",
+            "webfaq-81b008074c6a6bd4c556a20ebbc8c2f9",
+            "webfaq-223221a277f9e599bfb0ca0cb563203d",
+            "webfaq-ead4f395298893dbfca40580ac2ea568",
+            "webfaq-7f1540cf8a6d3aaf4466516ae00f2ff8",
+            "webfaq-a99561a7c832868db46beb23fc0b9659",
+            "webfaq-2e525fc344e096e7aac36c351a57e35e",
+            "webfaq-9b02abedea1060f51274c135c0959f8f",
+            "de-an-06-15",
+            "webfaq-07209318de2fcb6157aa3f18ab51dff7",
+            "webfaq-aab17c3b7deffc6a402dd97d250a8cb0",
+            "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+            "webfaq-6365687e187fcbded9f8814614c72558",
+            "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+            "webfaq-4d02333d37206191f0c9d0fee6ff14e7",
+            "de-an-06-17",
+            "de-an-06-47",
+            "webfaq-f5b127c375407e94acd080aa6d0349ef"
+          ]
+        }
+      }
+    },
+    "rarest-term": {
+      "app_arm": "deep_context",
+      "query_count": 1000,
+      "max_results": 5,
+      "changed_pages": 598,
+      "changed_withheld_pages": 53,
+      "top1_hits": 871,
+      "top3_hits": 907,
+      "top5_hits": 917,
+      "without_source_with_results": 60,
+      "answer_no": {
+        "query_count": 19,
+        "top1_hits": 16,
+        "top3_hits": 19,
+        "top5_hits": 19,
+        "top5_miss_case_ids": []
+      },
+      "paired_top5": {
+        "recovered_app_miss": {
+          "count": 1,
+          "case_ids": [
+            "webfaq-a99561a7c832868db46beb23fc0b9659"
+          ]
+        },
+        "lost_app_hit": {
+          "count": 4,
+          "case_ids": [
+            "webfaq-e13dc644412da2afaa7bba7a3f1bde72",
+            "webfaq-77e85aa6bc6c758efdead8b96c310b2d",
+            "webfaq-19d99a7fadb75078106834e0c21384f2",
+            "webfaq-9546456b4f515beb4145c351d7dbac1a"
+          ]
+        },
+        "both_hit": {
+          "count": 916
+        },
+        "both_miss": {
+          "count": 19,
+          "case_ids": [
+            "webfaq-07269e1c08ec38afc9176257a2932663",
+            "webfaq-1229c1fc06a43082ed4316fb27e3fa10",
+            "webfaq-8936b166c002b8be897a42cf7580a07d",
+            "webfaq-81b008074c6a6bd4c556a20ebbc8c2f9",
+            "webfaq-223221a277f9e599bfb0ca0cb563203d",
+            "webfaq-ead4f395298893dbfca40580ac2ea568",
+            "webfaq-7f1540cf8a6d3aaf4466516ae00f2ff8",
+            "webfaq-2e525fc344e096e7aac36c351a57e35e",
+            "webfaq-9b02abedea1060f51274c135c0959f8f",
+            "de-an-06-15",
+            "webfaq-07209318de2fcb6157aa3f18ab51dff7",
+            "webfaq-aab17c3b7deffc6a402dd97d250a8cb0",
+            "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+            "webfaq-6365687e187fcbded9f8814614c72558",
+            "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+            "webfaq-4d02333d37206191f0c9d0fee6ff14e7",
+            "de-an-06-17",
+            "de-an-06-47",
+            "webfaq-f5b127c375407e94acd080aa6d0349ef"
+          ]
+        }
+      }
+    }
+  },
+  "union_of_app_and_both_drive_lists": {
+    "questions_with_reference_in_any_list": 921,
+    "questions_with_reference_in_none": 19,
+    "case_ids_missing_from_all_lists": [
+      "de-an-06-15",
+      "de-an-06-17",
+      "de-an-06-47",
+      "webfaq-07209318de2fcb6157aa3f18ab51dff7",
+      "webfaq-07269e1c08ec38afc9176257a2932663",
+      "webfaq-0d712b2f74b009a0f24a0bd72fdfed53",
+      "webfaq-1229c1fc06a43082ed4316fb27e3fa10",
+      "webfaq-223221a277f9e599bfb0ca0cb563203d",
+      "webfaq-2e525fc344e096e7aac36c351a57e35e",
+      "webfaq-4d02333d37206191f0c9d0fee6ff14e7",
+      "webfaq-6365687e187fcbded9f8814614c72558",
+      "webfaq-7f1540cf8a6d3aaf4466516ae00f2ff8",
+      "webfaq-81b008074c6a6bd4c556a20ebbc8c2f9",
+      "webfaq-8936b166c002b8be897a42cf7580a07d",
+      "webfaq-9b02abedea1060f51274c135c0959f8f",
+      "webfaq-aab17c3b7deffc6a402dd97d250a8cb0",
+      "webfaq-c5e3deaf89d095bc431e36b52e40487d",
+      "webfaq-ead4f395298893dbfca40580ac2ea568",
+      "webfaq-f5b127c375407e94acd080aa6d0349ef"
+    ]
+  }
+}
