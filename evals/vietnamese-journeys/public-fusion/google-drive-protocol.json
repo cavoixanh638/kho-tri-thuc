@@ -37,6 +37,13 @@
     "provider_input": "Only original question text or the selected question token, plus the folder filter. No gold answers, answer labels or separate source URL fields were sent.",
     "provider_errors": "retry or mark the study incomplete"
   },
+  "fixed_five_replay": {
+    "app_arm": "deep_context",
+    "drive_inputs": ["original", "rarest-term"],
+    "selection": "Retain up to four leading app results. Append the first Drive result outside that prefix. If none qualifies, retain the app's original page of up to five. Apply independently for each Drive input to every question.",
+    "scoring": "Compare with the original app page by question ID. Count changes to the displayed page, hits at ranks 1, 3 and 5, gains and losses among 940 questions with a source, the 19 negative answers and suggestions on 60 withheld questions.",
+    "evaluation": "Retrospective replay of the published rankings for the same 1,000 questions. The earlier standalone and sixth-result outcomes were known before this rule was specified."
+  },
   "published_replay": {
     "file": "google-drive-replay.zip",
     "sha256": "21eb5323bf1b2d7d69e89fade955c421189342447fe996005259f9a291e03ee4",
