@@ -47,6 +47,29 @@ container. Biến `SEARCH_BGE_MODEL_DIR` chỉ tới thư mục chứa `config.j
 volume model để giữ tệp giữa các lần tạo container. Đặt biến thành chuỗi rỗng
 để tắt BGE. Tiến trình tìm kiếm chỉ đọc tệp local.
 
+### Nút Tìm nguồn khác
+
+Sau khi tìm như thường lệ, bấm **Tìm nguồn khác** để xem tối đa năm ghi chú cho chính câu hỏi vừa nhập. Bấm một ghi chú để đọc nội dung. Nếu còn nhớ tên, địa điểm hoặc trang web, chọn **Thêm chi tiết** để thu hẹp kết quả. **Về kết quả ban đầu** mở lại cách tìm mặc định.
+
+Bước tìm sâu chạy trên CPU của máy. Nó dùng BGE-M3 để so sánh câu hỏi với ghi chú và từng đoạn, kết hợp với tìm từ khóa và dùng bộ BGE ở trên để xếp thứ tự. Ứng dụng chỉ xét những mục người dùng có quyền mở theo bộ lọc hiện tại. Nó đọc địa chỉ nguồn đã lưu trong thư viện. Mỗi lượt tìm tốn 0 đồng phí API.
+
+Trên Windows, lệnh `python tools/windows/launch.py setup` chuẩn bị cả hai mô hình. Từ thư mục gốc repo, có thể cài riêng BGE-M3 bằng lệnh dưới đây. Lần đầu cần tải khoảng 2,3 GB và cần khoảng 4,6 GB dung lượng trống trong lúc chuyển đổi. Những lần sau lệnh kiểm tra và dùng lại các tệp đã có.
+
+```powershell
+& "$env:LOCALAPPDATA/KhoTriThuc/venv/Scripts/python.exe" tools/search/prepare_deep.py
+```
+
+Để cài trên máy ngoại tuyến, chép thư mục BGE-M3 đã chuẩn bị từ máy khác rồi thêm `--from-dir <thư-mục>` vào lệnh. Thư mục gồm `model.onnx`, `model.onnx_data`, `tokenizer.json` và `colbert_linear.pt`. Lệnh kiểm SHA-256 của cả bốn tệp. Bộ xếp hạng thứ hai dùng cách cài ngoại tuyến ở mục trên.
+
+Với Docker, lệnh sau đọc công cụ từ bản checkout và ghi mô hình vào volume `search-models`. Sau khi nhập nhiều ghi chú, lệnh thứ hai tính trước chỉ mục để lượt bấm đầu tiên nhanh hơn.
+
+```bash
+docker compose run --rm --no-deps -v "$PWD:/source:ro" api python /source/tools/search/prepare_deep.py
+docker compose exec -T api python manage.py prepare_deep_index
+```
+
+Trên Windows, chỉ mục nằm ở `%LOCALAPPDATA%/KhoTriThuc/deep-search-cache`. Docker dùng volume `deep-search-cache`. Khi sửa ghi chú, lần tìm sau sẽ tính lại phần thay đổi. Khi thiếu mô hình, nút vẫn mở cách tìm dự phòng có sẵn và hiển thị trạng thái trên trang.
+
 ## Kiểm tra
 
 ```bash

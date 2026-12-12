@@ -19,6 +19,7 @@ type SearchPage = {
   results: Result[];
   next_cursor: Cursor | null;
   match_kind?: 'standard' | 'partial' | 'other_sources';
+  ranking?: 'lexical' | 'bge' | 'deep_context' | 'local_lexical' | 'local_bge';
   can_expand?: boolean;
   quote_check?: { status: 'checked' | 'unavailable' };
 };
@@ -128,7 +129,11 @@ function OtherSourceControls({ criteria, detail }: { criteria: Criteria; detail?
     <Group gap="xs">
       <Button ref={editButton} variant="default" aria-expanded={editing}
         aria-controls={editing ? 'search-other-source-form' : undefined}
-        onClick={() => editing ? closeEditor() : setEditing(true)}>
+        onClick={() => {
+          if (editing) closeEditor();
+          else if (!active) window.location.hash = searchHref(criteria, { kind: 'other-sources', detail: '' });
+          else setEditing(true);
+        }}>
         {active ? (detail ? 'Sửa chi tiết' : 'Thêm chi tiết') : 'Tìm nguồn khác'}
       </Button>
       {active && <Button component="a" variant="subtle" href={searchHref(criteria)}>Về kết quả ban đầu</Button>}
@@ -163,6 +168,7 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
   const quoteStatus = mode.kind === 'standard' ? undefined : results.data?.quote_check?.status;
   const checked = quoteStatus === 'checked';
   const unavailable = quoteStatus === 'unavailable';
+  const localFallback = results.data?.ranking === 'local_lexical' || results.data?.ranking === 'local_bge';
   const partial = !quoteStatus && results.data?.match_kind === 'partial' && Boolean(hits?.length);
   const hasQuery = Boolean(criteria.q.trim());
   const showOtherSources = otherSources || (mode.kind === 'standard' && hasQuery && results.data);
@@ -170,12 +176,15 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
   return <section className="panel search-results" aria-labelledby="search-results-title">
     <h2 id="search-results-title">{otherSources ? 'Nguồn khác' : hasQuery ? 'Kết quả tìm kiếm' : 'Mục trong nhóm'}</h2>
     {showOtherSources && <OtherSourceControls criteria={criteria} detail={otherSources ? mode.detail : undefined} />}
+    {localFallback && <p role="status">Mô hình tìm sâu chưa sẵn sàng. Ứng dụng đang dùng cách tìm dự phòng trên máy.</p>}
     {partial && <p id="search-partial-match" role="status">Ghi chú khớp một phần từ khóa</p>}
+    {otherSources && hits?.length ? <p id="search-other-sources-warning">Mở từng ghi chú để kiểm tra xem nội dung có trả lời đúng câu hỏi của bạn hay không.</p> : null}
     {unavailable && <p id="search-quote-unavailable" role="status">Chưa kiểm tra được trích dẫn. Các gợi ý trên trang này chưa được đối chiếu với câu hỏi.</p>}
     {results.error ? <ErrorNotice retry={results.retry}>Chưa tải được kết quả tìm kiếm.</ErrorNotice>
       : !hits ? <Loading label={otherSources ? 'Đang tìm nguồn khác' : expanded ? 'Đang tải kết quả tìm gần đúng' : undefined} />
         : hits.length ? <ol className="search-list"
-          aria-describedby={unavailable ? 'search-quote-unavailable' : partial ? 'search-partial-match' : undefined}>
+          aria-describedby={[unavailable && 'search-quote-unavailable', partial && 'search-partial-match',
+            otherSources && hits?.length && 'search-other-sources-warning'].filter(Boolean).join(' ') || undefined}>
           {hits.map((result) => <li key={result.item_id} className="search-result">
             <h3><a href={itemHref(result.item_id)}>{result.title || 'Mở mục trong thư viện'}</a></h3>
             <ResultEvidence result={result} checked={checked} />

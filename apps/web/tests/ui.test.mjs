@@ -164,7 +164,7 @@ test('approximate search is explicit and keeps group filters and pagination in t
   assert.ok(container.querySelector('.empty-state'));
 });
 
-test('other sources are opt-in after a text search, including when the default page is empty', async () => {
+test('other sources open directly in one click, including when the default page is empty', async () => {
   const requested = [];
   globalThis.fetch = async path => {
     const url = new URL(path, window.location.origin);
@@ -190,7 +190,14 @@ test('other sources are opt-in after a text search, including when the default p
   assert.equal(requested.at(-1).get('limit'), '25');
   assert.equal(requested.at(-1).has('other_sources'), false);
   await click('Tìm nguồn khác');
-  assert.equal(otherSourcesButton().getAttribute('aria-expanded'), 'true');
+  assert.equal(new URLSearchParams(window.location.hash.split('?')[1]).get('other_sources'), 'true');
+  await route(window.location.hash);
+  assert.equal(requested.at(-1).get('q'), 'dấu vết');
+  assert.equal(requested.at(-1).get('limit'), '5');
+  assert.equal(requested.at(-1).get('other_sources'), 'true');
+  assert.equal(requested.at(-1).has('detail'), false);
+  assert.equal(container.querySelector('#search-other-sources-warning'), null, 'The advice is only shown with suggestions');
+  await click('Thêm chi tiết');
   const input = container.querySelector('input[name="detail"]');
   assert.equal(document.activeElement, input);
   assert.equal(input.required, false);
@@ -199,7 +206,7 @@ test('other sources are opt-in after a text search, including when the default p
   assert.match(container.querySelector('#search-other-source-form').textContent, /Nhập tối đa 120 ký tự/);
   assert.equal(document.activeElement, input);
   input.value = '   ';
-  assert.equal(requested.length, 2);
+  assert.equal(requested.length, 3);
   await click('Tìm nguồn');
   assert.equal(new URLSearchParams(window.location.hash.split('?')[1]).has('detail'), false);
   await route(window.location.hash);
@@ -239,12 +246,12 @@ test('other sources preserve the original query and filters without inheriting d
   await click('Trang sau');
   assert.equal(requested.at(-1).get('cursor_item_id'), 'default-0');
   await click('Tìm nguồn khác');
-  detailField().value = '  tên & nơi   ';
-  await click('Hủy');
+  await route(window.location.hash);
+  assert.deepEqual(Object.fromEntries(requested.at(-1)), {
+    q: 'trí nhớ', topic_id: '4', project_id: '8', tag_id: '2', other_sources: 'true', limit: '5',
+  });
   assert.equal(detailField(), null);
-  assert.equal(document.activeElement.textContent, 'Tìm nguồn khác');
-  await click('Tìm nguồn khác');
-  assert.equal(detailField().value, '');
+  await click('Thêm chi tiết');
   detailField().value = '  tên & nơi   ';
   await click('Tìm nguồn');
   await route(window.location.hash);
@@ -253,6 +260,9 @@ test('other sources preserve the original query and filters without inheriting d
   });
   assert.equal(container.querySelector('#search-results-title').textContent, 'Nguồn khác');
   assert.equal(container.querySelectorAll('.search-result').length, 5);
+  const suggestionAdvice = container.querySelector('#search-other-sources-warning');
+  assert.match(suggestionAdvice.textContent, /Mở từng ghi chú/);
+  assert.equal(container.querySelector('ol').getAttribute('aria-describedby').split(' ').includes(suggestionAdvice.id), true);
   assert.match(container.querySelector('.search-results').textContent, /tên & nơi/);
   assert.equal(container.querySelector('.search-results nav'), null);
 
@@ -336,6 +346,22 @@ test('unavailable quote checks keep approximate suggestions and their original e
   assert.equal(list.querySelector('.search-evidence p').textContent, 'Đoạn khớp từ khóa');
   assert.equal(list.querySelector('blockquote'), null);
   assert.equal(container.querySelector('#search-insufficient-evidence'), null);
+});
+
+test('local search fallback is explained only when the API reports a local ranking', async () => {
+  let ranking = 'local_lexical';
+  globalThis.fetch = async path => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname === '/api/v1/groups') return response({ topics: [], projects: [], tags: [] });
+    return response({ results: [], next_cursor: null, ...(ranking ? { ranking } : {}) });
+  };
+
+  await render(ui.SearchScreen, { path: '#/tim-kiem?q=thu+kiem' });
+  assert.match(container.querySelector('[role="status"]').textContent, /Mô hình tìm sâu chưa sẵn sàng/i);
+  assert.ok(container.querySelector('.empty-state'), 'An empty result set remains a normal empty state');
+  ranking = undefined;
+  await render(ui.SearchScreen, { path: '#/tim-kiem?q=legacy' });
+  assert.equal(container.querySelector('[role="status"]'), null);
 });
 
 test('a late expanded search cannot replace the current filtered query or its exact result', async () => {

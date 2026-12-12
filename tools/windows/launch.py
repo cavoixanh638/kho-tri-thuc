@@ -145,6 +145,14 @@ def setup():
             "Local BGE model setup failed. Search can use its fallback ranking.",
             file=sys.stderr,
         )
+    deep_enabled = all(runtime_env(config).get(key, "auto").strip()
+                       for key in ("SEARCH_DEEP_MODEL_DIR", "SEARCH_BGE_MODEL_DIR"))
+    try:
+        if deep_enabled:
+            run([python_path(), REPOSITORY / "tools/search/prepare_deep.py"], cwd=REPOSITORY, env=runtime_env(config))
+    except subprocess.CalledProcessError:
+        deep_enabled = False
+        print("Deep source model setup failed. Rerun tools/search/prepare_deep.py to enable it.", file=sys.stderr)
     run(["npm.cmd", "ci", "--no-audit", "--no-fund"], cwd=WEB)
     run(["npm.cmd", "run", "build"], cwd=WEB)
 
@@ -211,6 +219,11 @@ def setup():
         )
     manage(config, "migrate", "--noinput")
     manage(config, "check", "--database", "default")
+    if deep_enabled:
+        try:
+            manage(config, "prepare_deep_index")
+        except subprocess.CalledProcessError:
+            print("The local deep-search index could not be warmed during setup.", file=sys.stderr)
     if not (STATE / "initial-login.txt").exists():
         password = config.setdefault(
             "initial_admin_password", secrets.token_urlsafe(18)

@@ -7,6 +7,7 @@ from math import sqrt
 from django.db import connection
 
 from . import reranking
+from .deep_sources import find_deep_sources
 from .detail_ranking import candidate_order, rank_with_detail, source_host
 from .queries import SEARCH_SQL, VISIBLE_ITEMS
 from .recall import ENGLISH_QUESTION_WORDS, UNACCENTED_QUESTION_WORDS, recall_params
@@ -121,8 +122,11 @@ def find_other_sources(service, filters, original_query, detail, limit):
     if not any(character.isalnum() for character in query):
         return page
     detail = normalize_query(detail)
-    extras = detail_hits(filters, detail)
     app = service.search(filters, original_query, limit=PRIOR_DEPTH, expand=True, verify_quotes=False).hits
+    deep = find_deep_sources(filters, original_query.strip(), detail, limit, app)
+    if deep is not None:
+        return deep
+    extras = detail_hits(filters, detail)
     broad = _broader_hits(filters, query)
     primary_ids = list(dict.fromkeys(
         hit.item_id for hit in (*broad[:BROAD_DEPTH], *app[:APP_DEPTH])

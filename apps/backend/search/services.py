@@ -60,7 +60,7 @@ class SearchPage:
     next_cursor: SearchCursor | None = None
     match_kind: Literal["standard", "partial", "other_sources"] = "standard"
     can_expand: bool = False
-    ranking: Literal["lexical", "bge", "local_lexical", "local_bge"] = "lexical"
+    ranking: Literal["lexical", "bge", "local_lexical", "local_bge", "deep_context"] = "lexical"
     quote_check: quote_reader.QuoteCheck | None = None
 
 

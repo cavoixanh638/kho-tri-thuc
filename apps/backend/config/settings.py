@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from search.prepare_bge import model_directory
 
@@ -96,6 +97,10 @@ FFPROBE_BINARY = os.getenv("FFPROBE_BINARY", "ffprobe")
 LOCAL_ASR_MODEL_DIR = os.getenv("LOCAL_ASR_MODEL_DIR", "")
 _bge_model_dir = model_directory()
 SEARCH_BGE_MODEL_DIR = str(_bge_model_dir) if _bge_model_dir is not None else ""
+_local_data = (Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "KhoTriThuc"
+               if os.name == "nt" else Path("/var/lib/kho-tri-thuc"))
+SEARCH_DEEP_MODEL_DIR = os.getenv("SEARCH_DEEP_MODEL_DIR", str(_local_data / "models" / "bge-m3"))
+SEARCH_DEEP_CACHE_DIR = os.getenv("SEARCH_DEEP_CACHE_DIR", str(_local_data / "deep-search-cache"))
 SEARCH_MEMORY_CANDIDATES = os.getenv("SEARCH_MEMORY_CANDIDATES", "0") == "1"
 SEARCH_QUOTE_EVIDENCE_ENABLED = os.getenv("SEARCH_QUOTE_EVIDENCE_ENABLED", "0") == "1"
 SEARCH_QUOTE_READER_URL = os.getenv("SEARCH_QUOTE_READER_URL", "http://127.0.0.1:19587/v1/chat/completions")
