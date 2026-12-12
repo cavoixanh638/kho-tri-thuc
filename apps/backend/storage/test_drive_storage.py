@@ -2,6 +2,7 @@ from hashlib import md5, sha256
 from http import HTTPStatus
 from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -99,3 +100,37 @@ class DriveStorageTests(TestCase):
         with self.assertRaisesRegex(DriveError, "^storage_checksum_mismatch$"):
             self.storage.verify(self.asset)
         self.assertEqual(self.drive.uploads, 1)
+        self.assertEqual(self.asset.locations.get().status, StorageLocation.Status.FAILED)
+
+    def test_verify_and_open_read_back_bytes_if_only_md5_is_available(self):
+        self.storage.save(self.asset, BytesIO(self.payload))
+        self.drive.files["file-1"].pop("sha256Checksum")
+        with patch.object(self.drive, "read_blob_range", create=True, return_value=self.payload) as read:
+            self.storage.open(self.asset)
+            read.assert_called_once_with("file-1", 0, len(self.payload) - 1, len(self.payload))
+            read.return_value = b"x" * len(self.payload)
+            with self.assertRaisesRegex(DriveError, "storage_checksum_mismatch"):
+                self.storage.verify(self.asset)
+        self.assertEqual(self.asset.locations.get().status, StorageLocation.Status.FAILED)
+
+    def test_readback_needs_full_range_and_stable_version(self):
+        location = self.storage.save(self.asset, BytesIO(self.payload))
+        self.drive.files["file-1"].update(sha256Checksum=None, md5Checksum=None)
+        with patch.object(self.drive, "read_blob_range", create=True, return_value=self.payload[:-1]) as read:
+            with self.assertRaisesRegex(DriveError, "storage_readback_incomplete") as caught:
+                self.storage.verify(self.asset)
+            self.assertTrue(caught.exception.retryable)
+            self.drive.files["file-1"].pop("version")
+            with self.assertRaisesRegex(DriveError, "storage_checksum_unavailable"):
+                self.storage.verify(self.asset)
+            self.assertEqual(read.call_count, 1)
+        self.assertEqual(self.asset.locations.get().verified_at, location.verified_at)
+
+    def test_empty_file_without_remote_hash_must_wait_for_checksum(self):
+        self.asset.size = 0
+        self.asset.sha256 = sha256(b"").hexdigest()
+        self.storage.save(self.asset, BytesIO())
+        self.drive.files["file-1"].pop("sha256Checksum")
+        with self.assertRaisesRegex(DriveError, "storage_checksum_unavailable") as error:
+            self.storage.verify(self.asset)
+        self.assertTrue(error.exception.retryable)

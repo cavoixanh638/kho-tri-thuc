@@ -179,6 +179,16 @@ class DriveReconcileTests(TestCase):
         self.location.refresh_from_db()
         self.assertEqual(self.location.status, StorageLocation.Status.INACCESSIBLE)
 
+    def test_same_revision_without_checksum_is_not_a_fresh_verification(self):
+        self.client.get_file.return_value = self.metadata(version="1", sha256Checksum=None)
+        previous = self.location.verified_at
+        result = self.reconcile()
+        self.assertEqual(result.outcome, "content_unverified")
+        self.assertFalse(result.applied)
+        self.location.refresh_from_db()
+        self.assertEqual(self.location.verified_at, previous)
+        self.client.read_blob_range.assert_not_called()
+
     def test_missing_checksum_on_a_new_revision_cannot_reverify_old_bytes(self):
         self.client.get_file.return_value = self.metadata(sha256Checksum=None)
         self.assertEqual(self.reconcile().outcome, "content_unverified")

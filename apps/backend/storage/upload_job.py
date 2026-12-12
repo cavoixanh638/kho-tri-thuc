@@ -39,7 +39,9 @@ def _verified(asset):
 def upload_asset(job):
     asset = _upload_asset(job)
     path = staging_path(asset.pk)
-    if not _verified(asset):
+    # A previous worker may have stopped between recording VERIFIED and cleanup.
+    # Recheck any surviving local copy against the same reserved Drive file.
+    if path.is_file() or not _verified(asset):
         try:
             file = path.open("rb")
         except FileNotFoundError as exc:
@@ -53,9 +55,13 @@ def upload_asset(job):
             with file:
                 location = storage_for_owner(asset.item.owner_id).save(asset, file)
         except DriveError as exc:
-            Item.objects.filter(pk=asset.item_id).exclude(
-                asset_storage="verified"
-            ).update(asset_storage="pending" if exc.retryable else "failed")
+            items = Item.objects.filter(pk=asset.item_id)
+            if exc.code == "storage_checksum_mismatch" and not _verified(asset):
+                items.update(asset_storage="failed")
+            else:
+                items.exclude(asset_storage="verified").update(
+                    asset_storage="pending" if exc.retryable else "failed"
+                )
             raise JobFailure(exc.code, retryable=exc.retryable) from exc
         except OSError as exc:
             raise JobFailure("upload_stage_unavailable") from exc

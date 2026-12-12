@@ -126,16 +126,20 @@ def probe_location(location, *, client, account):
         or (remote_digest and trusted_digest and remote_digest != trusted_digest)
     ):
         return ReconcileResult(status.FAILED, "content_changed", **result_metadata)
-    if asset.size == size and (
-        (remote_digest and remote_digest == trusted_digest)
-        or (
-            not remote_digest
-            and location.status == status.VERIFIED
-            and location.verified_at
-            and location.provider_revision == revision
-        )
-    ):
+    if asset.size == size and remote_digest and remote_digest == trusted_digest:
         return ReconcileResult(status.VERIFIED, "verified", **result_metadata)
+    if (
+        asset.size == size
+        and not remote_digest
+        and location.status == status.VERIFIED
+        and location.verified_at
+        and location.provider_revision == revision
+    ):
+        # This metadata-only probe cannot attest to the bytes. Leave the last
+        # verification intact without reporting a new one or refreshing its time.
+        return ReconcileResult(
+            location.status, "content_unverified", "sha256_unconfirmed", **result_metadata
+        )
     return ReconcileResult(
         status.FAILED, "content_unverified", "sha256_unconfirmed", **result_metadata
     )

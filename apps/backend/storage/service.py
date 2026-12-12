@@ -15,6 +15,7 @@ from .oauth import client_for_owner
 
 DRIVE_PROVIDER = "google_drive"
 BLOB_FIELDS = "id,size,sha256Checksum,md5Checksum,mimeType,version,headRevisionId,modifiedTime,trashed,appProperties"
+VERIFY_CHUNK_BYTES = 4 * 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,19 +120,45 @@ class DriveStorage:
             modified_at=parse_datetime(content["modifiedTime"])
             if content.get("modifiedTime")
             else None,
-            revision=str(content.get("version", "")),
-            sha256=content.get("sha256Checksum", ""),
-            md5=content.get("md5Checksum", ""),
+            revision=str(content.get("version") or ""),
+            sha256=content.get("sha256Checksum") or "",
+            md5=content.get("md5Checksum") or "",
             head_revision_id=content.get("headRevisionId", ""),
         )
 
+    def _readback_sha256(self, asset, remote):
+        """Verify every byte of a single revision when Drive omits SHA-256."""
+        if not remote.revision.isascii() or not remote.revision.isdigit() or not remote.size:
+            # There is no valid HTTP range for an empty blob. Wait for its checksum.
+            raise DriveError("storage_checksum_unavailable", retryable=True)
+        digest = hashlib.sha256()
+        for start in range(0, remote.size, VERIFY_CHUNK_BYTES):
+            end = min(start + VERIFY_CHUNK_BYTES, remote.size) - 1
+            block = self.client.read_blob_range(remote.file_id, start, end, remote.size)
+            if len(block) != end - start + 1:
+                raise DriveError("storage_readback_incomplete", retryable=True)
+            digest.update(block)
+        if self._read(asset, remote.file_id) != remote:
+            raise DriveError("storage_readback_changed", retryable=True)
+        return digest.hexdigest()
+
     def _record_verified(self, asset, location, remote, *, md5=""):
+        if not asset.sha256:
+            raise DriveError("storage_local_checksum_missing")
         if (
             asset.size != remote.size
             or asset.mime != remote.mime
-            or (remote.sha256 and asset.sha256 != remote.sha256)
             or (remote.md5 and md5 and remote.md5 != md5)
+            or asset.sha256 != (remote.sha256 or self._readback_sha256(asset, remote))
         ):
+            # A retry can encounter an old VERIFIED row left before local cleanup.
+            # Do not invalidate a newer verification completed by another worker.
+            if location.status == StorageLocation.Status.VERIFIED:
+                StorageLocation.objects.filter(
+                    pk=location.pk, provider_file_id=remote.file_id,
+                    status=location.status, verified_at=location.verified_at,
+                    provider_revision=location.provider_revision,
+                ).update(status=StorageLocation.Status.FAILED, verified_at=None)
             raise DriveError("storage_checksum_mismatch")
 
         location.status = StorageLocation.Status.VERIFIED
@@ -158,7 +185,7 @@ class DriveStorage:
         try:
             remote = self._read(asset, file_id)
         except DriveError as error:
-            if error.status != HTTPStatus.NOT_FOUND:
+            if error.status != HTTPStatus.NOT_FOUND or location.status == StorageLocation.Status.VERIFIED:
                 raise
             try:
                 self.client.upload_blob(
