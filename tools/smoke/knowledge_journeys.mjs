@@ -397,12 +397,20 @@ if (prerequisitesReady) {
       await attempt('J7', async () => {
         if (!context.folder || !context.parent || !context.child) return { status: 'BLOCKED', actual: 'Folder/note data unavailable', reason: 'DEPENDENCY:J1' };
         const widths = [1920, 1440, 768, 390];
+        let openedNarrowTree = false;
         for (const width of widths) {
           await page.setViewport({ width, height: width === 1920 ? 1080 : 900 });
           await route('#/thu-vien?node=' + context.folder);
           await wait((id) => !!document.querySelector('.knowledge-library-content a[href="#/muc/' + id + '"]'), context.parent, 'folder content ' + width);
           const mobileToggle = await page.eval(() => !!document.querySelector('.library-tree-toggle') && getComputedStyle(document.querySelector('.library-tree-toggle')).display !== 'none');
-          if (mobileToggle) await page.eval(() => { const el = document.querySelector('.library-tree-toggle'); if (el.getAttribute('aria-expanded') !== 'true') el.click(); });
+          if (mobileToggle && !openedNarrowTree) {
+            // The CSS breakpoint is visible before React handles matchMedia.
+            // Wait for the default collapse, then open once. The next narrow
+            // viewport must retain the user's choice without another click.
+            await wait(() => document.querySelector('.library-tree-toggle')?.getAttribute('aria-expanded') === 'false', undefined, 'tree collapsed ' + width);
+            await page.eval(() => document.querySelector('.library-tree-toggle').click());
+            openedNarrowTree = true;
+          }
           await wait(() => !!document.querySelector('.library-tree-content') && document.querySelector('.library-tree-content').getBoundingClientRect().height > 0, undefined, 'tree visible ' + width);
           assert.equal(await page.eval(() => document.documentElement.scrollWidth > innerWidth), false, 'overflow at ' + width);
           assert.equal(await page.eval(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
