@@ -1,5 +1,7 @@
 # Ghép kết quả của Kho Tri Thức và QLVB
 
+Ngày 12/12/2026, đã tích hợp tìm sâu vào nút **Tìm nguồn khác**. Khi bị chặn mạng, ứng dụng giữ mốc **920/940** trong năm gợi ý. So với bản nghiên cứu, nút tìm thêm một câu và mất một câu. Trang mặc định khớp bản cũ ở 1.000/1.000 lượt. [Kết quả đo trên app và cách chấm lại](TIM_SAU_NGOAI_TUYEN.md)
+
 Ngày 08/12/2026, thử giữ bốn gợi ý đầu của app và dùng Google Drive cho vị trí cuối. Danh sách ghép đạt 920/940 khi Drive nhận nguyên câu hỏi. Khi Drive nhận từ khóa, danh sách ghép tìm thêm một câu nhưng mất bốn câu từng đúng, còn 917/940. [Phép so sánh với cùng năm vị trí](GOOGLE_DRIVE_MIEN_PHI.md)
 
 Ngày 04/12/2026, đã đối chiếu đủ 1.000 câu trên cùng 940 ghi chú bằng ô tìm tệp trên web của Google Drive với chi phí API 0 đồng. Trong 20 câu bản thử tìm sâu còn bỏ sót, Drive tìm thêm 0 câu bằng câu hỏi nguyên văn và 1 câu bằng từ khóa. [Kết quả trên 940 ghi chú, thời gian chờ và dữ liệu chấm lại](GOOGLE_DRIVE_MIEN_PHI.md)
