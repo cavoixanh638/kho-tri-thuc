@@ -1,0 +1,122 @@
+{
+  "with_source": {
+    "cases": 940,
+    "button_shown": 940,
+    "deep_context_shown": 940,
+    "top1": {
+      "button": 872,
+      "default": 378,
+      "deep_context": 871,
+      "gained_ids": [
+        "webfaq-ed335f533ef3aa68cf84e250c16b5b28"
+      ],
+      "lost_ids": []
+    },
+    "top3": {
+      "button": 906,
+      "default": 389,
+      "deep_context": 907,
+      "gained_ids": [],
+      "lost_ids": [
+        "de-an-06-48"
+      ]
+    },
+    "top5": {
+      "button": 920,
+      "default": 392,
+      "deep_context": 920,
+      "gained_ids": [
+        "webfaq-aab17c3b7deffc6a402dd97d250a8cb0"
+      ],
+      "lost_ids": [
+        "webfaq-e13dc644412da2afaa7bba7a3f1bde72"
+      ]
+    }
+  },
+  "answer_no": {
+    "cases": 19,
+    "button_shown": 19,
+    "deep_context_shown": 19,
+    "top1": {
+      "button": 16,
+      "default": 8,
+      "deep_context": 16,
+      "gained_ids": [],
+      "lost_ids": []
+    },
+    "top3": {
+      "button": 18,
+      "default": 8,
+      "deep_context": 19,
+      "gained_ids": [],
+      "lost_ids": [
+        "de-an-06-48"
+      ]
+    },
+    "top5": {
+      "button": 19,
+      "default": 8,
+      "deep_context": 19,
+      "gained_ids": [],
+      "lost_ids": []
+    }
+  },
+  "withheld": {
+    "cases": 60,
+    "button_shown": 60,
+    "deep_context_shown": 60,
+    "top1": {
+      "button": 0,
+      "default": 0,
+      "deep_context": 0,
+      "gained_ids": [],
+      "lost_ids": []
+    },
+    "top3": {
+      "button": 0,
+      "default": 0,
+      "deep_context": 0,
+      "gained_ids": [],
+      "lost_ids": []
+    },
+    "top5": {
+      "button": 0,
+      "default": 0,
+      "deep_context": 0,
+      "gained_ids": [],
+      "lost_ids": []
+    }
+  },
+  "cases": 1000,
+  "datasets": {
+    "belebele": 130,
+    "webfaq": 540,
+    "mlqa": 300,
+    "de-an-06": 30
+  },
+  "same_defaults": 1000,
+  "opened": 5000,
+  "latency_ms": {
+    "button": {
+      "n": 1000,
+      "median": 5765.602,
+      "p95": 11690.134
+    },
+    "default": {
+      "n": 1000,
+      "median": 980.92,
+      "p95": 1604.328
+    },
+    "open_item": {
+      "n": 5000,
+      "median": 7.132,
+      "p95": 9.338
+    }
+  },
+  "top5_vs_default": {
+    "gained": 528,
+    "lost": 0,
+    "either": 920,
+    "withheld_default_shown": 9
+  }
+}

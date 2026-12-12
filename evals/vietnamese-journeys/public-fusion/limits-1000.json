@@ -1,0 +1,14 @@
+{
+  "version": "public-vi-1000-v1",
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "policy_sha256": "2efbf91ffbed5b61fc78f7054af986094738c0c9b4e948c06bea7e7d0b59f840",
+  "default_missing_shown_budget": 9,
+  "qlvb_hit5_target": 896,
+  "best_hits_under_budget": {
+    "hit1": 834,
+    "hit3": 856,
+    "hit5": 857,
+    "missing_shown": 9
+  },
+  "min_missing_shown_at_qlvb_hit5": 26
+}

@@ -1,0 +1,28 @@
+{
+  "version": "capture-path-field-v1",
+  "dev_sha256": "2aa20ac840efba62530c3ba7db10596daaeb00d9dd3551dd696b45e103a489f4",
+  "dev_links_sha256": "35a46ea88ea3dfea994c107db297b01351919deab982bb513ecf5c2fb5733054",
+  "weights_top1_3_5": {
+    "0": [
+      227,
+      248,
+      255
+    ],
+    "1": [
+      240,
+      266,
+      273
+    ],
+    "2": [
+      212,
+      248,
+      258
+    ],
+    "4": [
+      172,
+      199,
+      224
+    ]
+  },
+  "weight": 1
+}

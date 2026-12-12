@@ -1,0 +1,14 @@
+{
+  "version": "public-vi-20261128-1",
+  "corpus_sha256": "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301",
+  "policy_sha256": "2efbf91ffbed5b61fc78f7054af986094738c0c9b4e948c06bea7e7d0b59f840",
+  "default_missing_shown_budget": 5,
+  "qlvb_hit5_target": 487,
+  "best_hits_under_budget": {
+    "hit1": 461,
+    "hit3": 498,
+    "hit5": 500,
+    "missing_shown": 5
+  },
+  "min_missing_shown_at_qlvb_hit5": 3
+}

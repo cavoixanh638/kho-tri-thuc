@@ -1,0 +1,13 @@
+{
+  "version": "original-question-deep-sources-v1",
+  "field_policy_sha256": "108b44b123875d0232534792731ad51e49ce617b5b5478f8033aa8c9531dd1b5",
+  "reranker_revision": "6f5ff65298512715a1e669753bc754d2bc8f367b",
+  "protected": 3,
+  "token_choices": {"verify": 5, "withheld": 8},
+  "field_choices": 3,
+  "semantic_choices": 2,
+  "path_choices": 2,
+  "retention_bonus": 0.75,
+  "path_coverage_bonus": 2.0,
+  "design": "Primary is deep_context on all 1,000 original queries against the latest wide-expanded open page. Compare separately with the older universal 911. Preserve the latest first three. For an old shortcut, fill the two remaining slots from the independent historical reader. Otherwise score the prior pool and unseen candidates from late token matching, note/page BM25 and semantic retrieval. Use the same BGE reader on raw note text. The text-only control drops all path candidates, path ranks and path boosts. An agreement-only control uses the two archived five-item pages. No case ID, target, label, model answer, source domain supplied by the user, query rewrite or extra interaction is a retrieval feature. Use at most five visible notes. Report paired gains and losses for both reference sets and missing-source suggestions. Do not select the primary from assessment outcomes."
+}

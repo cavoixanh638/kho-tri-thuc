@@ -1,0 +1,184 @@
+{
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "deep_receipt_sha256": "d665826a96e30a6d3817cb2287eb76d9e079151a91be45ccd961aebc9192aff7",
+  "counts": {
+    "hit1": 870,
+    "hit3": 908,
+    "hit5": 911,
+    "supported": 940,
+    "missing": 60,
+    "missing_shown": 60,
+    "missing_empty": 0,
+    "supported_empty": 0,
+    "baseline_hit5": 911,
+    "changed": 106,
+    "pairs": 1996,
+    "changed_missing": 9,
+    "gained": 0,
+    "lost": 0
+  },
+  "paired_question_ids": {
+    "gained": [],
+    "lost": []
+  },
+  "versus_previous": {
+    "gained": 19,
+    "lost": 0
+  },
+  "gained_by_nomination": {},
+  "remaining_supported_misses": {
+    "in_top25_but_not_nominated": 18,
+    "outside_both_top25_and_not_nominated": 4,
+    "inside_original_pool": 4,
+    "nominated_but_did_not_make_page": 3
+  },
+  "groups": {
+    "dataset/belebele": {
+      "hit1": 128,
+      "hit3": 130,
+      "hit5": 130,
+      "supported": 130,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 130,
+      "changed": 19,
+      "pairs": 257,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "kind/lookup": {
+      "hit1": 823,
+      "hit3": 856,
+      "hit5": 859,
+      "supported": 886,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 859,
+      "changed": 91,
+      "pairs": 1768,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "dataset/webfaq": {
+      "hit1": 478,
+      "hit3": 512,
+      "hit5": 515,
+      "supported": 540,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 515,
+      "changed": 47,
+      "pairs": 1079,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "kind/yes": {
+      "hit1": 31,
+      "hit3": 34,
+      "hit5": 34,
+      "supported": 35,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 34,
+      "changed": 3,
+      "pairs": 70,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "dataset/mlqa": {
+      "hit1": 238,
+      "hit3": 240,
+      "hit5": 240,
+      "supported": 240,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 240,
+      "changed": 36,
+      "pairs": 600,
+      "changed_missing": 9,
+      "gained": 0,
+      "lost": 0
+    },
+    "kind/withheld": {
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "supported": 0,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 0,
+      "changed": 9,
+      "pairs": 120,
+      "changed_missing": 9,
+      "gained": 0,
+      "lost": 0
+    },
+    "dataset/de-an-06": {
+      "hit1": 26,
+      "hit3": 26,
+      "hit5": 26,
+      "supported": 30,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 26,
+      "changed": 4,
+      "pairs": 60,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "kind/no": {
+      "hit1": 16,
+      "hit3": 18,
+      "hit5": 18,
+      "supported": 19,
+      "missing": 0,
+      "missing_shown": 0,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "baseline_hit5": 18,
+      "changed": 3,
+      "pairs": 38,
+      "changed_missing": 0,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "paired_bootstrap_95": {
+    "reference_groups": 940,
+    "replicates": 10000,
+    "seed": 20261201,
+    "vs_universal_pp": [
+      0.0,
+      0.0
+    ],
+    "vs_previous_pp": [
+      1.1702,
+      2.9787
+    ]
+  },
+  "additional_time_ms": {
+    "n": 1000,
+    "mean": 505.079,
+    "median": 416.836,
+    "p95": 1006.2
+  }
+}

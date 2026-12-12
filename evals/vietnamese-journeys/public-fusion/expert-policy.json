@@ -1,0 +1,12 @@
+{
+  "policy": "explicit-alternative-search-v1",
+  "prior_policy_sha256": "7dd54ed5a47d6c89adcf37eeb70472988f8013cbd287fad76df3759db83a24cf",
+  "model_revision": "6f5ff65298512715a1e669753bc754d2bc8f367b",
+  "passage_coverage": 0.5,
+  "passage_min_logit": -2.0,
+  "passage_min_lead": 1.0,
+  "primary_comparison": "After a voluntary request on any page, compare slot_universal against universal in the same five positions. Compare both with the preceding workflow and report positive and negative paired changes.",
+  "primary_rule": "Start from the five full app/QLVB/BGE results. Only the first global BM25 passage can challenge, outside those five. Require the coverage floor and a better BM25 score than the fifth item. With a full page, compare BGE logits of verbatim passages of the two notes. Append or replace only position five when the thresholds pass.",
+  "low_cost_comparison": "Apply the identical passage rule to the previous optional page; previously short pages can gain one item.",
+  "interaction_comparison": "With an early result, offer up to three previously unseen items in descending stored full-note BGE logit. With an empty early page use the prior optional five. Report cumulative coverage and number of distinct notes seen separately from five-result metrics."
+}

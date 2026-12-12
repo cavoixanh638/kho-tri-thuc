@@ -1,0 +1,271 @@
+{
+  "method": "Đọc riêng câu hỏi và phần văn bản được trích ở kết quả đầu. Một nhãn chỉ được tính là có căn cứ khi cả nhãn và đoạn trích đều đủ để trả lời đúng câu hỏi. Đối chiếu lại với phản hồi đã ghi của ứng dụng.",
+  "corpus_sha256": "feb9dca5b9f0ce1b8cdd26784f3acacb4f6d34fab1f3372cbfaede92c7eec301",
+  "app_commit": "2a9eef59d2e83ec9e27357a0970fbc3b6ee6deb2",
+  "receipt_sha256": "9bb0659e8c079f48df4e8e19ad0a8ed891e6a0f688c79ce9809fde15b8f7da68",
+  "model": "qwen3-4b-instruct-2507-q4_k_m",
+  "model_revision": "4edb920b6f14e3b9284d4502a6485103d72cde05",
+  "measured": {
+    "no_button": 135,
+    "safeguard_no_call": 445,
+    "clicks_measured": 469,
+    "reader_attempts": 24,
+    "reader_checked": 24,
+    "reader_usage_received": 24,
+    "reader_unavailable": 0,
+    "checked_empty": 1,
+    "checked_with_yes": 5,
+    "checked_with_no": 18,
+    "reader_latency": {
+      "n": 24,
+      "median_ms": 18526.5,
+      "p95_ms": 22081
+    },
+    "click_latency_when_reader_attempted": {
+      "n": 24,
+      "median_ms": 21663.466,
+      "p95_ms": 25542.175
+    },
+    "click_latency_safeguards": {
+      "n": 445,
+      "median_ms": 3031.448,
+      "p95_ms": 3650.979
+    },
+    "prompt_tokens": 28333,
+    "completion_tokens": 399,
+    "reader_click_energy_samples": 24,
+    "reader_click_cpu_package_wh": 3.23702044222,
+    "external_api_fees_usd": 0
+  },
+  "initial_queries_measured": 604,
+  "outcomes": {
+    "yes": {
+      "attempts": 6,
+      "excerpt_sufficient": 2,
+      "label_and_excerpt_correct": 1
+    },
+    "no": {
+      "attempts": 18,
+      "excerpt_sufficient": 2,
+      "label_and_excerpt_correct": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "faq-wallet",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn chỉ là tiêu đề mục “Khôi phục tài khoản đã hủy”, không cho biết có khôi phục được hay không; nhãn Không không có căn cứ trong phần trích."
+    },
+    {
+      "id": "faq-card",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": true,
+      "label_and_excerpt_correct": true,
+      "why": "Câu trích nói rõ thư viện yêu cầu dùng thẻ của chính người đọc; điều này đủ trả lời không thể mượn thẻ người khác, và nhãn Không khớp."
+    },
+    {
+      "id": "rhe-test-6781",
+      "expected_label": "no",
+      "shown_first_label": "yes",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 10.” chỉ là số điều, không cho biết giới hạn bốn học kỳ. Bản thân trích dẫn không đủ để kết luận năm ba bị loại, dù nhãn Có có vẻ ngược với đáp án."
+    },
+    {
+      "id": "rhe-val-815",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn chỉ ghi “Điều 22.”, không nêu nghĩa vụ trả lời bằng văn bản và nêu lý do nếu từ chối; nhãn Không chưa được trích đoạn chứng minh."
+    },
+    {
+      "id": "rhe-test-5862",
+      "expected_label": "yes",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": true,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn nêu lý lịch khoa học phải được cấp trong vòng ba tháng, đủ để kết luận giấy cấp hai tháng trước còn trong hạn. Nhãn nguồn Không sai với câu hỏi; trích dẫn vẫn đủ ý để trả lời Có."
+    },
+    {
+      "id": "rhe-val-1604",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Cụm trích chỉ là tiêu đề về ngôn ngữ ghi trên văn bằng, không nói giới hạn cỡ chữ tiếng nước ngoài so với tiếng Việt."
+    },
+    {
+      "id": "rhe-test-7254",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 9.” không cho biết tiêu chí điểm rèn luyện phải từ loại Khá trở lên; nhãn Không không được hỗ trợ bởi trích dẫn."
+    },
+    {
+      "id": "rhe-train-2488",
+      "expected_label": "no",
+      "shown_first_label": "yes",
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 4.” không cho biết chương trình tiên tiến bắt buộc làm khóa luận, nên chưa đủ để bác bỏ phương án học chuyên đề tốt nghiệp."
+    },
+    {
+      "id": "rhe-test-1847",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 15.” chỉ là tiêu đề/định vị, không nói mỗi lớp có một Cố vấn học tập."
+    },
+    {
+      "id": "rhe-val-707",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 11.” không nêu chiều đánh số tăng hay giảm; không thể xác nhận nhãn Không từ trích dẫn này."
+    },
+    {
+      "id": "rhe-test-9166",
+      "expected_label": "no",
+      "shown_first_label": "yes",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 1.” không nêu trường nào thuộc phạm vi áp dụng. Không đủ để xác nhận rằng quy định không áp dụng cho Đại học Bách Khoa."
+    },
+    {
+      "id": "rhe-train-7291",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Phần trích ở thẻ đầu chỉ ghi số Điều 1. Tên môn học và ngoại lệ về ngôn ngữ giảng dạy chỉ nằm trong nội dung tài liệu."
+    },
+    {
+      "id": "rhe-train-4090",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn chỉ ghi “Điều 5.”, không cho biết giới hạn 30% nên không thể trả lời liệu tỷ lệ 50% có được phép hay không."
+    },
+    {
+      "id": "rhe-test-731",
+      "expected_label": "yes",
+      "shown_first_label": "no",
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Câu trích chỉ nói phòng sau đại học quản lý việc cấp văn bằng thạc sĩ, tiến sĩ; không xác định ai có thẩm quyền ký/cấp bằng. Nó chưa đủ để bác bỏ khả năng Hiệu trưởng cấp bằng, dù nhãn Không ngược với đáp án tham chiếu."
+    },
+    {
+      "id": "rhe-train-7745",
+      "expected_label": "no",
+      "shown_first_label": null,
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Không có thẻ hay câu trích nào được đưa ra; không có căn cứ để kết luận giới hạn sĩ số 30 người."
+    },
+    {
+      "id": "rhe-test-859",
+      "expected_label": "yes",
+      "shown_first_label": "no",
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 11.” không nêu cách đánh số trang trong sổ gốc, nên nhãn Không không được trích dẫn hỗ trợ."
+    },
+    {
+      "id": "rhe-test-8739",
+      "expected_label": "yes",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 7.” không cho biết thời hạn xét miễn là bao lâu; không đủ để xác nhận sinh viên được xét miễn ở học kỳ ba."
+    },
+    {
+      "id": "rhe-train-8714",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 7.” chỉ định vị điều khoản, không nêu mốc kết thúc học kỳ hai năm thứ hai; trích dẫn không đủ để kết luận sinh viên năm ba không còn được miễn."
+    },
+    {
+      "id": "rhe-test-1476",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": false,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Câu trích nói về hồ sơ đề nghị chỉnh sửa văn bằng, không nói thời hạn nộp lại văn bằng bị thu hồi; nội dung không đủ để hỗ trợ nhãn Không."
+    },
+    {
+      "id": "rhe-train-1481",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn chỉ là tiêu đề “Quyền và nghĩa vụ…”, không cho biết người được cấp có bị cấm cho người khác dùng văn bằng hay không."
+    },
+    {
+      "id": "rhe-val-5007",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": true,
+      "label_and_excerpt_correct": true,
+      "why": "Câu trích nêu trực tiếp không được trao đổi ý kiến hay tài liệu khi làm bài thi; đủ trả lời Không. Câu phụ về việc phải nộp giấy thi không làm thay đổi kết luận, và nhãn khớp."
+    },
+    {
+      "id": "rhe-test-425",
+      "expected_label": "yes",
+      "shown_first_label": "yes",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "“Điều 5.” không nêu giáo trình có thể thay đổi theo từng giai đoạn hay thẩm quyền quyết định; nhãn Có chưa được trích dẫn chứng minh."
+    },
+    {
+      "id": "rhe-train-1026",
+      "expected_label": "no",
+      "shown_first_label": "no",
+      "first_matches_reference": true,
+      "excerpt_sufficient": false,
+      "label_and_excerpt_correct": false,
+      "why": "Trích dẫn nói về cách nộp hồ sơ đề nghị chỉnh sửa, không nói có được sửa trực tiếp lên văn bằng hay không. Không đủ để hỗ trợ nhãn Không."
+    },
+    {
+      "id": "rhe-test-2893",
+      "expected_label": "yes",
+      "shown_first_label": "yes",
+      "first_matches_reference": true,
+      "excerpt_sufficient": true,
+      "label_and_excerpt_correct": true,
+      "why": "Câu trích trực tiếp nói chương trình tài năng được xây dựng dựa trên chương trình chuẩn; đủ trả lời Có và nhãn Có khớp."
+    }
+  ]
+}

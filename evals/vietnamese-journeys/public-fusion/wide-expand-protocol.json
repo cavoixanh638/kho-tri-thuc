@@ -1,0 +1,8 @@
+{
+  "policy_sha256": "50a871dc35e656d7bb38ad3245c4055ad353a6c62dfd54bbb55faf8365f3d714",
+  "source_depth": 2,
+  "reranker_revision": "6f5ff65298512715a1e669753bc754d2bc8f367b",
+  "primary": "Keep a confident first note. Otherwise append the first two whole-library semantic, BM25 and fused candidates to the recorded app/QLVB 8+3 pool, deduplicate, and cross-score each additional note with the same query and local model. All notes compete in all five positions using the existing two rank bonuses. Apply the frozen verification cutoff.",
+  "optional_open": "When the user explicitly opens all suggestions, show the five fast matches for a shortcut. On deferred cases show the widened verified ranking. At most five unique notes, including any previously shown first note.",
+  "estimate": "Compare the guarded and open pages separately with the native button, the prior selective page and the prior unconditional five. Grade all 1000 once with these fixed choices."
+}

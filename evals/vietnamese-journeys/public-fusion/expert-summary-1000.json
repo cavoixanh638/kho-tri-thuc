@@ -1,0 +1,617 @@
+{
+  "version": "public-vi-1000-v1",
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "policy_sha256": "f3e419786d42a8a282381e25a6b036fa8cf5f8fe84d4a3a44d204d91d122217b",
+  "counts": {
+    "early": {
+      "hit1": 820,
+      "hit3": 839,
+      "hit5": 839,
+      "supported": 940,
+      "missing": 60,
+      "missing_shown": 7,
+      "missing_empty": 53,
+      "supported_empty": 60
+    },
+    "previous": {
+      "hit1": 849,
+      "hit3": 889,
+      "hit5": 892,
+      "supported": 940,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0
+    },
+    "universal": {
+      "hit1": 870,
+      "hit3": 908,
+      "hit5": 911,
+      "supported": 940,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0
+    },
+    "slot_previous": {
+      "hit1": 849,
+      "hit3": 901,
+      "hit5": 904,
+      "supported": 940,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0
+    },
+    "slot_universal": {
+      "hit1": 870,
+      "hit3": 908,
+      "hit5": 911,
+      "supported": 940,
+      "missing": 60,
+      "missing_shown": 60,
+      "missing_empty": 0,
+      "supported_empty": 0
+    }
+  },
+  "groups": {
+    "kind/lookup": {
+      "early": {
+        "hit1": 775,
+        "hit3": 793,
+        "hit5": 793,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 53
+      },
+      "previous": {
+        "hit1": 802,
+        "hit3": 837,
+        "hit5": 840,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 823,
+        "hit3": 856,
+        "hit5": 859,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 802,
+        "hit3": 849,
+        "hit5": 852,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 823,
+        "hit3": 856,
+        "hit5": 859,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "dataset/belebele": {
+      "early": {
+        "hit1": 125,
+        "hit3": 125,
+        "hit5": 125,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 5
+      },
+      "previous": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "dataset/webfaq": {
+      "early": {
+        "hit1": 446,
+        "hit3": 463,
+        "hit5": 463,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 53
+      },
+      "previous": {
+        "hit1": 470,
+        "hit3": 506,
+        "hit5": 509,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 478,
+        "hit3": 512,
+        "hit5": 515,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 470,
+        "hit3": 509,
+        "hit5": 512,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 478,
+        "hit3": 512,
+        "hit5": 515,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "kind/yes": {
+      "early": {
+        "hit1": 29,
+        "hit3": 30,
+        "hit5": 30,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 5
+      },
+      "previous": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "dataset/mlqa": {
+      "early": {
+        "hit1": 228,
+        "hit3": 230,
+        "hit5": 230,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 7,
+        "missing_empty": 53,
+        "supported_empty": 2
+      },
+      "previous": {
+        "hit1": 230,
+        "hit3": 232,
+        "hit5": 232,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 230,
+        "hit3": 238,
+        "hit5": 238,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "kind/withheld": {
+      "early": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 7,
+        "missing_empty": 53,
+        "supported_empty": 0
+      },
+      "previous": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "kind/no": {
+      "early": {
+        "hit1": 16,
+        "hit3": 16,
+        "hit5": 16,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2
+      },
+      "previous": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 16,
+        "hit3": 18,
+        "hit5": 18,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    },
+    "dataset/de-an-06": {
+      "early": {
+        "hit1": 21,
+        "hit3": 21,
+        "hit5": 21,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "previous": {
+        "hit1": 21,
+        "hit3": 21,
+        "hit5": 21,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "universal": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_previous": {
+        "hit1": 21,
+        "hit3": 24,
+        "hit5": 24,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      },
+      "slot_universal": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0
+      }
+    }
+  },
+  "paired": {
+    "universal_vs_previous": {
+      "1": {
+        "gained": 22,
+        "lost": 1
+      },
+      "3": {
+        "gained": 19,
+        "lost": 0
+      },
+      "5": {
+        "gained": 19,
+        "lost": 0
+      }
+    },
+    "slot_previous_vs_previous": {
+      "1": {
+        "gained": 0,
+        "lost": 0
+      },
+      "3": {
+        "gained": 12,
+        "lost": 0
+      },
+      "5": {
+        "gained": 12,
+        "lost": 0
+      }
+    },
+    "slot_universal_vs_universal": {
+      "1": {
+        "gained": 0,
+        "lost": 0
+      },
+      "3": {
+        "gained": 0,
+        "lost": 0
+      },
+      "5": {
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "slot_universal_vs_previous": {
+      "1": {
+        "gained": 22,
+        "lost": 1
+      },
+      "3": {
+        "gained": 19,
+        "lost": 0
+      },
+      "5": {
+        "gained": 19,
+        "lost": 0
+      }
+    },
+    "slot_universal_vs_slot_previous": {
+      "1": {
+        "gained": 22,
+        "lost": 1
+      },
+      "3": {
+        "gained": 7,
+        "lost": 0
+      },
+      "5": {
+        "gained": 7,
+        "lost": 0
+      }
+    }
+  },
+  "three_card_journey": {
+    "ever_correct": 911,
+    "early_correct": 839,
+    "extras_on_nonempty": 887,
+    "missing_ever_shown": 60,
+    "newly_correct_from_nonempty": 27,
+    "newly_correct_from_empty": 45,
+    "new_cards_when_already_correct": 835,
+    "total_distinct_notes": 6926,
+    "max_distinct_notes": 8
+  },
+  "candidate_checks": {
+    "previous": {
+      "verified": 56,
+      "changed": 15,
+      "changed_missing": 1,
+      "filled_empty_slot": 14,
+      "true_gain_outside_original_pool": 0
+    },
+    "universal": {
+      "verified": 42,
+      "changed": 2,
+      "changed_missing": 1,
+      "filled_empty_slot": 0,
+      "true_gain_outside_original_pool": 0
+    }
+  },
+  "timing_ms": {
+    "index_build": 186.206,
+    "slot_only": {
+      "previous": {
+        "n": 1000,
+        "mean": 9.269,
+        "median": 2.969,
+        "p95": 64.673
+      },
+      "universal": {
+        "n": 1000,
+        "mean": 8.734,
+        "median": 2.942,
+        "p95": 6.073
+      }
+    },
+    "model_only_when_needed": {
+      "previous": {
+        "n": 56,
+        "mean": 111.691,
+        "median": 119.636,
+        "p95": 165.443
+      },
+      "universal": {
+        "n": 42,
+        "mean": 136.188,
+        "median": 133.678,
+        "p95": 166.412
+      }
+    },
+    "first_full_search_on_previously_unoffered_pages_estimate": {
+      "n": 148,
+      "mean": 3285.834,
+      "median": 2888.925,
+      "p95": 6539.44
+    },
+    "all_requests_incremental_estimate": {
+      "n": 1000,
+      "mean": 495.038,
+      "median": 3.254,
+      "p95": 4327.806
+    }
+  }
+}

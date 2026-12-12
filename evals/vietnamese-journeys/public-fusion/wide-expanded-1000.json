@@ -1,0 +1,1247 @@
+{
+  "policy_sha256": "50a871dc35e656d7bb38ad3245c4055ad353a6c62dfd54bbb55faf8365f3d714",
+  "protocol_sha256": "a2ded9197e2a0b5741e35b4e14cac2a3ccf2e628bb904f4564b481bf9d5209c1",
+  "implementation_sha256": {
+    "wide_expand.py": "5db18a7df26b797dc4b69ae606f95cf2260647a0f9ca16a360447b478dffa635"
+  },
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "wide_sha256": "b0509d0bbaa9e464bd5033d7c8ca014da2b9aa1bd622ebefbd140147972a60ad",
+  "signals_sha256": "c92d799cd18743a6cf3d6103a044e9113b446b9b4cbbe8aa0773ab692733c922",
+  "rows_sha256": "11307962ac31c059a97ee2f40257a25d92377b8bb01a2a05a29fe5f09675bc20",
+  "extra_sha256": "dca737b22ef3c9e21c7109aab1fdeb6c9cd7892e1b386c0540b7f0306c66791d",
+  "groups": {
+    "all": {
+      "guarded": {
+        "hit1": 839,
+        "hit3": 854,
+        "hit5": 854,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 5,
+        "missing_empty": 55,
+        "supported_empty": 72,
+        "shown": 873,
+        "notes_shown": 1697,
+        "supported_wrong_page": 14
+      },
+      "open": {
+        "hit1": 871,
+        "hit3": 907,
+        "hit5": 911,
+        "supported": 940,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 1000,
+        "notes_shown": 5000,
+        "supported_wrong_page": 29
+      }
+    },
+    "dataset/belebele": {
+      "guarded": {
+        "hit1": 124,
+        "hit3": 124,
+        "hit5": 124,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 6,
+        "shown": 124,
+        "notes_shown": 312,
+        "supported_wrong_page": 0
+      },
+      "open": {
+        "hit1": 128,
+        "hit3": 130,
+        "hit5": 130,
+        "supported": 130,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 130,
+        "notes_shown": 650,
+        "supported_wrong_page": 0
+      }
+    },
+    "kind/lookup": {
+      "guarded": {
+        "hit1": 794,
+        "hit3": 809,
+        "hit5": 809,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 63,
+        "shown": 823,
+        "notes_shown": 1599,
+        "supported_wrong_page": 14
+      },
+      "open": {
+        "hit1": 824,
+        "hit3": 854,
+        "hit5": 858,
+        "supported": 886,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 886,
+        "notes_shown": 4430,
+        "supported_wrong_page": 28
+      }
+    },
+    "dataset/webfaq": {
+      "guarded": {
+        "hit1": 453,
+        "hit3": 466,
+        "hit5": 466,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 62,
+        "shown": 478,
+        "notes_shown": 898,
+        "supported_wrong_page": 12
+      },
+      "open": {
+        "hit1": 479,
+        "hit3": 510,
+        "hit5": 514,
+        "supported": 540,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 540,
+        "notes_shown": 2700,
+        "supported_wrong_page": 26
+      }
+    },
+    "kind/yes": {
+      "guarded": {
+        "hit1": 29,
+        "hit3": 29,
+        "hit5": 29,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 6,
+        "shown": 29,
+        "notes_shown": 45,
+        "supported_wrong_page": 0
+      },
+      "open": {
+        "hit1": 31,
+        "hit3": 34,
+        "hit5": 34,
+        "supported": 35,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 35,
+        "notes_shown": 175,
+        "supported_wrong_page": 1
+      }
+    },
+    "dataset/mlqa": {
+      "guarded": {
+        "hit1": 236,
+        "hit3": 238,
+        "hit5": 238,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 5,
+        "missing_empty": 55,
+        "supported_empty": 2,
+        "shown": 243,
+        "notes_shown": 391,
+        "supported_wrong_page": 0
+      },
+      "open": {
+        "hit1": 238,
+        "hit3": 240,
+        "hit5": 240,
+        "supported": 240,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 300,
+        "notes_shown": 1500,
+        "supported_wrong_page": 0
+      }
+    },
+    "kind/withheld": {
+      "guarded": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 5,
+        "missing_empty": 55,
+        "supported_empty": 0,
+        "shown": 5,
+        "notes_shown": 21,
+        "supported_wrong_page": 0
+      },
+      "open": {
+        "hit1": 0,
+        "hit3": 0,
+        "hit5": 0,
+        "supported": 0,
+        "missing": 60,
+        "missing_shown": 60,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 60,
+        "notes_shown": 300,
+        "supported_wrong_page": 0
+      }
+    },
+    "dataset/de-an-06": {
+      "guarded": {
+        "hit1": 26,
+        "hit3": 26,
+        "hit5": 26,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 2,
+        "shown": 28,
+        "notes_shown": 96,
+        "supported_wrong_page": 2
+      },
+      "open": {
+        "hit1": 26,
+        "hit3": 27,
+        "hit5": 27,
+        "supported": 30,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 30,
+        "notes_shown": 150,
+        "supported_wrong_page": 3
+      }
+    },
+    "kind/no": {
+      "guarded": {
+        "hit1": 16,
+        "hit3": 16,
+        "hit5": 16,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 3,
+        "shown": 16,
+        "notes_shown": 32,
+        "supported_wrong_page": 0
+      },
+      "open": {
+        "hit1": 16,
+        "hit3": 19,
+        "hit5": 19,
+        "supported": 19,
+        "missing": 0,
+        "missing_shown": 0,
+        "missing_empty": 0,
+        "supported_empty": 0,
+        "shown": 19,
+        "notes_shown": 95,
+        "supported_wrong_page": 0
+      }
+    }
+  },
+  "paired": {
+    "all": {
+      "native_to_guarded": {
+        "gain1": 105,
+        "loss1": 5,
+        "gain3": 112,
+        "loss3": 6,
+        "gain5": 112,
+        "loss5": 6,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 48
+      },
+      "early_to_guarded": {
+        "gain1": 29,
+        "loss1": 10,
+        "gain3": 28,
+        "loss3": 13,
+        "gain5": 28,
+        "loss5": 13,
+        "extra_missing_shown": 2,
+        "fewer_missing_shown": 4
+      },
+      "universal_to_guarded": {
+        "gain1": 1,
+        "loss1": 32,
+        "gain3": 1,
+        "loss3": 55,
+        "gain5": 1,
+        "loss5": 58,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "cascade_to_guarded": {
+        "gain1": 1,
+        "loss1": 1,
+        "gain3": 1,
+        "loss3": 1,
+        "gain5": 1,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 1,
+        "loss1": 32,
+        "gain3": 1,
+        "loss3": 51,
+        "gain5": 1,
+        "loss5": 54,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "native_to_open": {
+        "gain1": 134,
+        "loss1": 2,
+        "gain3": 160,
+        "loss3": 1,
+        "gain5": 163,
+        "loss5": 0,
+        "extra_missing_shown": 7,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 52,
+        "loss1": 1,
+        "gain3": 69,
+        "loss3": 1,
+        "gain5": 73,
+        "loss5": 1,
+        "extra_missing_shown": 53,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 4,
+        "gain5": 3,
+        "loss5": 3,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 32,
+        "loss1": 0,
+        "gain3": 53,
+        "loss3": 0,
+        "gain5": 57,
+        "loss5": 0,
+        "extra_missing_shown": 55,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 4,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "dataset/belebele": {
+      "native_to_guarded": {
+        "gain1": 9,
+        "loss1": 1,
+        "gain3": 9,
+        "loss3": 1,
+        "gain5": 9,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 0,
+        "loss1": 1,
+        "gain3": 0,
+        "loss3": 1,
+        "gain5": 0,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 4,
+        "gain3": 0,
+        "loss3": 6,
+        "gain5": 0,
+        "loss5": 6,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 4,
+        "gain3": 0,
+        "loss3": 6,
+        "gain5": 0,
+        "loss5": 6,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 12,
+        "loss1": 0,
+        "gain3": 14,
+        "loss3": 0,
+        "gain5": 14,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 5,
+        "loss3": 0,
+        "gain5": 5,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 4,
+        "loss1": 0,
+        "gain3": 6,
+        "loss3": 0,
+        "gain5": 6,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "kind/lookup": {
+      "native_to_guarded": {
+        "gain1": 99,
+        "loss1": 5,
+        "gain3": 106,
+        "loss3": 6,
+        "gain5": 106,
+        "loss5": 6,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 29,
+        "loss1": 10,
+        "gain3": 28,
+        "loss3": 12,
+        "gain5": 28,
+        "loss5": 12,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 1,
+        "loss1": 30,
+        "gain3": 1,
+        "loss3": 48,
+        "gain5": 1,
+        "loss5": 51,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 1,
+        "loss1": 1,
+        "gain3": 1,
+        "loss3": 1,
+        "gain5": 1,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 1,
+        "loss1": 30,
+        "gain3": 1,
+        "loss3": 44,
+        "gain5": 1,
+        "loss5": 47,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 126,
+        "loss1": 2,
+        "gain3": 146,
+        "loss3": 1,
+        "gain5": 149,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 50,
+        "loss1": 1,
+        "gain3": 62,
+        "loss3": 1,
+        "gain5": 66,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 2,
+        "loss3": 4,
+        "gain5": 2,
+        "loss5": 3,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 30,
+        "loss1": 0,
+        "gain3": 45,
+        "loss3": 0,
+        "gain5": 49,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 2,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "dataset/webfaq": {
+      "native_to_guarded": {
+        "gain1": 73,
+        "loss1": 3,
+        "gain3": 80,
+        "loss3": 4,
+        "gain5": 80,
+        "loss5": 4,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 16,
+        "loss1": 9,
+        "gain3": 15,
+        "loss3": 12,
+        "gain5": 15,
+        "loss5": 12,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 1,
+        "loss1": 26,
+        "gain3": 1,
+        "loss3": 47,
+        "gain5": 1,
+        "loss5": 50,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 1,
+        "loss1": 1,
+        "gain3": 1,
+        "loss3": 1,
+        "gain5": 1,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 1,
+        "loss1": 26,
+        "gain3": 1,
+        "loss3": 43,
+        "gain5": 1,
+        "loss5": 46,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 98,
+        "loss1": 2,
+        "gain3": 121,
+        "loss3": 1,
+        "gain5": 124,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 34,
+        "loss1": 1,
+        "gain3": 48,
+        "loss3": 1,
+        "gain5": 52,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 2,
+        "loss3": 4,
+        "gain5": 2,
+        "loss5": 3,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 26,
+        "loss1": 0,
+        "gain3": 44,
+        "loss3": 0,
+        "gain5": 48,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 1,
+        "loss1": 0,
+        "gain3": 2,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "kind/yes": {
+      "native_to_guarded": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 1,
+        "gain5": 0,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 2,
+        "gain3": 0,
+        "loss3": 5,
+        "gain5": 0,
+        "loss5": 5,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 2,
+        "gain3": 0,
+        "loss3": 5,
+        "gain5": 0,
+        "loss5": 5,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 5,
+        "loss1": 0,
+        "gain3": 8,
+        "loss3": 0,
+        "gain5": 8,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 2,
+        "loss1": 0,
+        "gain3": 4,
+        "loss3": 0,
+        "gain5": 4,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 2,
+        "loss1": 0,
+        "gain3": 5,
+        "loss3": 0,
+        "gain5": 5,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "dataset/mlqa": {
+      "native_to_guarded": {
+        "gain1": 20,
+        "loss1": 1,
+        "gain3": 20,
+        "loss3": 1,
+        "gain5": 20,
+        "loss5": 1,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 48
+      },
+      "early_to_guarded": {
+        "gain1": 8,
+        "loss1": 0,
+        "gain3": 8,
+        "loss3": 0,
+        "gain5": 8,
+        "loss5": 0,
+        "extra_missing_shown": 2,
+        "fewer_missing_shown": 4
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 2,
+        "gain3": 0,
+        "loss3": 2,
+        "gain5": 0,
+        "loss5": 2,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 2,
+        "gain3": 0,
+        "loss3": 2,
+        "gain5": 0,
+        "loss5": 2,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "native_to_open": {
+        "gain1": 21,
+        "loss1": 0,
+        "gain3": 21,
+        "loss3": 0,
+        "gain5": 21,
+        "loss5": 0,
+        "extra_missing_shown": 7,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 10,
+        "loss1": 0,
+        "gain3": 10,
+        "loss3": 0,
+        "gain5": 10,
+        "loss5": 0,
+        "extra_missing_shown": 53,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 2,
+        "loss1": 0,
+        "gain3": 2,
+        "loss3": 0,
+        "gain5": 2,
+        "loss5": 0,
+        "extra_missing_shown": 55,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "kind/withheld": {
+      "native_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 48
+      },
+      "early_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 2,
+        "fewer_missing_shown": 4
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 55
+      },
+      "native_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 7,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 53,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 55,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "dataset/de-an-06": {
+      "native_to_guarded": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 5,
+        "loss1": 0,
+        "gain3": 5,
+        "loss3": 0,
+        "gain5": 5,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 4,
+        "loss3": 0,
+        "gain5": 4,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 5,
+        "loss1": 0,
+        "gain3": 6,
+        "loss3": 0,
+        "gain5": 6,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 1,
+        "loss3": 0,
+        "gain5": 1,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 1,
+        "loss3": 0,
+        "gain5": 1,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 1,
+        "loss3": 0,
+        "gain5": 1,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    },
+    "kind/no": {
+      "native_to_guarded": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 2,
+        "gain5": 0,
+        "loss5": 2,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 0,
+        "gain5": 0,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_guarded": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 0,
+        "loss3": 2,
+        "gain5": 0,
+        "loss5": 2,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "native_to_open": {
+        "gain1": 3,
+        "loss1": 0,
+        "gain3": 6,
+        "loss3": 0,
+        "gain5": 6,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "early_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "universal_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 1,
+        "loss3": 0,
+        "gain5": 1,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 3,
+        "loss3": 0,
+        "gain5": 3,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      },
+      "cascade_open_to_open": {
+        "gain1": 0,
+        "loss1": 0,
+        "gain3": 1,
+        "loss3": 0,
+        "gain5": 1,
+        "loss5": 0,
+        "extra_missing_shown": 0,
+        "fewer_missing_shown": 0
+      }
+    }
+  },
+  "routes": {
+    "withheld": {
+      "cases": 127,
+      "hit1": 0,
+      "hit3": 0,
+      "hit5": 0,
+      "supported": 72,
+      "missing": 55,
+      "missing_shown": 0,
+      "missing_empty": 55,
+      "supported_empty": 72,
+      "shown": 0,
+      "notes_shown": 0,
+      "supported_wrong_page": 0
+    },
+    "one": {
+      "cases": 667,
+      "hit1": 662,
+      "hit3": 662,
+      "hit5": 662,
+      "supported": 666,
+      "missing": 1,
+      "missing_shown": 1,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "shown": 667,
+      "notes_shown": 667,
+      "supported_wrong_page": 4
+    },
+    "verify": {
+      "cases": 206,
+      "hit1": 177,
+      "hit3": 192,
+      "hit5": 192,
+      "supported": 202,
+      "missing": 4,
+      "missing_shown": 4,
+      "missing_empty": 0,
+      "supported_empty": 0,
+      "shown": 206,
+      "notes_shown": 1030,
+      "supported_wrong_page": 10
+    }
+  },
+  "universal_misses_recovered": {
+    "open": [
+      "de-an-06-48",
+      "webfaq-72785873c12d7da7f32a037832f8af83",
+      "webfaq-8cc753a2206b343e47e9b6e896c9a725"
+    ],
+    "guarded": [
+      "webfaq-8cc753a2206b343e47e9b6e896c9a725"
+    ]
+  },
+  "extra_pair_count": 293,
+  "extra_batches_ms": {
+    "n": 188,
+    "mean": 339.546,
+    "median": 220.746,
+    "p95": 892.325
+  }
+}
