@@ -9,11 +9,13 @@
 | Ứng dụng đang chạy trên Windows | Trang đăng nhập mở được trong Chrome. API báo `ready`, từ chối tìm kiếm khi chưa đăng nhập. Tiến trình nền khởi động và kết nối được cơ sở dữ liệu. |
 | Dữ liệu trước và sau khi khởi động lại | Gói sao lưu v5 khớp đủ 18/18 nhóm dữ liệu. Khôi phục sang một cụm PostgreSQL riêng cũng khớp 18/18. Bản sao tệp gốc trên máy khớp SHA-256 trong danh mục. |
 | Bản khôi phục với tài khoản thử | Đăng nhập, tìm có dấu và không dấu, bấm **Tìm nguồn khác**, quay về danh sách ban đầu rồi mở đúng ghi chú. Trình duyệt chỉ kết nối với máy cục bộ. Tiến trình xử lý thử hoàn tất công việc phân nhóm trong một lượt. |
+| Cài đặt trong Chrome với phản hồi giả lập | Khi chưa đăng nhập, liên kết Cài đặt mở biểu mẫu đăng nhập Kho Tri Thức. Đăng nhập xong, trang giữ đúng địa chỉ và hiển thị mục Google Drive ở đầu. Đã kiểm tra cả bốn trạng thái kết nối. |
+| Đọc lại từ Google Drive thật sau khi cấp lại quyền | Ứng dụng xác nhận đúng tài khoản và thư mục, đọc toàn bộ tệp gốc và kiểm tra phiên bản trước và sau khi đọc. SHA-256 khớp với danh mục và bản sao cục bộ. Trình xem đọc được từng phần của tệp. Cả 18 nhóm dữ liệu trong danh mục giữ nguyên. |
 | [GitHub Actions trên main](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/49063217114) | 341/341 bài giao diện, 13/13 hành trình và 104/104 thao tác bàn phím đạt. Máy chủ trên Linux có 521 bài đạt, 9 bài bỏ qua, không có bài lỗi. |
 
 **Tệp trên Drive.** Khi thiếu SHA-256, ứng dụng đọc lại từng phần và xác minh toàn bộ tệp. Nếu mất mạng, có kết quả đối soát mới hơn hoặc công việc đã chuyển sang tiến trình khác, tác vụ cũ phải giữ bản tạm. Các tình huống gián đoạn đã được kiểm tra bằng dữ liệu thử, bao gồm ngắt kết nối HTTP giữa lúc đọc.
 
-**Còn chờ** · Lượt cập nhật này chưa xác nhận được việc tải lên và đọc lại trực tiếp từ Google Drive. Khi ứng dụng báo **Cần kết nối lại**, vào **Cài đặt → Google Drive → Kết nối lại**. Sau khi cấp quyền, kiểm tra khả năng mở tệp cũ trước khi thử tải thêm tệp. Bản sao cục bộ cùng máy chưa bảo vệ trước trường hợp mất máy.
+**Giới hạn lần kiểm tra này** · Drive báo có quyền thêm tệp vào thư mục. Chưa thử tải tệp mới lên sau khi kết nối lại. Bản sao cục bộ cùng máy chưa bảo vệ trước trường hợp mất máy. Nếu cần cấp lại quyền, xem [cách đăng nhập Kho Tri Thức và kết nối Google Drive](operations/WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive).
 
 [Cách cập nhật trên Windows](operations/WINDOWS_SETUP.md) · [Cách khôi phục](operations/BACKUP_RESTORE.md). Kết quả trên 1.000 câu bên dưới thuộc lần đo ngày 12/12. Lần khởi động lại chỉ kiểm tra chức năng tìm kiếm.
 

@@ -1,6 +1,6 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
-**Bản đang dùng trên Windows** · [Tình trạng và kết quả kiểm tra mới nhất](docs/CURRENT_STATE.md) · [Cách cập nhật và khởi động lại](docs/operations/WINDOWS_SETUP.md) · [Sao lưu và khôi phục](docs/operations/BACKUP_RESTORE.md)
+**Bản đang dùng trên Windows** · [Đăng nhập và kết nối Google Drive](docs/operations/WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive) · [Hiện trạng](docs/CURRENT_STATE.md) · [Cập nhật và khởi động lại](docs/operations/WINDOWS_SETUP.md) · [Sao lưu và khôi phục](docs/operations/BACKUP_RESTORE.md)
 
 Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy mục cần tìm, bấm **Tìm nguồn khác**. Ứng dụng tìm sâu bằng câu hỏi vừa nhập. Bạn có thể bổ sung một chi tiết hoặc chọn **Về kết quả ban đầu**. [Kết quả thử tìm sâu khi ngắt mạng](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
 

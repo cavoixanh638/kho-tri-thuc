@@ -35,9 +35,11 @@ Nếu đối chiếu thất bại, lệnh trả mã 1 và giao dịch được h
 
 ## Bằng chứng và giới hạn
 
-Ngày 13/12/2026 trên Windows, đã kiểm tra gói v3, khôi phục vào cơ sở dữ liệu trống và chạy 7 bước nâng cấp. Cả 15 nhóm dữ liệu cũ đều khớp. Đã tạo gói v5 sau khi nâng cấp và khôi phục vào một cụm PostgreSQL 18 riêng. Cả 18 nhóm đều khớp. Tệp đã lưu riêng được đọc lại từ bản sao cục bộ và đối chiếu SHA-256 với dữ liệu đã khôi phục. Bài kiểm tra này không chứng minh ứng dụng còn quyền truy cập Drive. Nếu Google yêu cầu cấp quyền lại, mở **Cài đặt → Google Drive → Kết nối lại**.
+Ngày 13/12/2026 trên Windows, đã kiểm tra gói v3, khôi phục vào cơ sở dữ liệu trống và chạy 7 bước nâng cấp. Cả 15 nhóm dữ liệu cũ đều khớp. Đã tạo gói v5 sau khi nâng cấp và khôi phục vào một cụm PostgreSQL 18 riêng. Cả 18 nhóm đều khớp. Tệp đã lưu riêng được đọc lại từ bản sao cục bộ và đối chiếu SHA-256 với dữ liệu đã khôi phục.
 
-Trong lần [cập nhật Windows sau PR #103](../CURRENT_STATE.md), đã tạo gói v5 mới trước khi dừng ứng dụng. Sau khi khởi động lại, cả dữ liệu trên máy lẫn bản khôi phục thử đều khớp 18/18 nhóm trong gói này. Hai lần kiểm tra ngày 13/12 dùng bản sao tệp gốc trên máy. Chưa kiểm tra lại quyền tải tệp từ Drive trong các lần này.
+Trong lần [cập nhật Windows sau PR #103](../CURRENT_STATE.md), đã tạo gói v5 mới trước khi dừng ứng dụng. Sau khi khởi động lại, cả dữ liệu trên máy lẫn bản khôi phục thử đều khớp 18/18 nhóm trong gói này. Cả hai lần khôi phục đều dùng bản sao tệp gốc trên máy.
+
+Sau khi người dùng [cấp lại quyền Google Drive](WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive), ứng dụng đã đọc lại toàn bộ tệp từ Drive trong một lần kiểm tra riêng. SHA-256 khớp với danh mục và bản sao cục bộ. Không tải tệp mới lên trong lần kiểm tra này.
 
 Lệnh dưới đây chạy bộ kiểm thử sao lưu trên một cụm PostgreSQL 18 riêng, sau khi đã cài các gói Python của máy chủ và đặt thông số kết nối cho môi trường thử. Bộ kiểm thử tự tạo và dọn các cơ sở dữ liệu mang tên ngẫu nhiên.
 
