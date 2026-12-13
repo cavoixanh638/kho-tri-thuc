@@ -24,4 +24,4 @@
 - [ ] Không sửa tài liệu kế hoạch để hợp thức hóa code chưa đạt; mọi NOT_RUN có lý do
 - [ ] Không commit dữ liệu cá nhân, OAuth/API key, không gọi AI trả phí khi chưa có quyền
 - [ ] Không tự merge/deploy hoặc chạy test ngoài môi trường cách ly
-- [ ] G00 nhận báo cáo, cập nhật CURRENT_STATE sau review/tích hợp
+- [ ] Sau khi tích hợp, G00 cập nhật `docs/CURRENT_STATE.md` với phiên bản đã chạy, kết quả kiểm tra và việc còn chờ. Nếu cách dùng hoặc vận hành thay đổi, cập nhật hướng dẫn tương ứng và kiểm tra các liên kết từ README.

@@ -30,6 +30,7 @@ Trang điều hướng này chỉ **trỏ tới nguồn chuẩn**; không viết
 
 ## Tài liệu vận hành và các loại bằng chứng
 
+- [Cập nhật và khởi động lại trên Windows](operations/WINDOWS_SETUP.md) hướng dẫn kiểm tra máy chủ, tiến trình xử lý nền và kết nối Drive. Xem [hiện trạng](CURRENT_STATE.md) để biết phiên bản đã chạy trên máy.
 - [operations/LOCAL_SETUP.md](operations/LOCAL_SETUP.md) **đã có** từ KT-001; chỉ dùng các lệnh đã kiểm theo môi trường, đối chiếu với CURRENT_STATE trước khi chạy.
 - [operations/BACKUP_RESTORE.md](operations/BACKUP_RESTORE.md) **đã có** sau KT-008; kết quả chạy/giới hạn nằm trong CURRENT_STATE và `operations/*results.json`, không coi mọi môi trường đều khôi phục được.
 - `FEATURE_MAP.md`/`REPO_MAP.md`: chỉ khi mã nguồn đã đủ lớn khiến việc truy trách nhiệm khó; không tạo file trống.

@@ -141,10 +141,10 @@ nguồn và provenance; đổi cây hoặc text tạo phiên bản mới trên c
 lý. ChatGPT chỉ đọc được những bản xuất đã đồng bộ và connector được phép
 truy cập; cây PostgreSQL không tự trở thành cây Drive.
 
-Backup manifest v3 bổ sung loại/thứ tự nhánh, giữ cha-con và quan hệ bài.
-Tool chấp nhận manifest v1/v2; kết quả restore thật của từng phiên bản phải
-đọc trong báo cáo nghiệm thu, không suy từ tương thích schema. Xem
-[Backup/restore](BACKUP_RESTORE.md).
+Gói sao lưu v3 ghi loại và thứ tự các nhánh thư mục. Từ v4, gói ghi thêm
+thư mục chính, quan hệ cha–con giữa các ghi chú, bộ lọc đã lưu và trích dẫn.
+Phiên bản v5 bổ sung các chủ đề bị loại trừ. Xem [hướng dẫn sao lưu và
+khôi phục](BACKUP_RESTORE.md) để biết các phiên bản tương thích và kết quả đã kiểm tra.
 
 GitHub giữ source, migration, test, tài liệu và kết quả đã khử thông tin
 riêng. Model weights/cache, transcript riêng, media, OAuth, cấu hình runtime

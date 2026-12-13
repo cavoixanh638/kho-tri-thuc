@@ -1,5 +1,11 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
+**Bản đang dùng trên Windows** · [Đăng nhập và kết nối Google Drive](docs/operations/WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive) · [Hiện trạng](docs/CURRENT_STATE.md) · [Cập nhật và khởi động lại](docs/operations/WINDOWS_SETUP.md) · [Sao lưu và khôi phục](docs/operations/BACKUP_RESTORE.md)
+
+Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy mục cần tìm, bấm **Tìm nguồn khác**. Ứng dụng tìm sâu bằng câu hỏi vừa nhập. Bạn có thể bổ sung một chi tiết hoặc chọn **Về kết quả ban đầu**. [Kết quả thử tìm sâu khi ngắt mạng](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
+
+## Các lần thử trước
+
 **Đối chiếu tìm kiếm ngày 08/12/2026.** Khi người dùng xem tối đa năm gợi ý, bản thử tìm sâu của Kho Tri Thức tìm đúng ghi chú ở 920/940 câu có nguồn. Dành vị trí thứ năm cho Google Drive tìm theo từ khóa đạt 917/940. [Kết quả trên 1.000 câu và bốn ghi chú bị bỏ sót](evals/vietnamese-journeys/public-fusion/GOOGLE_DRIVE_MIEN_PHI.md)
 
 **Tìm nguồn khác (02/12/2026).** Sau khi tìm bằng từ khóa, bạn có thể mở thêm năm gợi ý và nhập một chi tiết còn nhớ, kể cả khi trang đầu đã có kết quả. [Cách dùng và kết quả thử trên 1.000 câu](evals/vietnamese-journeys/public-fusion/CHI_TIET_CON_NHO.md)
@@ -10,7 +16,9 @@
 
 **Bản thử Windows ngày 26/11/2026.** Nhập điều còn nhớ vào ô tìm kiếm và chọn **Tìm gần đúng** khi có gợi ý. [Mở kho thử 36 ghi chú tiếng Việt](evals/vietnamese-journeys/README-browser.md) · [Kiểm thử dấu tiếng Việt, mã gần giống và ghi chú dễ nhầm](docs/CURRENT_STATE.md#kiem-thu-tim-kiem-20261126) · [Kết quả tìm theo trí nhớ](evals/vietnamese-journeys/README.md#tim-theo-tri-nho)
 
-**Kế hoạch hiện hành: V4.7 (18/11/2026) — tiếp nhận tức thì, tự tổ chức và bảo toàn lịch sử; PostgreSQL đã chốt.**
+## Kế hoạch và kiến trúc
+
+**Kế hoạch v4.7 (18/11/2026)** ưu tiên tiếp nhận tức thì, tự tổ chức và bảo toàn lịch sử. Danh mục dùng PostgreSQL.
 **Trạng thái triển khai và kết quả kiểm thử:** [CURRENT_STATE.md](docs/CURRENT_STATE.md). **Đối chiếu kế hoạch–mã nguồn–nghiệm thu 22/11/2026:** [Bảng kiểm toán G00](docs/operations/RELEASE_READINESS_20261122.md). **Chạy scaffold:** [LOCAL_SETUP.md](docs/operations/LOCAL_SETUP.md).
 
 Kho Tri Thức lấy **văn bản/Markdown làm nội dung chính** để đọc, tìm kiếm và tổ chức. Media và tài liệu nguồn đi kèm để minh họa và truy nguyên. Có thể viết/dán bài văn bản hoặc gửi URL/tệp → **lưu ngay nội dung và thời điểm nhận** → thu thập nội dung khả dụng → **tự xếp vào nhóm hiện có khi đủ tin cậy và tìm các mục liên quan**. File gốc lưu Google Drive, danh mục/lịch sử trong PostgreSQL. Gửi lại link tạo lượt tiếp nhận mới nhưng không nhân đôi file; HTTP retry cùng request key không tạo lượt mới. [Đọc và viết Markdown](docs/operations/TEXT_KNOWLEDGE.md), [quy trình](docs/CAPTURE_AND_ORGANIZE.md).
