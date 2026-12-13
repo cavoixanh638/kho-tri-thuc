@@ -114,7 +114,7 @@ class ParallelSchemaUnitTests(unittest.TestCase):
 class ParallelSchemaPostgresTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from test_backup import new_database, seed_database
+        from test_backup import bind_test_database, new_database, seed_database
         if not os.getenv("PGHOST") or not os.getenv("PGUSER"):
             raise RuntimeError("Set PGHOST and PGUSER to an isolated PostgreSQL 18 cluster")
         cls.source = new_database(cls.addClassCleanup)
@@ -135,9 +135,8 @@ class ParallelSchemaPostgresTests(unittest.TestCase):
         cls.addClassCleanup(sys.path.pop, 0)
         import django
         from django.core.management import call_command
-        from django.db import connections
         django.setup()
-        cls.addClassCleanup(connections.close_all)
+        bind_test_database(cls)
         call_command("migrate", interactive=False, verbosity=0)
         cls.fixtures = seed_database()
         from catalog.models import Item, ItemTopicExclusion, Topic, SavedCollection

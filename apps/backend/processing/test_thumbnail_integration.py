@@ -68,6 +68,14 @@ class ThumbnailIntegrationTests(TestCase):
         self.staged = self.upload_root / self.asset.pk.hex
         self.url = f"/api/v1/assets/{self.asset.pk}/thumbnail"
 
+    def resume_verified_upload(self):
+        client = self.drive_client()
+        account = SimpleNamespace(owner_id=self.owner.pk)
+        with patch("storage.service.client_for_owner", return_value=(client, account)):
+            upload_asset(self.job)
+        client.get_file.assert_called_once()
+        client.upload_blob.assert_not_called()
+
     def test_api_requires_authenticated_owner_verified_location_and_cached_preview(
         self,
     ):
@@ -78,7 +86,7 @@ class ThumbnailIntegrationTests(TestCase):
         self.assertEqual(miss["Cache-Control"], "private, no-store")
 
         self.staged.write_bytes(self.source)
-        upload_asset(self.job)
+        self.resume_verified_upload()
         self.assertFalse(self.staged.exists())
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
@@ -100,9 +108,10 @@ class ThumbnailIntegrationTests(TestCase):
         self.location.status = StorageLocation.Status.PENDING
         self.location.save(update_fields=["status"])
 
-        def save(asset, file):
+        def save(asset, file, *, on_progress):
             self.assertEqual(file.read(), self.source)
             self.assertTrue(self.staged.exists())
+            on_progress()
             self.assertIsNone(
                 thumbnail_service().get_cached(self.asset.pk, self.asset.sha256)
             )
@@ -123,7 +132,7 @@ class ThumbnailIntegrationTests(TestCase):
     def test_renderer_error_does_not_fail_or_retain_verified_source_upload(self):
         self.staged.write_bytes(self.source)
         with patch("processing.thumbnail_integration._generate", side_effect=OSError):
-            upload_asset(self.job)
+            self.resume_verified_upload()
         self.assertFalse(self.staged.exists())
         self.location.refresh_from_db()
         self.assertEqual(self.location.status, StorageLocation.Status.VERIFIED)

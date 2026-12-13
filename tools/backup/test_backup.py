@@ -42,6 +42,21 @@ def new_database(register_cleanup):
     return name
 
 
+def bind_test_database(suite):
+    """Django caches the first suite's connection even after its database is dropped."""
+    from django.db import connections
+
+    connections.close_all()
+    suite.enterClassContext(patch.dict(connections["default"].settings_dict, {
+        "NAME": suite.source,
+        "HOST": os.environ["PGHOST"],
+        "PORT": os.getenv("PGPORT", "5432"),
+        "USER": os.environ["PGUSER"],
+        "PASSWORD": os.getenv("PGPASSWORD", ""),
+    }))
+    suite.addClassCleanup(connections.close_all)
+
+
 def seed_database():
     from catalog.models import (
         Item, ItemProject, ItemTag, ItemTopic, Project, RelatedItem, Source, Tag, Topic,
@@ -150,7 +165,7 @@ class BackupRoundTripTests(unittest.TestCase):
         from django.db import connections
 
         django.setup()
-        cls.addClassCleanup(connections.close_all)
+        bind_test_database(cls)
         connections.databases["restored"] = {**connections.databases["default"], "NAME": cls.target}
         call_command("migrate", interactive=False, verbosity=0)
         cls.fixture = seed_database()
@@ -227,6 +242,10 @@ class BackupRoundTripTests(unittest.TestCase):
         account = SimpleNamespace(owner_id=asset.item.owner_id)
         self.assertEqual(DriveStorage(client, account).open(asset), f"https://drive.google.com/open?id={DRIVE_ID}")
         self.assertEqual(client.get_file.call_args.args[0], DRIVE_ID)
+        self.assertEqual(self.fixture.asset.locations.get().verified_at, FIRST)
+        checked = asset.locations.get()
+        self.assertNotEqual(checked.verified_at, FIRST)
+        self.assertEqual(checked.provider_revision, "5")
 
         populated = cli("restore", package, "--target-db", self.target)
         self.assertEqual(populated.returncode, 1)

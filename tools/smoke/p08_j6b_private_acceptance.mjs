@@ -42,7 +42,16 @@ try {
   assert.equal((await fetch(origin+'/api/v1/health')).status,200);
   browser=await Browser.launch({width:1440,height:960});
   const page=await browser.newPage({width:1440,height:960});
-  await page.goto(origin+'/',{settleMs:600});
+  await page.goto(origin+'/');
+  // App fetches the anonymous session after document load. Let that request
+  // finish before requesting the login token so two first visits cannot race.
+  await page.eval(async () => {
+    const until = Date.now() + 12000;
+    while (!document.querySelector('.login-panel input[autocomplete="current-password"]')) {
+      if (Date.now() >= until) throw Error('Initial QA login form did not appear');
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  });
   const login=async username=>{
     const code=await page.eval(async user=>{
       const s=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());

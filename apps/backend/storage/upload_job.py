@@ -3,6 +3,7 @@ from uuid import UUID
 
 from catalog.models import Item
 from django.conf import settings
+from django.db import transaction
 from jobs.handlers import JobFailure
 from jobs.repository import JobRepository
 from processing.models import DerivedContent
@@ -11,7 +12,7 @@ from processing.thumbnail_integration import thumbnail_from_staging
 
 from .drive import DriveError
 from .models import Asset, StorageLocation
-from .service import DRIVE_PROVIDER, storage_for_owner
+from .service import DRIVE_PROVIDER, storage_for_owner, unchanged_location
 
 UPLOAD_KIND = "upload_asset"
 
@@ -39,7 +40,15 @@ def _verified(asset):
 def upload_asset(job):
     asset = _upload_asset(job)
     path = staging_path(asset.pk)
-    if not _verified(asset):
+    location = None
+
+    def renew_claim():
+        if job.lease_token is not None and not JobRepository.renew(job):
+            raise JobFailure("upload_lease_lost")
+
+    # A previous worker may have stopped between recording VERIFIED and cleanup.
+    # Recheck any surviving local copy against the same reserved Drive file.
+    if path.is_file() or not _verified(asset):
         try:
             file = path.open("rb")
         except FileNotFoundError as exc:
@@ -51,11 +60,18 @@ def upload_asset(job):
 
         try:
             with file:
-                location = storage_for_owner(asset.item.owner_id).save(asset, file)
+                location = storage_for_owner(asset.item.owner_id).save(
+                    asset, file, on_progress=renew_claim
+                )
         except DriveError as exc:
-            Item.objects.filter(pk=asset.item_id).exclude(
-                asset_storage="verified"
-            ).update(asset_storage="pending" if exc.retryable else "failed")
+            renew_claim()
+            items = Item.objects.filter(pk=asset.item_id)
+            if exc.code == "storage_checksum_mismatch" and not _verified(asset):
+                items.update(asset_storage="failed")
+            else:
+                items.exclude(asset_storage="verified").update(
+                    asset_storage="pending" if exc.retryable else "failed"
+                )
             raise JobFailure(exc.code, retryable=exc.retryable) from exc
         except OSError as exc:
             raise JobFailure("upload_stage_unavailable") from exc
@@ -67,10 +83,6 @@ def upload_asset(job):
     from processing.transcript_job import enqueue_transcript
 
     enqueue_transcript(asset)
-    Item.objects.filter(pk=asset.item_id).update(asset_storage="verified")
-    Item.objects.filter(pk=asset.item_id, kind=Item.Kind.FILE).update(
-        source_fetch="not_applicable"
-    )
     thumbnail_from_staging(asset, path)
     # Only operator-approved, verified, bounded images create external OCR jobs.
     from processing.gemini_ocr_job import enqueue_image_ocr
@@ -89,7 +101,18 @@ def upload_asset(job):
             input_ref={"item_id": str(asset.item_id)},
         )
 
-    try:
-        path.unlink(missing_ok=True)
-    except OSError as exc:
-        raise JobFailure("upload_stage_cleanup_failed") from exc
+    # Do not hold database locks over network I/O or thumbnail generation.
+    # Recheck the claim and mapping under lock before discarding the only copy.
+    with transaction.atomic():
+        renew_claim()
+        if location is not None and not unchanged_location(location).select_for_update().exists():
+            raise JobFailure("storage_verification_superseded")
+        Item.objects.filter(pk=asset.item_id).update(asset_storage="verified")
+        Item.objects.filter(pk=asset.item_id, kind=Item.Kind.FILE).update(
+            source_fetch="not_applicable"
+        )
+        if location is not None:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as exc:
+                raise JobFailure("upload_stage_cleanup_failed") from exc

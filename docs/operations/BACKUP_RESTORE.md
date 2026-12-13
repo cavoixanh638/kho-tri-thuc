@@ -14,7 +14,11 @@ python tools/backup/backup.py verify $ktCopy
 
 `create` lấy dump và JSON từ cùng một snapshot PostgreSQL. Thư mục gói được công bố sau khi đủ ba tệp `database.dump`, `manifest.json` và `SHA256SUMS`. `verify` đọc bản sao cục bộ, kiểm tra SHA-256 của cả hai tệp và định dạng manifest. Gói chứa nội dung người dùng và dump chứa dữ liệu xác thực Django đã băm. Giới hạn quyền đọc thư mục gói và lưu toàn bộ gói khi sao chép.
 
-Manifest `schema_version: 2` chứa Item, CaptureEvent, Source, Topic, Project, Tag, ba loại assignment, Asset, StorageLocation, DerivedContent, RelatedItem, Job và KnowledgeExport. Mapping/preference/version bản xuất được giữ. Bản v1 cũ có 14 collection vẫn xác minh và restore được, không đòi bảng KnowledgeExport đã tồn tại. Các ID, khóa ngoại, nguyên văn và thời điểm UTC có offset được giữ. Để tra file gốc, nối Item → Asset qua `item_id`, rồi Asset → StorageLocation qua `asset_id` và đọc `provider_file_id` của provider `google_drive`. Các payload JSON mở của Source, DerivedContent và Job chỉ có trong dump. Dữ liệu bảng OAuth Drive và phiên Django được loại khỏi gói.
+Gói mới dùng phiên bản 5. Công cụ vẫn đọc được các gói phiên bản 1 đến 4. Phiên bản 3 có 15 nhóm dữ liệu. Phiên bản 4 bổ sung thông tin về thư mục chính và ghi chú cha, bộ lọc đã lưu và trích dẫn. Phiên bản 5 có 18 nhóm, gồm cả danh sách chủ đề bị loại trừ. Một số trường JSON chi tiết của Source, DerivedContent và Job chỉ có trong tệp dump. Gói không chứa thông tin cấp quyền Drive hay phiên đăng nhập Django.
+
+**Sao lưu tệp gốc khi có thể mất mạng.** Gói cơ sở dữ liệu lưu mã tham chiếu tới Drive. Muốn khôi phục cả nội dung khi không có mạng, cần lưu thêm bản sao tệp gốc ở thư mục riêng ngoài vùng đồng bộ. Tìm tệp bằng `storage_locations.provider_file_id` và nối `storage_locations.asset_id` với `assets.id` trong cùng bản sao lưu. Nếu dùng bản đồng bộ trên máy, hãy bảo đảm có thể đọc toàn bộ tệp. So sánh số byte và SHA-256 với `assets.size` và `assets.sha256`, rồi kiểm tra lại bản vừa sao chép. Chỉ trùng tên và dung lượng thì chưa đủ.
+
+Khi mất mạng trong lúc tải lên, giữ nguyên thư mục chờ. Sau khi kết nối lại, ứng dụng kiểm tra mã tệp đã cấp trước khi thử gửi tiếp. Nếu Drive chưa cung cấp SHA-256, ứng dụng đọc lại toàn bộ tệp theo từng phần tối đa 4 MiB và so sánh phiên bản trước và sau khi đọc. Nếu chưa xác minh được, không xóa bản tạm. Lệnh đối soát chỉ đọc thông tin tệp nên có thể báo `content_unverified` dù phiên bản vẫn như cũ.
 
 ## Khôi phục vào cơ sở dữ liệu mới
 
@@ -30,6 +34,8 @@ python tools/backup/backup.py restore $ktCopy --target-db $ktTarget
 Lệnh trả mã 1 nếu đối chiếu thất bại. Đối chiếu diễn ra sau transaction của `pg_restore`, vì vậy hãy kiểm tra lỗi và dùng một DB mới khi thử lại. Sau khi xác minh DB đích, cấu hình ứng dụng trỏ sang DB đó và đăng nhập lại. Kết nối lại Google Drive với tài khoản và OAuth client có quyền đọc các ID cũ. Gói lưu mapping của file gốc, còn nội dung file nằm ở Drive.
 
 ## Bằng chứng và giới hạn
+
+Ngày 13/12/2026 trên Windows, đã kiểm tra gói v3, khôi phục vào cơ sở dữ liệu trống và chạy 7 bước nâng cấp. Cả 15 nhóm dữ liệu cũ đều khớp. Đã tạo gói v5 sau khi nâng cấp và khôi phục vào một cụm PostgreSQL 18 riêng. Cả 18 nhóm đều khớp. Tệp đã lưu riêng được đọc lại từ bản sao cục bộ và đối chiếu SHA-256 với dữ liệu đã khôi phục. Bài kiểm tra này không chứng minh ứng dụng còn quyền truy cập Drive. Nếu Google yêu cầu cấp quyền lại, mở **Cài đặt → Google Drive → Kết nối lại**.
 
 Kết quả thực thi lần lượt là `Backup created and checksums verified.`, `Backup checksums and manifest format verified.` và `Database restored and manifest collections matched.`. Ba bài kiểm thử dưới đây cũng đã chạy với cluster thử PostgreSQL 18.4 và yêu cầu cài dependencies backend. Bộ test tự tạo và dọn các database tên ngẫu nhiên.
 
