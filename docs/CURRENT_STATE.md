@@ -1,5 +1,22 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
 
+## Bản Windows ngày 13/12/2026
+
+Đã cập nhật từ `cfc143c` lên [`72efbee`](https://github.com/cavoixanh638/kho-tri-thuc/commit/72efbee444f4eaf336479a46831e5de3c7fd6460) trên `main` sau khi gộp [PR #103](https://github.com/cavoixanh638/kho-tri-thuc/pull/103). Máy chủ, PostgreSQL và tiến trình xử lý nền đã khởi động lại. Lần này không có thay đổi cấu trúc dữ liệu, thư viện phụ thuộc hay giao diện cần dựng lại.
+
+| Phạm vi kiểm tra | Kết quả |
+| --- | --- |
+| Ứng dụng đang chạy trên Windows | Trang đăng nhập mở được trong Chrome. API báo `ready`, từ chối tìm kiếm khi chưa đăng nhập. Tiến trình nền khởi động và kết nối được cơ sở dữ liệu. |
+| Dữ liệu trước và sau khi khởi động lại | Gói sao lưu v5 khớp đủ 18/18 nhóm dữ liệu. Khôi phục sang một cụm PostgreSQL riêng cũng khớp 18/18. Bản sao tệp gốc trên máy khớp SHA-256 trong danh mục. |
+| Bản khôi phục với tài khoản thử | Đăng nhập, tìm có dấu và không dấu, bấm **Tìm nguồn khác**, quay về danh sách ban đầu rồi mở đúng ghi chú. Trình duyệt chỉ kết nối với máy cục bộ. Tiến trình xử lý thử hoàn tất công việc phân nhóm trong một lượt. |
+| [GitHub Actions trên main](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/49063217114) | 341/341 bài giao diện, 13/13 hành trình và 104/104 thao tác bàn phím đạt. Máy chủ trên Linux có 521 bài đạt, 9 bài bỏ qua, không có bài lỗi. |
+
+**Tệp trên Drive.** Khi thiếu SHA-256, ứng dụng đọc lại từng phần và xác minh toàn bộ tệp. Nếu mất mạng, có kết quả đối soát mới hơn hoặc công việc đã chuyển sang tiến trình khác, tác vụ cũ phải giữ bản tạm. Các tình huống gián đoạn đã được kiểm tra bằng dữ liệu thử, bao gồm ngắt kết nối HTTP giữa lúc đọc.
+
+**Còn chờ** · Lượt cập nhật này chưa xác nhận được việc tải lên và đọc lại trực tiếp từ Google Drive. Khi ứng dụng báo **Cần kết nối lại**, vào **Cài đặt → Google Drive → Kết nối lại**. Sau khi cấp quyền, kiểm tra khả năng mở tệp cũ trước khi thử tải thêm tệp. Bản sao cục bộ cùng máy chưa bảo vệ trước trường hợp mất máy.
+
+[Cách cập nhật trên Windows](operations/WINDOWS_SETUP.md) · [Cách khôi phục](operations/BACKUP_RESTORE.md). Kết quả trên 1.000 câu bên dưới thuộc lần đo ngày 12/12. Lần khởi động lại chỉ kiểm tra chức năng tìm kiếm.
+
 ## Đánh giá tìm kiếm bằng câu hỏi tiếng Việt đã công bố
 
 Ngày 12/12/2026, nút **Tìm nguồn khác** đã chạy tìm sâu ngay khi bấm, chỉ cần câu hỏi gốc. Khi chặn mạng cho ứng dụng, 1.000 lượt tìm mặc định khớp bản cũ. Nút đưa đúng ghi chú vào năm mục đầu ở **920/940 câu (97,87%)**, giữ đủ 392 câu tìm được theo mặc định và tìm thêm 528 câu. Cả 19 câu có đáp án “Không” đều tìm thấy nguồn. Nút vẫn gợi ý ở 60/60 câu đã rút tài liệu gốc. Người dùng cần mở ghi chú để kiểm tra. [Kết quả, thời gian chờ và cách chạy lại](../evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)

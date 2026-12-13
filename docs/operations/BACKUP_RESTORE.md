@@ -29,15 +29,17 @@ createdb --no-password --maintenance-db=postgres --template=template0 --encoding
 python tools/backup/backup.py restore $ktCopy --target-db $ktTarget
 ```
 
-`restore` xác minh gói, kiểm tra DB đích trống, chạy `pg_restore` trong một transaction rồi đối chiếu tất cả nhóm dữ liệu với manifest. Role thực hiện restore sở hữu các đối tượng phục hồi. Gói dump là nguồn khôi phục schema, migrations và dữ liệu. JSON dùng để đọc danh mục, tra mapping và đối chiếu.
+`restore` kiểm tra gói và xác nhận cơ sở dữ liệu đích còn trống. Công cụ khôi phục và đối chiếu toàn bộ các nhóm dữ liệu với `manifest.json` **trong cùng một giao dịch**. Chỉ khi kết quả khớp, PostgreSQL mới ghi nhận thay đổi. Tệp `database.dump` chứa cấu trúc và dữ liệu. Tài khoản thực hiện khôi phục sở hữu các đối tượng vừa tạo.
 
-Lệnh trả mã 1 nếu đối chiếu thất bại. Đối chiếu diễn ra sau transaction của `pg_restore`, vì vậy hãy kiểm tra lỗi và dùng một DB mới khi thử lại. Sau khi xác minh DB đích, cấu hình ứng dụng trỏ sang DB đó và đăng nhập lại. Kết nối lại Google Drive với tài khoản và OAuth client có quyền đọc các ID cũ. Gói lưu mapping của file gốc, còn nội dung file nằm ở Drive.
+Nếu đối chiếu thất bại, lệnh trả mã 1 và giao dịch được hoàn tác. Kiểm tra nguyên nhân và xác nhận cơ sở dữ liệu đích trống trước khi thử lại. Nếu chỉ khôi phục thử, giữ nguyên cấu hình của ứng dụng đang chạy. Khi thực sự chuyển sang bản khôi phục, đăng nhập lại và kết nối Google Drive bằng tài khoản và ứng dụng OAuth có quyền đọc các tệp cũ.
 
 ## Bằng chứng và giới hạn
 
 Ngày 13/12/2026 trên Windows, đã kiểm tra gói v3, khôi phục vào cơ sở dữ liệu trống và chạy 7 bước nâng cấp. Cả 15 nhóm dữ liệu cũ đều khớp. Đã tạo gói v5 sau khi nâng cấp và khôi phục vào một cụm PostgreSQL 18 riêng. Cả 18 nhóm đều khớp. Tệp đã lưu riêng được đọc lại từ bản sao cục bộ và đối chiếu SHA-256 với dữ liệu đã khôi phục. Bài kiểm tra này không chứng minh ứng dụng còn quyền truy cập Drive. Nếu Google yêu cầu cấp quyền lại, mở **Cài đặt → Google Drive → Kết nối lại**.
 
-Kết quả thực thi lần lượt là `Backup created and checksums verified.`, `Backup checksums and manifest format verified.` và `Database restored and manifest collections matched.`. Ba bài kiểm thử dưới đây cũng đã chạy với cluster thử PostgreSQL 18.4 và yêu cầu cài dependencies backend. Bộ test tự tạo và dọn các database tên ngẫu nhiên.
+Trong lần [cập nhật Windows sau PR #103](../CURRENT_STATE.md), đã tạo gói v5 mới trước khi dừng ứng dụng. Sau khi khởi động lại, cả dữ liệu trên máy lẫn bản khôi phục thử đều khớp 18/18 nhóm trong gói này. Hai lần kiểm tra ngày 13/12 dùng bản sao tệp gốc trên máy. Chưa kiểm tra lại quyền tải tệp từ Drive trong các lần này.
+
+Lệnh dưới đây chạy bộ kiểm thử sao lưu trên một cụm PostgreSQL 18 riêng, sau khi đã cài các gói Python của máy chủ và đặt thông số kết nối cho môi trường thử. Bộ kiểm thử tự tạo và dọn các cơ sở dữ liệu mang tên ngẫu nhiên.
 
 ```powershell
 $env:KT_BACKUP_TEST='1'
@@ -52,17 +54,17 @@ Khi chuyển host cùng lúc có upload đang chờ, giữ cả volume staging h
 
 Đã bổ sung `tools/backup/drive_bundle.py` và runner `tools/backup/live_recovery.py`. Bản chuẩn bị đã qua kiểm thử với PostgreSQL 18.4 thử riêng và Drive mô phỏng. [Báo cáo chuẩn bị](backup-recovery-readiness.json) tách kết quả đó với thao tác dịch vụ thật còn chờ xác nhận.
 
-Runner thực hiện tuần tự các bước sau sau khi chủ dữ liệu xác nhận xuất bản sao lên Drive.
+Sau khi chủ dữ liệu xác nhận việc gửi bản sao lên Drive, công cụ thực hiện lần lượt các bước dưới đây.
 
 1. Lấy snapshot chỉ đọc của database Windows đang chạy, tạo dump/manifest nhất quán và một bản sao cục bộ ngoài Drive sync.
 2. Đóng gói ba tệp thành ZIP, giữ receipt chứa ID Drive trong thư mục riêng trên máy. Tạo một tệp bất biến dưới `Kho Tri Thuc/System_Backups` bằng upload resumable, giữ ID khi retry và kiểm checksum.
 3. Tải ZIP từ Drive, kiểm SHA-256 và định dạng archive, phục hồi gói đã tải vào một database PostgreSQL mới có tiền tố `kt_recovery_`. Runner không dừng ứng dụng hoặc phục hồi đè lên database nguồn.
-4. Đối chiếu đủ collection theo manifest (v1: 14, v2: 15), xác nhận bảng OAuth/session rỗng. Dùng credential runtime đang có chỉ để kiểm tra mapping đã khôi phục, gọi adapter mở file và đối chiếu SHA-256 toàn bộ file gốc tải lại. Thay đổi thời điểm verify trong database thử được rollback.
+4. Đối chiếu đủ số nhóm dữ liệu theo phiên bản của gói và xác nhận bảng cấp quyền Drive cùng bảng phiên đăng nhập đều trống. Dùng quyền hiện có để mở tệp theo mã đã khôi phục và đối chiếu SHA-256 của toàn bộ nội dung tải lại. Hoàn tác thay đổi thời điểm xác minh trong cơ sở dữ liệu thử.
 5. Ghi báo cáo đã khử thông tin riêng chỉ gồm số lượng, số byte, hash và kết quả. Dump, manifest, archive, ID Drive và receipt nằm ngoài Git. Gốc media trên Drive giữ nguyên.
 
 Payload sao lưu có thể chứa ghi chú, URL, lịch sử tiếp nhận, metadata, nhóm và dữ liệu xác thực Django đã băm. OAuth token và Django session được loại. Lần chuẩn bị bị cơ chế tự duyệt quyền từ chối do thiếu xác nhận payload/nơi nhận. Sau khi người dùng xác nhận rõ ngày 19/11/2026, runner `760be80` đã chạy thật và PASS: ZIP 94.495 byte, retry cùng ID, readback SHA-256 đúng, restore đủ 14 collection vào database tạm mới, OAuth/session đều 0. Tệp MP4 gốc 18.394.669 byte cũng tải lại khớp SHA-256 từ mapping đã restore. Database production chỉ đọc.
 
-Lượt live hiện có 1 Item/1 CaptureEvent/1 Asset/4 Job, chưa có nhóm hay note không rỗng. Bảo toàn dữ liệu nhóm/note không rỗng được kiểm bằng fixture riêng, không suy thành nghiệm thu live nội dung chưa tồn tại. Đây là cùng máy Windows và cùng OAuth client/project, chưa phải đổi client/project hoặc mất máy thật.
+Lần thử Drive ngày 19/11/2026 dùng gói cũ với 14 nhóm dữ liệu. Khi đó chưa có nhóm người dùng hay ghi chú có nội dung để đối chiếu. Những trường hợp này được thử bằng dữ liệu mẫu riêng. Lần thử dùng cùng máy Windows và cùng ứng dụng OAuth. Chưa thử đổi dự án Google hoặc khôi phục sau khi mất máy.
 
 Lệnh dưới đây mô tả **đường chạy đã kiểm trên dữ liệu thật**. Chọn `$ktAuditRoot` là đường dẫn mới dưới `%LOCALAPPDATA%\KhoTriThuc\backups`, đặt biến `KT_BACKUP_AUDIT_PASSWORD` cho cluster thử riêng nếu cần. Các tham số mặc định của cluster thử là loopback cổng 62224 và role `kt_dev`.
 
