@@ -15,6 +15,7 @@ from django.test import TestCase, override_settings
 
 from jobs.handlers import JobFailure
 from jobs.models import Job
+from jobs.repository import JobRepository
 from jobs.worker import Worker
 
 from .drive import DriveClient, DriveError
@@ -278,6 +279,85 @@ class DriveOutageTests(TestCase):
                 upload_asset(self.job)
                 self._assert_full_readback(self.drive.events)
                 self._assert_saved(expected_uploads=1)
+
+    def test_newer_reconciliation_wins_during_final_metadata_read(self):
+        self._start_upload(checksums=())
+        original = self.drive.get_file
+
+        def read_with_reconciliation(file_id, fields):
+            result = original(file_id, fields)
+            if self.drive.events[-2][0] == "range":
+                self.asset.locations.update(
+                    status=StorageLocation.Status.FAILED, provider_revision="2"
+                )
+            return result
+
+        self.drive.get_file = read_with_reconciliation
+        with self.assertRaises(JobFailure) as error:
+            upload_asset(self.job)
+        self.assertTrue(error.exception.retryable)
+        self.assertEqual(self.staged.read_bytes(), self.payload)
+        location = self.asset.locations.get()
+        self.assertEqual(location.status, StorageLocation.Status.FAILED)
+        self.assertEqual(location.provider_revision, "2")
+        self.assertIsNone(location.verified_at)
+        # A retry may still see a stale revision in the provider response.
+        self.drive.get_file = original
+        with self.assertRaisesRegex(JobFailure, "storage_readback_changed"):
+            upload_asset(self.job)
+        self.assertEqual(self.staged.read_bytes(), self.payload)
+        self.assertEqual(self.drive.upload_ids, [self.file_id])
+
+    def test_reconciliation_during_processing_preserves_local_copy(self):
+        self._start_upload(payload=b"original")
+
+        def change_location(asset, path):
+            asset.locations.update(status=StorageLocation.Status.FAILED, provider_revision="2")
+
+        with patch("storage.upload_job.thumbnail_from_staging", side_effect=change_location):
+            with self.assertRaises(JobFailure):
+                upload_asset(self.job)
+        self.assertEqual(self.staged.read_bytes(), self.payload)
+        self.assertEqual(self.asset.locations.get().provider_revision, "2")
+        self.asset.item.refresh_from_db()
+        self.assertNotEqual(self.asset.item.asset_storage, "verified")
+
+    def test_worker_that_loses_lease_during_readback_cannot_clean_staging(self):
+        self._start_upload(checksums=())
+        original = self.drive.read_blob_range
+        job = JobRepository.claim([UPLOAD_KIND])
+
+        def expire_during_read(*args):
+            data = original(*args)
+            Job.objects.filter(pk=job.pk).update(lease_until=Now())
+            return data
+
+        with patch.object(self.drive, "read_blob_range", side_effect=expire_during_read):
+            with self.assertRaises(JobFailure):
+                upload_asset(job)
+        self.assertEqual(self.staged.read_bytes(), self.payload)
+        self.assertEqual(self.asset.locations.get().status, StorageLocation.Status.PENDING)
+        self.assertTrue(Worker({UPLOAD_KIND: upload_asset}).run_once())
+        self._assert_saved(expected_uploads=1)
+
+    def test_late_worker_cannot_delete_staging_after_claim_was_reassigned(self):
+        self._start_upload(payload=b"keep until new worker rechecks")
+        first = JobRepository.claim([UPLOAD_KIND])
+        claims = []
+
+        def reassign(asset, path):
+            Job.objects.filter(pk=first.pk).update(lease_until=Now())
+            claims.append(JobRepository.claim([UPLOAD_KIND]))
+
+        with patch("storage.upload_job.thumbnail_from_staging", side_effect=reassign):
+            with self.assertRaisesRegex(JobFailure, "upload_lease_lost"):
+                upload_asset(first)
+        self.assertEqual(self.staged.read_bytes(), self.payload)
+        self.assertNotEqual(first.lease_token, claims[0].lease_token)
+        self.drive.check_staging = lambda: self.assertTrue(self.staged.is_file())
+        upload_asset(claims[0])
+        self.assertTrue(JobRepository.complete(claims[0]))
+        self._assert_saved(expected_uploads=1)
 
     def test_same_size_corrupt_readback_cannot_verify_or_clean_staging(self):
         self._start_upload(checksums=())

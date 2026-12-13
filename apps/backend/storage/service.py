@@ -1,4 +1,5 @@
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
@@ -48,11 +49,23 @@ class RemoteFile:
 
 
 class StoragePort(Protocol):
-    def save(self, asset: Asset, stream: BinaryIO) -> StorageLocation: ...
+    def save(
+        self, asset: Asset, stream: BinaryIO, *, on_progress: Callable[[], None] | None = None
+    ) -> StorageLocation: ...
     def stat(self, asset: Asset) -> RemoteFile: ...
     def verify(self, asset: Asset) -> StorageLocation: ...
     def open(self, asset: Asset) -> str: ...
     def read_range(self, asset: Asset, start: int, end: int) -> bytes: ...
+
+
+def unchanged_location(location):
+    """Match only the mapping and verification observed before external I/O."""
+    return StorageLocation.objects.using(location._state.db).filter(
+        pk=location.pk, asset_id=location.asset_id, provider=location.provider,
+        provider_file_id=location.provider_file_id, status=location.status,
+        verified_at=location.verified_at, provider_revision=location.provider_revision,
+        provider_modified_at=location.provider_modified_at,
+    )
 
 
 def fingerprint(stream):
@@ -126,13 +139,15 @@ class DriveStorage:
             head_revision_id=content.get("headRevisionId", ""),
         )
 
-    def _readback_sha256(self, asset, remote):
+    def _readback_sha256(self, asset, remote, on_progress=None):
         """Verify every byte of a single revision when Drive omits SHA-256."""
         if not remote.revision.isascii() or not remote.revision.isdigit() or not remote.size:
             # There is no valid HTTP range for an empty blob. Wait for its checksum.
             raise DriveError("storage_checksum_unavailable", retryable=True)
         digest = hashlib.sha256()
         for start in range(0, remote.size, VERIFY_CHUNK_BYTES):
+            if on_progress:
+                on_progress()
             end = min(start + VERIFY_CHUNK_BYTES, remote.size) - 1
             block = self.client.read_blob_range(remote.file_id, start, end, remote.size)
             if len(block) != end - start + 1:
@@ -142,40 +157,45 @@ class DriveStorage:
             raise DriveError("storage_readback_changed", retryable=True)
         return digest.hexdigest()
 
-    def _record_verified(self, asset, location, remote, *, md5=""):
+    def _record_verified(self, asset, location, remote, *, md5="", on_progress=None):
         if not asset.sha256:
             raise DriveError("storage_local_checksum_missing")
-        if (
+        old_revision = location.provider_revision
+        if remote.revision and old_revision.isascii() and old_revision.isdigit():
+            if not remote.revision.isascii() or not remote.revision.isdigit():
+                raise DriveError("storage_checksum_unavailable", retryable=True)
+            if int(remote.revision) < int(old_revision):
+                raise DriveError("storage_readback_changed", retryable=True)
+        mismatch = (
             asset.size != remote.size
             or asset.mime != remote.mime
             or (remote.md5 and md5 and remote.md5 != md5)
-            or asset.sha256 != (remote.sha256 or self._readback_sha256(asset, remote))
-        ):
+            or asset.sha256 != (remote.sha256 or self._readback_sha256(asset, remote, on_progress))
+        )
+        if on_progress:
+            on_progress()
+        current = unchanged_location(location)
+        if mismatch:
             # A retry can encounter an old VERIFIED row left before local cleanup.
             # Do not invalidate a newer verification completed by another worker.
             if location.status == StorageLocation.Status.VERIFIED:
-                StorageLocation.objects.filter(
-                    pk=location.pk, provider_file_id=remote.file_id,
-                    status=location.status, verified_at=location.verified_at,
-                    provider_revision=location.provider_revision,
-                ).update(status=StorageLocation.Status.FAILED, verified_at=None)
+                if not current.update(status=StorageLocation.Status.FAILED, verified_at=None):
+                    raise DriveError("storage_verification_superseded", retryable=True)
             raise DriveError("storage_checksum_mismatch")
 
-        location.status = StorageLocation.Status.VERIFIED
-        location.verified_at = timezone.now()
-        location.provider_modified_at = remote.modified_at
-        location.provider_revision = remote.revision
-        location.save(
-            update_fields=[
-                "status",
-                "verified_at",
-                "provider_modified_at",
-                "provider_revision",
-            ]
-        )
+        fields = {
+            "status": StorageLocation.Status.VERIFIED,
+            "verified_at": timezone.now(),
+            "provider_modified_at": remote.modified_at,
+            "provider_revision": remote.revision or old_revision,
+        }
+        if not current.update(**fields):
+            raise DriveError("storage_verification_superseded", retryable=True)
+        for field, value in fields.items():
+            setattr(location, field, value)
         return location
 
-    def save(self, asset, stream):
+    def save(self, asset, stream, *, on_progress=None):
         self._check_owner(asset)
         size, sha256, md5 = fingerprint(stream)
         if size != asset.size or sha256 != asset.sha256:
@@ -206,7 +226,7 @@ class DriveStorage:
                 if conflict.status != HTTPStatus.CONFLICT:
                     raise
             remote = self._read(asset, file_id)
-        return self._record_verified(asset, location, remote, md5=md5)
+        return self._record_verified(asset, location, remote, md5=md5, on_progress=on_progress)
 
     def stat(self, asset):
         location = self._locate(asset)

@@ -76,6 +76,11 @@ class JobRepository:
         )
 
     @classmethod
+    def renew(cls, job) -> bool:
+        """Extend a live claim without reviving an expired or superseded one."""
+        return bool(cls._active_lease(job).update(lease_until=Now() + LEASE_DURATION))
+
+    @classmethod
     def complete(cls, job) -> bool:
         """A stale or expired claim cannot finish a job."""
         return bool(

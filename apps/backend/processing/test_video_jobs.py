@@ -331,8 +331,9 @@ class VideoJobTests(TransactionTestCase):
         self.run_download()
         asset = Asset.objects.get(item=self.item)
 
-        def save(original, stream):
+        def save(original, stream, *, on_progress):
             self.assertEqual(stream.read(), PAYLOAD)
+            on_progress()
             return StorageLocation.objects.create(
                 asset=original,
                 provider_file_id="mock-file",

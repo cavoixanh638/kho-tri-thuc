@@ -13,10 +13,13 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseUpload, build_http
+from urllib3.exceptions import HTTPError as Urllib3HttpError
 
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 FOLDER_MIME = "application/vnd.google-apps.folder"
+RATE_LIMIT_REASONS = ("rateLimitExceeded", "userRateLimitExceeded")
+MAX_RANGE_ERROR_BYTES = 4 * 1024
 logger = logging.getLogger(__name__)
 
 
@@ -48,20 +51,37 @@ def drive_credentials(refresh_token):
     )
 
 
+def _error_reason(payload):
+    try:
+        details = json.loads(payload).get("error", {}).get("errors", [])
+        return details[0].get("reason") if details else None
+    except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
+        return None
+
+
+def _range_error_reason(response):
+    if response.headers.get("Content-Encoding", "identity") != "identity":
+        return None
+    try:
+        length = response.headers.get("Content-Length")
+        if length is not None and not 0 <= int(length) <= MAX_RANGE_ERROR_BYTES:
+            return None
+        # The extra byte detects oversized bodies with no Content-Length.
+        payload = response.raw.read(MAX_RANGE_ERROR_BYTES + 1, decode_content=False)
+    except (ValueError, OSError, Urllib3HttpError):
+        return None
+    if len(payload) <= MAX_RANGE_ERROR_BYTES:
+        return _error_reason(payload)
+    return None
+
+
 def http_error(exc):
     status = exc.resp.status
-    try:
-        details = json.loads(exc.content).get("error", {}).get("errors", [])
-        reason = details[0].get("reason") if details else None
-    except (ValueError, TypeError, AttributeError):
-        reason = None
+    reason = _error_reason(exc.content)
 
     if status == HTTPStatus.UNAUTHORIZED:
         return DriveError("drive_reauthorize", status=status)
-    if status == HTTPStatus.FORBIDDEN and reason in (
-        "rateLimitExceeded",
-        "userRateLimitExceeded",
-    ):
+    if status == HTTPStatus.FORBIDDEN and reason in RATE_LIMIT_REASONS:
         return DriveError("drive_rate_limited", status=status, retryable=True)
     if status == HTTPStatus.TOO_MANY_REQUESTS or status >= 500:
         return DriveError("drive_unavailable", status=status, retryable=True)
@@ -115,6 +135,13 @@ class DriveClient:
                             self.on_reauthorize()
                         raise DriveError("drive_reauthorize", status=401)
                     if response.status_code in (403, 404):
+                        if (
+                            response.status_code == 403
+                            and _range_error_reason(response) in RATE_LIMIT_REASONS
+                        ):
+                            raise DriveError(
+                                "drive_rate_limited", status=403, retryable=True
+                            )
                         raise DriveError(
                             "viewer_source_unavailable", status=response.status_code
                         )

@@ -1,6 +1,7 @@
 """Synthetic read-only source viewer API, provenance and transport tests."""
 
 from dataclasses import replace
+from json import dumps
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -9,7 +10,7 @@ from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
-from .drive import DriveClient, DriveError
+from .drive import MAX_RANGE_ERROR_BYTES, DriveClient, DriveError
 from .models import Asset, StorageLocation
 from .service import DriveStorage, RemoteFile
 from .viewer_api import MAX_RANGE, selected_range
@@ -291,6 +292,7 @@ class DriveRangeTransportTests(SimpleTestCase):
             **(headers or {}),
         }
         response.iter_content.return_value = iter(chunks)
+        response.raw.read.return_value = b""
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=False)
         return response
@@ -323,6 +325,7 @@ class DriveRangeTransportTests(SimpleTestCase):
             ):
                 client.read_blob_range("fixture", 2, 4, 10)
             response.iter_content.assert_not_called()
+            response.raw.read.assert_not_called()
             response.__exit__.assert_called_once()
 
     def test_short_or_oversized_body_unavailable_source_and_expired_auth_fail_closed(
@@ -342,6 +345,66 @@ class DriveRangeTransportTests(SimpleTestCase):
             ):
                 client.read_blob_range("fixture", 2, 4, 10)
         client.on_reauthorize.assert_called_once()
+
+    def test_forbidden_rate_limits_are_retryable_but_permission_errors_are_not(self):
+        client = self.make_client()
+        for status, reason, code, retryable in (
+            (403, "rateLimitExceeded", "drive_rate_limited", True),
+            (403, "userRateLimitExceeded", "drive_rate_limited", True),
+            (403, "insufficientFilePermissions", "viewer_source_unavailable", False),
+            (404, "rateLimitExceeded", "viewer_source_unavailable", False),
+        ):
+            body = dumps({"error": {"errors": [{"reason": reason}]}}).encode()
+            response = self.response(
+                status=status, headers={"Content-Length": str(len(body))}
+            )
+            response.raw.read.return_value = body
+            with (
+                self.subTest(status=status, reason=reason),
+                patch("storage.drive.requests.get", return_value=response),
+                self.assertRaises(DriveError) as error,
+            ):
+                client.read_blob_range("fixture", 2, 4, 10)
+            self.assertEqual(
+                (error.exception.code, error.exception.status), (code, status)
+            )
+            self.assertEqual(error.exception.retryable, retryable)
+            if status == 403:
+                response.raw.read.assert_called_once_with(
+                    MAX_RANGE_ERROR_BYTES + 1, decode_content=False
+                )
+            else:
+                response.raw.read.assert_not_called()
+            response.iter_content.assert_not_called()
+            response.__exit__.assert_called_once()
+
+    def test_forbidden_error_body_is_bounded_even_without_content_length(self):
+        client = self.make_client()
+        body = b'{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}'
+        for headers, should_read in (
+            ({"Content-Length": str(MAX_RANGE_ERROR_BYTES + 1)}, False),
+            ({"Content-Encoding": "gzip"}, False),
+            ({"Content-Length": None}, True),
+        ):
+            response = self.response(status=403, headers=headers)
+            if should_read:
+                del response.headers["Content-Length"]
+            response.raw.read.return_value = body.ljust(MAX_RANGE_ERROR_BYTES + 1)
+            with (
+                self.subTest(headers=headers),
+                patch("storage.drive.requests.get", return_value=response),
+                self.assertRaisesRegex(DriveError, "viewer_source_unavailable") as error,
+            ):
+                client.read_blob_range("fixture", 2, 4, 10)
+            self.assertFalse(error.exception.retryable)
+            if should_read:
+                response.raw.read.assert_called_once_with(
+                    MAX_RANGE_ERROR_BYTES + 1, decode_content=False
+                )
+            else:
+                response.raw.read.assert_not_called()
+            response.iter_content.assert_not_called()
+            response.__exit__.assert_called_once()
 
     def test_oversized_request_and_untrusted_transport_target_never_connect(self):
         client = self.make_client()

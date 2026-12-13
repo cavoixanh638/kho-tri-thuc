@@ -108,9 +108,10 @@ class ThumbnailIntegrationTests(TestCase):
         self.location.status = StorageLocation.Status.PENDING
         self.location.save(update_fields=["status"])
 
-        def save(asset, file):
+        def save(asset, file, *, on_progress):
             self.assertEqual(file.read(), self.source)
             self.assertTrue(self.staged.exists())
+            on_progress()
             self.assertIsNone(
                 thumbnail_service().get_cached(self.asset.pk, self.asset.sha256)
             )

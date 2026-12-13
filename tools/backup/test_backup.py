@@ -242,6 +242,10 @@ class BackupRoundTripTests(unittest.TestCase):
         account = SimpleNamespace(owner_id=asset.item.owner_id)
         self.assertEqual(DriveStorage(client, account).open(asset), f"https://drive.google.com/open?id={DRIVE_ID}")
         self.assertEqual(client.get_file.call_args.args[0], DRIVE_ID)
+        self.assertEqual(self.fixture.asset.locations.get().verified_at, FIRST)
+        checked = asset.locations.get()
+        self.assertNotEqual(checked.verified_at, FIRST)
+        self.assertEqual(checked.provider_revision, "5")
 
         populated = cli("restore", package, "--target-db", self.target)
         self.assertEqual(populated.returncode, 1)
