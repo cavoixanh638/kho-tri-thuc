@@ -4,7 +4,7 @@
 
 Khi gửi tệp mới, người dùng thấy ngay tên tệp, giờ nhận và liên kết mở bài trong **Vừa tiếp nhận** và **Lịch sử**. Xác minh Drive là bước sau. Khi Drive báo mất quyền tải xuống, ứng dụng cập nhật trạng thái và giữ bản chờ. Cây thư mục được giữ khi mở bài. Giao diện bảo vệ bản nháp khi chuyển trang.
 
-Đã kiểm tra trên Windows trong môi trường riêng với Chrome, PostgreSQL 18 và Drive mô phỏng. Cả 369 bài giao diện và 102 bài máy chủ chọn theo phạm vi đều đạt. Đã khôi phục biên nhận PDF sau khi sao lưu và đối chiếu đủ 18 nhóm dữ liệu. [Xem phạm vi và cách kiểm tra](workstreams/parallel-20261215/ket-qua/G01-G02-G03-G07.md).
+Đã kiểm tra [bản ghép #114](https://github.com/cavoixanh638/kho-tri-thuc/pull/114) trên Windows trong môi trường riêng với Chrome, PostgreSQL 18 và Drive mô phỏng. Cả 370 bài giao diện và 102 bài máy chủ chọn theo phạm vi đều đạt. Đã khôi phục biên nhận PDF sau khi sao lưu và đối chiếu đủ 18 nhóm dữ liệu. [Xem phạm vi và cách kiểm tra](workstreams/parallel-20261215/ket-qua/G01-G02-G03-G07.md).
 
 **Bản cài đang sử dụng chưa được nâng cấp trong đợt này.** Trước khi cập nhật cần sao lưu, chạy migration `ingestion.0003_file_capture`, dựng lại giao diện và kiểm tra với Drive thật. Không tự điền lịch sử cho lần gửi cũ thiếu biên nhận.
 
