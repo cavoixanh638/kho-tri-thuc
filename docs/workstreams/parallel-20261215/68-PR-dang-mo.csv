@@ -1,0 +1,69 @@
+PR,Tiêu đề khi kiểm kê,Đầu mối đọc,Việc cần xác định,GitHub
+102,Kho Tri Thức — kế hoạch 176 chức năng / 94 đề xuất và đợt 0 workspace,G03 + G00,"G03 đối chiếu mã, G00 đối chiếu danh mục. Nhánh cũ thiếu 91 commit so với main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/102
+101,"Windows UI: cây thư mục cố định khi đọc ghi chú, mở/đóng nhánh mượt kiểu Obsidian",G03,Đã nằm trong #102. Không gộp riêng.,https://github.com/cavoixanh638/kho-tri-thuc/pull/101
+98,P08 G2 13/13 PASS QA: J3 public clip + J6B PDF đúng trang/MP4 private E2E (không merge/deploy),G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/98
+95,"P08 J3/J6B: public article browser + native PDF/MP4 private-viewer QA (draft, no deploy)",G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/95
+94,"Issue #90: chặn fuzzy quét 10k khi tìm mã, tối ưu substring scoring + P16 gold QA",G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/94
+93,"Issue #90: đo query count, SQL/serializer timing và EXPLAIN trên 10k PostgreSQL QA",G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/93
+92,"J6B: dựng chính xác từng trang PDF đã xác minh bằng PDFium, không phụ thuộc iframe #page",G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/92
+91,"P08/J6B: kiểm MP4 seeked bằng Chromium thật, xác minh Range 206 và giữ PDF NOT_RUN",G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/91
+89,"P08/J9: kiểm 10.000 Item/1.000 Topic, REST pagination, SearchService và PG dump/restore thực",G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/89
+88,"P08/J8: clean PostgreSQL Vault import + browser ledger evidence, fail-closed",G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/88
+87,P16 / KT104: đo 86 truy vấn tìm kiếm tiếng Việt trên PostgreSQL thử nghiệm thật,G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/87
+86,"G2 P08/P15: sửa clipper focus, giữ test evidence và chặn CI xanh giả khi UAT chưa đủ",G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/86
+84,"Gemini OCR ảnh (opt-in): 394 backend tests + Chromium CI PASS, chưa merge/deploy (Draft)",G00,"Rà phần đã có, giữ tính năng ngoài phạm vi ở chế độ tắt.",https://github.com/cavoixanh638/kho-tri-thuc/pull/84
+82,"Gemini model router: 12h discovery, quota-aware conservative profiles & manual choice",G00,"Rà phần đã có, giữ tính năng ngoài phạm vi ở chế độ tắt.",https://github.com/cavoixanh638/kho-tri-thuc/pull/82
+81,"Unified Inbox: một ô gửi link, ghi chú, ảnh và tệp + phân loại metadata",G02,"So tiếp nhận, bản nháp và biên nhận. Android thật đang hoãn.",https://github.com/cavoixanh638/kho-tri-thuc/pull/81
+80,"P13: Android Share/IME QA contracts, isolated API probe and device acceptance matrix",G02,"So tiếp nhận, bản nháp và biên nhận. Android thật đang hoãn.",https://github.com/cavoixanh638/kho-tri-thuc/pull/80
+79,"Tích hợp P01–P17 (17 luồng): full CI PASS, P13 API PASS, chưa merge/deploy (Draft)",G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/79
+78,test(P15): independent accessibility and responsive QA harness + findings,G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/78
+77,"P08 / KT128: isolated Chromium journey harness, truthful acceptance ledger",G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/77
+76,G00: kiểm toán trạng thái P01–P17 và chốt việc cần giao trước tích hợp,G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/76
+75,P17: evaluate 10k media intake with offline fault fixtures and strict Drive-readback criteria,G07,"Đối chiếu tính toàn vẹn, xử lý lại và sao lưu. Báo G01 nếu liên quan lịch sử.",https://github.com/cavoixanh638/kho-tri-thuc/pull/75
+74,"P16: Vietnamese SearchService gold corpus, provenance and owner-isolation evaluation",G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/74
+73,"test(P10): independent KT124 wiki links, Unicode TOC and palette audit",G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/73
+72,P12 / KT129: evidence-based organization review with explicit decisions,G08,"So sánh phân nhóm, liên kết và duyệt thủ công.",https://github.com/cavoixanh638/kho-tri-thuc/pull/72
+71,P06: Preserve versioned source citations alongside authored notes,G09,"Kiểm tra nguồn, xử lý lỗi và trích dẫn. Ghi phần để lại B02.",https://github.com/cavoixanh638/kho-tri-thuc/pull/71
+70,"test(P09): independent KT122/123 hierarchy, ownership and restore audit",G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/70
+69,"P02 / KT127: isolated bounded Markdown vault export, preview and import",G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/69
+68,"P05: harden KT126 clipper source identity, retries and source-state UI",G09,"Kiểm tra nguồn, xử lý lỗi và trích dẫn. Ghi phần để lại B02.",https://github.com/cavoixanh638/kho-tri-thuc/pull/68
+67,"P01: isolate structure-panel failure, restore frontend CI and verify host glue",G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/67
+66,test(P11): independent KT125 smart collections audit and 10k-item regression coverage,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/66
+65,P07: correct HTTP Range suffix/416 and harden private PDF/MP4 viewer,G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/65
+64,P04: unify home/unfiled folder semantics and mixed explorer paging,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/64
+63,P03: Backup/restore schema v4 and atomic manifest validation,G07,"Đối chiếu tính toàn vẹn, xử lý lại và sao lưu. Báo G01 nếu liên quan lịch sử.",https://github.com/cavoixanh638/kho-tri-thuc/pull/63
+62,WIP KT127: preserve portable Markdown vault draft,G00,"Đối chiếu diff, kiểm thử và phần đã tích hợp. Đề xuất cách xử lý, không tự đóng.",https://github.com/cavoixanh638/kho-tri-thuc/pull/62
+61,KT122–123: mixed explorer and explicit note hierarchy,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/61
+60,KT-125: owner-scoped smart collections and persistent query views,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/60
+59,"KT-124: UUID wiki completion, note outline and keyboard navigation",G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/59
+58,Complete KT122–128 knowledge organization and user journeys,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/58
+56,fix(notes): atomic edit preconditions and safe internal Markdown links,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/56
+55,"KT-119: separate explicit backlinks, related suggestions and source evidence",G08,"So sánh phân nhóm, liên kết và duyệt thủ công.",https://github.com/cavoixanh638/kho-tri-thuc/pull/55
+54,KT-120: add inert suggestion preview with explicit version-safe accept and undo,G00,"Rà phần đã có, giữ tính năng ngoài phạm vi ở chế độ tắt.",https://github.com/cavoixanh638/kho-tri-thuc/pull/54
+53,KT-121: optional Markdown note templates with persistence proof,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/53
+52,"KT-118: view the same library page as list, table, cards or timeline",G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/52
+51,KT-115: Markdown preview editor with raw-preserving drafts,G03,Đối chiếu với giao diện hiện có. Không áp dụng lại bản cũ theo tiêu đề.,https://github.com/cavoixanh638/kho-tri-thuc/pull/51
+50,KT-117: preserve quick-capture drafts and verify share receipts,G02,"So tiếp nhận, bản nháp và biên nhận. Android thật đang hoãn.",https://github.com/cavoixanh638/kho-tri-thuc/pull/50
+49,KT-116: provenance-checked source citations and private viewer adapters,G06,Đối chiếu trình xem và bằng chứng mẫu với issue #96.,https://github.com/cavoixanh638/kho-tri-thuc/pull/49
+48,KT-114: audit a synthetic 10000-item catalogue and full-row restore,G04,"Đối chiếu số đo, kiểm thử và phiên bản trong main.",https://github.com/cavoixanh638/kho-tri-thuc/pull/48
+47,"G00: rà soát lần hai 17 nghiên cứu, sửa sai nguồn và đề xuất ưu tiên UX",G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/47
+46,docs(research): G04 independent Evernote v11 evaluation,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+45,docs(research): G03 independent Lark Docs/Wiki/Base assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+44,docs(research): G11 independent Gemini Notebook assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+43,docs(research): G01 independent Notion assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+42,docs(research): G02 independent Google Keep assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+41,research(G06): independent Apple Notes assessment and feature recommendations,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+40,research(G05): Independent Microsoft OneNote + Copilot Notebooks assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+39,docs(research): G10 independent Superpowered AI Notetaker assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+38,docs(research): G07 independent Mem.ai assessment and shutdown lessons,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+37,docs(research): G13 independent Capacities evaluation,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+36,research(G08): independent Coda / Superhuman Docs assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+35,docs(research): G16 independent Heptabase evaluation,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+34,docs(research): G09 independent Reflect Classic/Open assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+33,docs(research): G14 independent Tana Outliner assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+32,research(G12): independent AFFiNE assessment for Kho Tri Thức,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+31,docs(research): G15 — independent Granola assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+30,docs(research): G17 independent Obsidian assessment,G00,"Tư liệu nghiên cứu. Lưu đường dẫn nguồn, không coi là tính năng đã chạy.",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+15,KT-101: Lưu bằng chứng web qua worker bền vững,G09,"Kiểm tra nguồn, xử lý lỗi và trích dẫn. Ghi phần để lại B02.",https://github.com/cavoixanh638/kho-tri-thuc/pull/15
+11,KT-005: Tiếp nhận file gốc và upload bằng worker,G07,"Đối chiếu tính toàn vẹn, xử lý lại và sao lưu. Báo G01 nếu liên quan lịch sử.",https://github.com/cavoixanh638/kho-tri-thuc/pull/11
+4,KT-007: Worker PostgreSQL có lease và retry bền vững,G07,"Đối chiếu tính toàn vẹn, xử lý lại và sao lưu. Báo G01 nếu liên quan lịch sử.",https://github.com/cavoixanh638/kho-tri-thuc/pull/4

@@ -4,6 +4,7 @@ Trang điều hướng này chỉ **trỏ tới nguồn chuẩn**; không viết
 
 | Cần biết | Đọc tài liệu |
 | --- | --- |
+| **Giao việc song song ngày 15/12/2026** | **[Kế hoạch, 10 đề bài độc lập và bảng nghiệm thu](workstreams/parallel-20261215/README.md)** |
 | Mục tiêu, phạm vi MVP, lựa chọn đã chốt | [MASTER_PLAN.md](MASTER_PLAN.md) |
 | **Tiếp nhận URL/ghi chú, lịch sử bất biến, tự phân nhóm và mục liên quan** | **[CAPTURE_AND_ORGANIZE.md](CAPTURE_AND_ORGANIZE.md)** |
 | Mô hình dữ liệu, Drive/PostgreSQL/API/search, cách mở rộng | [ARCHITECTURE_AND_DATA.md](ARCHITECTURE_AND_DATA.md) |
