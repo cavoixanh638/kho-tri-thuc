@@ -12,6 +12,7 @@ class CaptureEvent(models.Model):
     class Kind(models.TextChoices):
         LINK = "link", "Link"
         TEXT = "text", "Text"
+        FILE = "file", "File"
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -40,7 +41,7 @@ class CaptureEvent(models.Model):
             ),
             models.CheckConstraint(
                 condition=(Q(raw_kind="link") & ~Q(original_url=""))
-                | (Q(raw_kind="text", original_url="") & ~Q(raw_text="")),
+                | (Q(raw_kind__in=("text", "file"), original_url="") & ~Q(raw_text="")),
                 name="capture_raw_input_ck",
             ),
         ]
