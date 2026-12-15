@@ -61,7 +61,7 @@ def extract_from_staging(asset, path):
         ).update(status=RelatedItem.Status.STALE)
         JobRepository.enqueue(
             kind="organize",
-            idempotency_key=f"asset:{asset.pk}:text:{asset.sha256}",
+            idempotency_key=f"asset:{asset.pk}:text:{asset.sha256}:{PROCESSOR_VERSION}",
             item=item,
             input_ref={"item_id": str(item.pk)},
         )
