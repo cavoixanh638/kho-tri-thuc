@@ -247,6 +247,25 @@ test('WS-03 header and browser Back/Forward keep an unstorable draft, then retai
   assert.equal(field(), null);
 });
 
+test('WS-03 a blocked new hash leaves one editor entry and Back still reaches history', async () => {
+  await renderWorkspace(historyPage);
+  await changeHash(() => { window.location.hash = workspaceNote; }, workspaceNote);
+  await click('Chỉnh sửa');
+  const storage = window.Storage.prototype;
+  const original = storage.setItem;
+  try {
+    storage.setItem = () => { throw new window.DOMException('quota', 'QuotaExceededError'); };
+    await input('Nháp trước khi chuyển trang');
+    await changeHash(() => { window.location.hash = searchPage; }, workspaceNote);
+    assert.equal(field().value, 'Nháp trước khi chuyển trang');
+  } finally {
+    storage.setItem = original;
+  }
+  await changeHash(() => window.history.back(), historyPage);
+  await changeHash(() => window.history.forward(), workspaceNote);
+  assert.equal(field().value, 'Nháp trước khi chuyển trang');
+});
+
 test('WS-03 session expiry still clears an unstorable draft and allows navigation', async () => {
   const expire = await renderWorkspace(workspaceNote);
   await click('Chỉnh sửa');

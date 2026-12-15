@@ -317,6 +317,12 @@ if (prerequisitesReady) {
       await attempt('J4', async () => {
         await route('#/muc/' + context.child);
         await click('Thêm yêu thích');
+        // A pending PATCH intentionally protects the current route. Verify
+        // the acknowledged favorite before opening the collection builder.
+        await wait(() => [...document.querySelectorAll('.item-actions button')].some(
+          button => !button.disabled && button.textContent.trim() === 'Bỏ yêu thích'
+        ), undefined, 'favorite acknowledged');
+        assert.equal((await get('/items/' + context.child)).favorite, true);
         await route('#/thu-vien?collection=new');
         await wait(() => !!document.querySelector('.saved-collection-form'), undefined, 'collection form');
         await input('Tên bộ sưu tập', 'P08 Bài yêu thích', '.saved-collection-form');
@@ -430,6 +436,13 @@ if (prerequisitesReady) {
           await route('#/thu-vien?node=' + context.folder);
           await wait((id) => !!document.querySelector('.knowledge-library-content a[href="#/muc/' + id + '"]'), context.parent, 'folder content ' + width);
           const mobileToggle = await page.eval(() => !!document.querySelector('.library-tree-toggle') && getComputedStyle(document.querySelector('.library-tree-toggle')).display !== 'none');
+          assert.equal(await page.eval(narrow => {
+            const command = document.querySelector('.knowledge-palette-trigger').getBoundingClientRect();
+            const adjacent = document.querySelector(narrow ? '.library-tree-toggle' : '.workspace-content').getBoundingClientRect();
+            return command.width > 0 && command.height > 0 && adjacent.width > 0 && adjacent.height > 0 &&
+              (command.right <= adjacent.left || command.left >= adjacent.right ||
+               command.bottom <= adjacent.top || command.top >= adjacent.bottom);
+          }, mobileToggle), true, 'command button overlaps tree toggle or content at ' + width);
           if (mobileToggle && !openedNarrowTree) {
             // The CSS breakpoint is visible before React handles matchMedia.
             // Wait for the default collapse, then open once. The next narrow

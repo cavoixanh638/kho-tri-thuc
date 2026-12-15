@@ -26,29 +26,22 @@
 .note-link-context small { display: block; color: #555; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .note-outline { scroll-behavior: auto; } }
 
-/* Keep the command palette reachable without taking an extra row above every
-   page heading or covering the detail screen's back-to-library link. */
-.shell.canvas { position: relative; }
-.shell.canvas > .knowledge-palette-trigger {
-  position: absolute;
-  top: 30px;
-  inset-inline-end: 0;
+/* Keep both controls in flow at the explorer breakpoint and at larger text sizes. */
+.workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workspace-actions > .knowledge-palette-trigger {
+  flex: 1 1 160px;
   margin: 0;
-  min-height: 34px;
+  min-height: 40px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   border-color: var(--control, #d4d4d4);
 }
-.shell.canvas > .page-title { padding-inline-end: 200px; }
-@media (max-width: 640px) {
-  .shell.canvas > .knowledge-palette-trigger {
-    position: static;
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0 10px;
-    min-height: 34px;
-  }
-  .shell.canvas > .page-title { padding-inline-end: 0; }
+.workspace-actions > .library-tree-toggle { flex: 2 1 220px; }
+@media (min-width: 901px) {
+  .workspace-actions:has(.knowledge-palette-trigger) { margin-bottom: 8px; }
+}
+@media (max-width: 900px) {
+  .workspace-actions > .knowledge-palette-trigger { min-height: 44px; }
 }
 
 /* Native details is keyboard/touch accessible. The heading remains a real

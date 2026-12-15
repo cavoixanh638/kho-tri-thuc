@@ -24,7 +24,9 @@ function initialWidth(){
 
 /** Keep the same explorer instance, scroll position and expansion state while
  * routing between library, individual notes and other authenticated screens. */
-export function KnowledgeWorkspace({path, csrf, children, owner}: {path?: string; csrf: string; children: ReactNode; owner?:string|null}) {
+export function KnowledgeWorkspace({path, csrf, children, owner, commands}: {
+  path?: string; csrf: string; children: ReactNode; owner?: string | null; commands?: ReactNode;
+}) {
   const [localPath, setLocalPath] = useState(() => window.location.hash || '#/thu-vien');
   useEffect(() => {
     const change = () => setLocalPath(window.location.hash || '#/thu-vien');
@@ -144,11 +146,14 @@ export function KnowledgeWorkspace({path, csrf, children, owner}: {path?: string
       }
     }}>
       <aside ref={sidebarRef} className={'library-tree-shell' + (narrowOpen ? ' is-open' : '')}>
-        <button className="library-tree-toggle" type="button" aria-expanded={narrowOpen} aria-controls="library-tree-content"
-          onClick={() => setNarrowOpen(value => {
-            try { sessionStorage.setItem('kt-explorer-visible', value ? '0' : '1'); } catch { /* optional */ }
-            return !value;
-          })}>{narrowOpen ? 'Thu gọn thư mục và ghi chú' : 'Mở thư mục và ghi chú'}</button>
+        <div className="workspace-actions">
+          {commands}
+          <button className="library-tree-toggle" type="button" aria-expanded={narrowOpen} aria-controls="library-tree-content"
+            onClick={() => setNarrowOpen(value => {
+              try { sessionStorage.setItem('kt-explorer-visible', value ? '0' : '1'); } catch { /* optional */ }
+              return !value;
+            })}>{narrowOpen ? 'Thu gọn thư mục và ghi chú' : 'Mở thư mục và ghi chú'}</button>
+        </div>
         <div className="library-tree-content" id="library-tree-content">
           <KnowledgeExplorer data={tree.data} error={tree.error} onRetry={refresh} selectedId={selectedId}
             selectedNoteId={itemId} selectedNoteAncestors={activeLocation?.ancestors.map(node => node.item_id)}

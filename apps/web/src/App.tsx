@@ -137,8 +137,10 @@ export function App() {
     let hash = window.location.hash;
     let sequence = initialEntry?.sequence ?? Math.random();
     let index = initialEntry?.index ?? 0;
-    function remember(href = window.location.href) {
-      history.replaceState({ ...history.state, knowledgeRoute: { sequence, index } }, '', href);
+    let position = window.navigation?.currentEntry?.index;
+    let historyLength = history.length;
+    function remember(href = window.location.href, at = index) {
+      history.replaceState({ ...history.state, knowledgeRoute: { sequence, index: at } }, '', href);
     }
     if (!initialEntry) remember();
 
@@ -147,16 +149,24 @@ export function App() {
       const nextHash = window.location.hash;
       const entry = routeEntry(history);
       const nextIndex = entry?.sequence === sequence ? entry.index : undefined;
+      const nextPosition = window.navigation?.currentEntry?.index;
+      // A fresh fragment has no route state yet. Replacing it with the old URL
+      // would leave two identical editor entries and swallow the next Back.
+      const delta = position !== undefined && nextPosition !== undefined ? nextPosition - position
+        : nextIndex !== undefined ? nextIndex - index
+          : history.length > historyLength ? 1 : 0;
+      historyLength = history.length;
       if (nextHash === hash) {
+        position = nextPosition;
         index = nextIndex ?? index;
         return;
       }
       if (guardNavigation.current && !allowTabNavigation()) {
-        if (nextIndex !== undefined && nextIndex !== index) {
-          // The browser already traversed. Return to the editor without overwriting either entry.
-          history.go(index - nextIndex);
+        if (delta) {
+          if (!entry && delta === 1) remember(window.location.href, index + 1);
+          history.go(-delta);
         } else {
-          // An untracked hash can be restored without committing a different screen.
+          // Older browsers may not expose a direction for a replaced entry.
           const previous = new URL(window.location.href);
           previous.hash = hash;
           sequence = Math.random();
@@ -166,6 +176,7 @@ export function App() {
         return;
       }
       hash = nextHash;
+      position = nextPosition;
       index = nextIndex ?? index + 1;
       if (nextIndex === undefined) remember();
       setPath(activePath());
@@ -214,6 +225,15 @@ export function App() {
   }
 
   const itemId = /^#\/muc\/([a-f\d-]{36})$/i.exec(path)?.[1];
+  const commands = <KnowledgeCommandPalette currentItemId={itemId} onAction={(action) => {
+    if ((action === 'day' || (action === 'create' && !path.startsWith('#/thu-vien'))) && !allowTabNavigation()) return;
+    if (action === 'day') window.location.hash = '#/thu-vien?view=timeline';
+    else if (action === 'create') {
+      if (path.startsWith('#/thu-vien')) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action } }));
+      else window.location.hash = '#/gui';
+    } else if (itemId) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action, itemId } }));
+    else window.location.hash = '#/thu-vien';
+  }} />;
 
   return <>
     <a className="skip-link" href="#main-content" onClick={event => {
@@ -222,15 +242,6 @@ export function App() {
     }}>Bỏ qua điều hướng, đến nội dung chính</a>
     <Header path={path} username={session?.username} onLogout={authenticated ? () => void logout() : undefined} signingOut={signingOut} />
     <main id="main-content" className={authenticated ? "shell canvas workspace-shell" : "shell canvas"} tabIndex={-1}>
-      {authenticated && <KnowledgeCommandPalette currentItemId={itemId} onAction={(action) => {
-        if ((action === 'day' || (action === 'create' && !path.startsWith('#/thu-vien'))) && !allowTabNavigation()) return;
-        if (action === 'day') window.location.hash = '#/thu-vien?view=timeline';
-        else if (action === 'create') {
-          if (path.startsWith('#/thu-vien')) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action } }));
-          else window.location.hash = '#/gui';
-        } else if (itemId) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action, itemId } }));
-        else window.location.hash = '#/thu-vien';
-      }} />}
       {logoutError && <ErrorNotice retry={() => void logout()}>Chưa đăng xuất được.</ErrorNotice>}
       {!session && <>
         <PageTitle title="Kho Tri Thức" />
@@ -242,7 +253,7 @@ export function App() {
         </section>
       </>}
       {session && !authenticated && <Login csrf={session.csrf_token} onLogin={setSession} />}
-      {session && authenticated && <KnowledgeWorkspace key={session.username} path={path} csrf={session.csrf_token} owner={session.username}>{itemId ? <ItemScreen id={itemId} csrf={session.csrf_token} key={itemId} />
+      {session && authenticated && <KnowledgeWorkspace key={session.username} path={path} csrf={session.csrf_token} owner={session.username} commands={commands}>{itemId ? <ItemScreen id={itemId} csrf={session.csrf_token} key={itemId} />
         : path === '#/lich-su' ? <HistoryScreen />
           : path.split('?', 1)[0] === '#/thu-vien' ? <LibraryScreen csrf={session.csrf_token} owner={session.username} />
             : path.split('?', 1)[0] === '#/tim-kiem' ? <SearchScreen path={path} key={path} />
