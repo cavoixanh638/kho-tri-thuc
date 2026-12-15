@@ -141,9 +141,9 @@ export function CaptureList({ rows, compact = false }: { rows: Capture[]; compac
     {rows.map((entry) => <li key={entry.capture_id}>
       <a className="capture-entry" href={itemHref(entry.item_id)}>
         <span className="capture-main">
-          <span className="capture-kind"><span className="entry-mark" aria-hidden="true" />{kindLabels[entry.raw_kind]}</span>
-          <span className={compact ? 'capture-preview' : 'capture-original'}>{entry.original_url || entry.raw_text}</span>
-          {entry.original_url && entry.raw_text && !compact && <span className="capture-original capture-annotation">{entry.raw_text}</span>}
+          <span className="capture-kind"><span className="entry-mark" aria-hidden="true" />{entry.raw_kind === 'file' ? 'Tệp' : kindLabels[entry.raw_kind]}</span>
+          <span className={compact ? 'capture-preview' : 'capture-original'}>{entry.raw_kind === 'file' ? entry.raw_text : entry.original_url || entry.raw_text}</span>
+          {entry.raw_kind !== 'file' && entry.original_url && entry.raw_text && !compact && <span className="capture-original capture-annotation">{entry.raw_text}</span>}
         </span>
         <ServerTime value={entry.received_at} />
       </a>
