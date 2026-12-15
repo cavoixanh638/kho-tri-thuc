@@ -7,6 +7,7 @@ from typing import BinaryIO, Protocol
 from urllib.parse import urlencode
 
 from catalog.models import Item
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -241,6 +242,24 @@ class DriveStorage:
         if size != asset.size or sha256 != asset.sha256:
             raise DriveError("storage_input_changed")
         location = self._reserve(asset)
+        try:
+            return self._save_reserved(asset, location, stream, size, md5, on_progress)
+        except DriveError as exc:
+            if exc.code != "drive_read_forbidden":
+                raise
+            # A definitive denial may arrive before the next reconciliation.
+            # Preserve any newer observation while marking the stale summary.
+            with transaction.atomic():
+                if on_progress:
+                    on_progress()
+                if not unchanged_location(location).update(
+                    status=StorageLocation.Status.INACCESSIBLE
+                ):
+                    raise DriveError("storage_verification_superseded", retryable=True) from exc
+                sync_item_storage(asset.item_id)
+            raise
+
+    def _save_reserved(self, asset, location, stream, size, md5, on_progress):
         file_id = location.provider_file_id
         try:
             remote = self._read(asset, file_id)

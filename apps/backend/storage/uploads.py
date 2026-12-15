@@ -97,9 +97,9 @@ def _job_for(owner, key):
 def _filename(name):
     name = (name or "").replace("\\", "/").rsplit("/", 1)[-1]
     # Also remove Windows drive-relative prefixes (e.g. C:filename).
-    name = re.sub(r"^[A-Za-z]:", "", name)
     name = "".join(char for char in name if char.isprintable()).strip()
-    return name[:255] if name and name not in {".", ".."} else "upload"
+    name = re.sub(r"^(?:[A-Za-z]: *)+", "", name)[:255].strip()
+    return name if name and name not in {".", ".."} else "upload"
 
 
 def _content_type(value):

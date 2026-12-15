@@ -70,6 +70,9 @@ def upload_asset(job):
             renew_claim()
             if exc.code == "storage_verification_superseded":
                 raise JobFailure(exc.code) from exc
+            if exc.code == "drive_read_forbidden":
+                # The storage adapter already updated both rows under lock.
+                raise JobFailure(exc.code, retryable=exc.retryable) from exc
             items = Item.objects.filter(pk=asset.item_id)
             if exc.code == "storage_checksum_mismatch" and not _verified(asset):
                 items.update(asset_storage="failed")

@@ -18,8 +18,8 @@ const fileTimeout = 10 * 60_000;
 function receiptFilename(name: string) {
   const basename = name.replace(/\\/g, '/').split('/').pop() ?? '';
   const printable = Array.from(basename).filter(char => char === ' ' || !/[\p{C}\p{Z}]/u.test(char)).join('').trim();
-  return printable && printable !== '.' && printable !== '..'
-    ? Array.from(printable).slice(0, 255).join('') : 'upload';
+  const filename = Array.from(printable.replace(/^(?:[A-Za-z]: *)+/, '')).slice(0, 255).join('').trim();
+  return filename && filename !== '.' && filename !== '..' ? filename : 'upload';
 }
 
 function hasServerTime(value: string | null | undefined): value is string {
@@ -205,6 +205,7 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
       // typed in the single composer is saved on that same Item.
       while (filesRef.current.length) {
         const row = filesRef.current[0];
+        const filename = receiptFilename(row.file.name);
         const form = new FormData();
         form.append('file', row.file);
         form.append('note', row.caption ?? text);
@@ -214,13 +215,11 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
             method: 'POST', csrf, body: form, idempotencyKey: row.key, timeoutMs: fileTimeout,
           });
         } catch (reason) {
-          setError(row.file.name + ': ' + errorForUpload(reason));
+          setError(filename + ': ' + errorForUpload(reason));
           persistDraft();
           return;
         }
-        setUploadReceipts(previous => [...previous, {
-          ...received, filename: receiptFilename(row.file.name),
-        }]);
+        setUploadReceipts(previous => [...previous, { ...received, filename }]);
         setAckMs(Math.max(0, Date.now() - started));
         filesRef.current = filesRef.current.slice(1);
         setPendingFiles([...filesRef.current]);

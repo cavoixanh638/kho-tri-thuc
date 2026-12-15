@@ -642,17 +642,50 @@ def _fingerprint(owner, ids):
     return digest(_json({"items": rows, "relations": relations, "excluded_topics": exclusions}))
 
 
+def _same_event(local, row, owner):
+    return (
+        local.owner_id == owner.pk and str(local.item_id) == row["item_id"]
+        and local.raw_kind == row["raw_kind"] and local.raw_text == row["raw_text"]
+        and local.source_channel == row["source_channel"]
+        and local.original_url == row["original_url"]
+        and local.server_received_at == _timestamp(row["server_received_at"])
+        and local.client_sent_at == _timestamp(row["client_sent_at"], nullable=True)
+    )
+
+
+def _file_history_conflicts(owner, rows, existing):
+    # Validate immutable receipts even on the unchanged-item fast path. A
+    # portable import must never silently add history to an existing file.
+    local_events = CaptureEvent.objects.filter(owner=owner).in_bulk(
+        [row["id"] for row in rows]
+    )
+    conflicts = set()
+    for row in rows:
+        event = local_events.get(UUID(row["id"]))
+        if event is not None and event.raw_kind == CaptureEvent.Kind.FILE:
+            if not _same_event(event, row, owner):
+                conflicts.add(row["item_id"])
+        elif row["raw_kind"] == CaptureEvent.Kind.FILE and (
+            event is not None or UUID(row["item_id"]) in existing
+        ):
+            conflicts.add(row["item_id"])
+    return conflicts
+
+
 def _statuses(owner, data):
     imported = data["items"]
     existing = Item.objects.filter(pk__in=[row["id"] for row in imported]).in_bulk()
+    conflicts = _file_history_conflicts(owner, data["events"], existing)
     output = []
     for row in imported:
         local = existing.get(UUID(row["id"]))
         reason = ""
-        if local is None:
-            status = "new"
-        elif local.owner_id != owner.pk:
+        if local is not None and local.owner_id != owner.pk:
             status, reason = "conflict", "identity_not_available"
+        elif row["id"] in conflicts:
+            status, reason = "conflict", "vault_capture_identity_conflict"
+        elif local is None:
+            status = "new"
         elif local.kind != row["kind"] or local.saved_at != _timestamp(row["saved_at"]):
             status, reason = "conflict", "immutable_identity_changed"
         elif (
@@ -901,13 +934,7 @@ def apply_import(owner, archive: bytes, receipt: str, selected: list[str]):
             continue
         local = CaptureEvent.objects.filter(pk=row["id"]).first()
         if local is not None:
-            if (
-                local.owner_id != owner.pk or str(local.item_id) != row["item_id"]
-                or local.raw_kind != row["raw_kind"]
-                or local.raw_text != row["raw_text"]
-                or local.original_url != row["original_url"]
-                or local.server_received_at != _timestamp(row["server_received_at"])
-            ):
+            if not _same_event(local, row, owner):
                 raise VaultError("vault_capture_identity_conflict")
         elif statuses[row["item_id"]] != "unchanged":
             values = {

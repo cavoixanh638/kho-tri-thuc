@@ -1,5 +1,5 @@
 import { Button, Menu, PasswordInput, TextInput } from '@mantine/core';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { ApiError, request, SESSION_EXPIRED_EVENT, type Session } from './api';
 import { CaptureScreen } from './CaptureScreen';
 import { HistoryScreen } from './HistoryScreen';
@@ -31,7 +31,11 @@ function Header({ path, username, onLogout, signingOut }: {
   signingOut: boolean;
 }) {
   const active = path.startsWith('#/muc/') ? '#/thu-vien' : path.split('?', 1)[0];
-  return <header className="site-header">
+  return <header className="site-header" onClick={event => {
+    if (!onLogout || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const href = event.target instanceof Element ? event.target.closest('a')?.getAttribute('href') : undefined;
+    if (href?.startsWith('#/') && href !== path && !allowTabNavigation()) event.preventDefault();
+  }}>
     <div className="shell header-inner">
       <Brand />
       {onLogout && <>
@@ -99,6 +103,11 @@ function activePath() {
   return window.location.hash || '#/gui';
 }
 
+function routeEntry(history: History): { sequence: number; index: number } | undefined {
+  const entry = history.state?.knowledgeRoute;
+  if (typeof entry?.sequence === 'number' && Number.isSafeInteger(entry.index)) return entry;
+}
+
 export function App() {
   const [path, setPath] = useState(activePath);
   const [driveResult, setDriveResult] = useState<string>();
@@ -107,6 +116,10 @@ export function App() {
   const [revision, setRevision] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
+  const authenticated = session?.authenticated === true;
+  const guardNavigation = useRef(false);
+
+  useEffect(() => { guardNavigation.current = authenticated; }, [authenticated]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -119,12 +132,48 @@ export function App() {
       setPath(url.hash);
     }
 
-    function handleLocation() {
+    const history = window.history;
+    const initialEntry = routeEntry(history);
+    let hash = window.location.hash;
+    let sequence = initialEntry?.sequence ?? Math.random();
+    let index = initialEntry?.index ?? 0;
+    function remember(href = window.location.href) {
+      history.replaceState({ ...history.state, knowledgeRoute: { sequence, index } }, '', href);
+    }
+    if (!initialEntry) remember();
+
+    function handleLocation(event: HashChangeEvent) {
+      if (event.newURL && event.newURL !== window.location.href) return;
+      const nextHash = window.location.hash;
+      const entry = routeEntry(history);
+      const nextIndex = entry?.sequence === sequence ? entry.index : undefined;
+      if (nextHash === hash) {
+        index = nextIndex ?? index;
+        return;
+      }
+      if (guardNavigation.current && !allowTabNavigation()) {
+        if (nextIndex !== undefined && nextIndex !== index) {
+          // The browser already traversed. Return to the editor without overwriting either entry.
+          history.go(index - nextIndex);
+        } else {
+          // An untracked hash can be restored without committing a different screen.
+          const previous = new URL(window.location.href);
+          previous.hash = hash;
+          sequence = Math.random();
+          index = 0;
+          remember(previous.href);
+        }
+        return;
+      }
+      hash = nextHash;
+      index = nextIndex ?? index + 1;
+      if (nextIndex === undefined) remember();
       setPath(activePath());
       window.scrollTo(0, 0);
     }
 
     function checkSession() {
+      guardNavigation.current = false;
       setSession(undefined);
       setRevision((value) => value + 1);
     }
@@ -153,6 +202,7 @@ export function App() {
     try {
       const result = await request<Session>('/session', { method: 'DELETE', csrf: session.csrf_token });
       clearWorkspaceTabs(session.username);
+      guardNavigation.current = false;
       setSession(result);
       setDriveResult(undefined);
       window.location.hash = '#/gui';
@@ -164,10 +214,12 @@ export function App() {
   }
 
   const itemId = /^#\/muc\/([a-f\d-]{36})$/i.exec(path)?.[1];
-  const authenticated = session?.authenticated === true;
 
   return <>
-    <a className="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung chính</a>
+    <a className="skip-link" href="#main-content" onClick={event => {
+      event.preventDefault();
+      document.getElementById('main-content')?.focus();
+    }}>Bỏ qua điều hướng, đến nội dung chính</a>
     <Header path={path} username={session?.username} onLogout={authenticated ? () => void logout() : undefined} signingOut={signingOut} />
     <main id="main-content" className={authenticated ? "shell canvas workspace-shell" : "shell canvas"} tabIndex={-1}>
       {authenticated && <KnowledgeCommandPalette currentItemId={itemId} onAction={(action) => {

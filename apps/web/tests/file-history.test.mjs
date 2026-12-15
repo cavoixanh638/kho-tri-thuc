@@ -13,7 +13,7 @@ const first = { item_id: 'item-a', asset_id: 'asset-a', capture_id: 'event-a', r
 const second = { item_id: 'item-b', asset_id: 'asset-b', capture_id: 'event-b', received_at: '2026-12-13T17:00:00Z', state: 'queued' };
 const event = (receipt, raw_text = filename) => ({
   capture_id: receipt.capture_id, item_id: receipt.item_id, received_at: receipt.received_at,
-  raw_kind: 'file', raw_text, original_url: '', source_channel: 'web', state: 'received',
+  raw_kind: 'file', raw_text, original_url: '', source_channel: 'upload', state: 'received',
 });
 const page = results => ({ results, next_offset: null });
 function response(data, status = 200) {
@@ -67,7 +67,7 @@ async function choose(...files) {
   Object.defineProperty(picker, 'files', { value: files, configurable: true });
   await ui.act(async () => { picker.dispatchEvent(new window.Event('change', { bubbles: true })); await settle(); });
 }
-const file = (bytes = 'fixture') => new File([bytes], filename, { type: 'application/pdf' });
+const file = (bytes = 'fixture', name = filename) => new File([bytes], name, { type: 'application/pdf' });
 async function submit() {
   await ui.act(async () => {
     container.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
@@ -95,8 +95,13 @@ test('partial batch refreshes after the first ACK even while next upload waits; 
       if (path.endsWith('/uploads')) {
         attempts.push({ key: options.headers.get('Idempotency-Key'), name: options.body.get('file').name, note: options.body.get('note') });
         if (attempts.length === 1) { events.unshift(event(first)); return response(first, 201); }
-        if (!retry) return new Promise(resolve => { finishSecond = resolve; });
-        events.unshift(event(second)); return response(second, 200);
+        if (!retry) return new Promise(resolve => {
+          finishSecond = () => {
+            events.unshift(event(second));
+            resolve(response({}, 503));
+          };
+        });
+        return response(second, 200);
       }
       if (path.startsWith('/api/v1/captures?')) { historyReads++; return response(page(events)); }
       return response(page([]));
@@ -114,12 +119,13 @@ test('partial batch refreshes after the first ACK even while next upload waits; 
     assert.equal(ui.readCaptureFiles(username).length, 1);
     const failedKey = attempts[1].key;
     assert.notEqual(attempts[0].key, failedKey, 'same filename is not identity');
-    await ui.act(async () => { finishSecond(response({}, 503)); await settle(); await settle(); });
+    await ui.act(async () => { finishSecond(); await settle(); await settle(); });
     assert.match(container.querySelector('[role="alert"]').textContent, /Chưa xác nhận tệp/);
     assert.equal(container.querySelector('textarea').value, 'Chú thích tiếng Việt');
     assert.equal(ui.readCaptureFiles(username)[0].key, failedKey);
     assert.equal(notifications, 1, 'failure did not emit an ACK event');
     assert.equal(receiptRows().length, 1);
+    assert.deepEqual(hrefs(recentRows()), ['#/muc/item-a']);
     retry = true; await submit();
     assert.equal(attempts.length, 3);
     assert.deepEqual(attempts[2], attempts[1]);
@@ -134,19 +140,49 @@ test('partial batch refreshes after the first ACK even while next upload waits; 
   } finally { window.removeEventListener('knowledge-explorer-changed', notify); }
 });
 
-test('old upload receipt has no invented timestamp or history event and succeeded is not verified', async () => {
-  let reads = 0;
+test('file receipt and history use the same Vietnamese basename for Windows paths', async () => {
+  const names = ['Bản thảo: đêm.pdf', filename];
+  const uploads = [first, second];
+  const events = [];
+  let index = 0;
   globalThis.fetch = async path => {
     if (path.endsWith('/session')) return response(session);
-    if (path.endsWith('/uploads')) return response({ item_id: 'legacy-item', asset_id: 'legacy-asset', state: 'succeeded' });
+    if (path.endsWith('/uploads')) {
+      const receipt = uploads[index];
+      events.unshift(event(receipt, names[index]));
+      index++;
+      return response(receipt, 201);
+    }
+    return response(page(events));
+  };
+  await render();
+  await choose(file('a', 'C:\\Riêng tư\\' + names[0]), file('b', 'D:' + names[1]));
+  await submit();
+  assert.deepEqual(receiptRows().map(row => row.querySelector('strong').textContent), names);
+  assert.deepEqual(recentRows().map(row => row.querySelector('.capture-preview').textContent), [...names].reverse());
+  await render(ui.HistoryScreen, {});
+  assert.deepEqual([...container.querySelectorAll('.capture-original')].map(row => row.textContent), [...names].reverse());
+});
+
+test('legacy upload receipts with omitted or null event fields do not invent a history event or verification', async () => {
+  let reads = 0, index = 0;
+  const receipts = [
+    { item_id: 'legacy-item', asset_id: 'legacy-asset', state: 'succeeded' },
+    { item_id: 'legacy-replay', asset_id: 'legacy-replay-asset', state: 'succeeded', capture_id: null, received_at: null },
+  ];
+  globalThis.fetch = async path => {
+    if (path.endsWith('/session')) return response(session);
+    if (path.endsWith('/uploads')) return response(receipts[index++]);
     if (path.startsWith('/api/v1/captures?')) reads++;
     return response(page([]));
   };
-  await render(); await choose(file()); await submit();
-  assert.deepEqual(hrefs(receiptRows()), ['#/muc/legacy-item']);
-  assert.equal(receiptRows()[0].querySelector('time'), null);
-  assert.match(receiptRows()[0].textContent, /Máy chủ chưa cung cấp giờ tiếp nhận/);
-  assert.doesNotMatch(receiptRows()[0].textContent, /Lượt gửi:|Đã xác minh trên Drive/);
+  await render(); await choose(file('a'), file('b')); await submit();
+  assert.deepEqual(hrefs(receiptRows()), ['#/muc/legacy-item', '#/muc/legacy-replay']);
+  for (const row of receiptRows()) {
+    assert.equal(row.querySelector('time'), null);
+    assert.match(row.textContent, /Máy chủ chưa cung cấp giờ tiếp nhận/);
+    assert.doesNotMatch(row.textContent, /Lượt gửi:|Đã xác minh trên Drive/);
+  }
   assert.ok(reads >= 2);
   assert.equal(recentRows().length, 0);
   assert.match(container.querySelector('[aria-labelledby="recent-title"]').textContent, /Lượt gửi đầu tiên/);

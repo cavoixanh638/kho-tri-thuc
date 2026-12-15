@@ -145,6 +145,61 @@ class DrivePermissionRecoveryTests(TestCase):
         self.assertEqual(self.reconcile().outcome, "verified")
         self.assert_api_status("verified", "verified")
 
+    def test_upload_observes_download_denial_before_reconciliation(self):
+        path = staging_path(self.asset.pk)
+        path.write_bytes(self.payload)
+        self.remote.update(version="2", capabilities={"canDownload": False})
+        with patch("storage.upload_job.storage_for_owner", return_value=self.storage):
+            with self.assertRaisesRegex(JobFailure, "drive_read_forbidden"):
+                upload_asset(self.job)
+        self.assert_api_status("failed", "inaccessible")
+        self.location.refresh_from_db()
+        self.assertEqual(self.location.provider_revision, "1")
+        self.assertEqual(path.read_bytes(), self.payload)
+        self.assertEqual(self.drive.uploads, 1)
+        self.remote["capabilities"]["canDownload"] = True
+        self.assertEqual(self.reconcile().outcome, "verified")
+        self.assert_api_status("verified", "verified")
+
+    def test_slow_denial_cannot_override_a_newer_drive_observation(self):
+        path = staging_path(self.asset.pk)
+        path.write_bytes(self.payload)
+
+        def stale_denial(*args):
+            StorageLocation.objects.filter(pk=self.location.pk).update(provider_revision="3")
+            return {**self.remote, "version": "2", "capabilities": {"canDownload": False}}
+
+        with (
+            patch.object(self.drive, "get_file", side_effect=stale_denial),
+            patch("storage.upload_job.storage_for_owner", return_value=self.storage),
+        ):
+            with self.assertRaisesRegex(JobFailure, "storage_verification_superseded"):
+                upload_asset(self.job)
+        self.assert_api_status("verified", "verified")
+        self.assertEqual(path.read_bytes(), self.payload)
+        self.assertEqual(self.drive.uploads, 1)
+
+    def test_revoke_while_worker_processes_verified_staging_preserves_bytes(self):
+        path = staging_path(self.asset.pk)
+        path.write_bytes(self.payload)
+
+        def revoke(*args):
+            self.remote["capabilities"]["canDownload"] = False
+            self.assertEqual(self.reconcile().outcome, "inaccessible")
+
+        with (
+            patch("storage.upload_job.storage_for_owner", return_value=self.storage),
+            patch("storage.upload_job.extract_from_staging"),
+            patch("processing.transcript_job.enqueue_transcript"),
+            patch("processing.gemini_ocr_job.enqueue_image_ocr"),
+            patch("storage.upload_job.thumbnail_from_staging", side_effect=revoke),
+        ):
+            with self.assertRaisesRegex(JobFailure, "storage_verification_superseded"):
+                upload_asset(self.job)
+        self.assert_api_status("failed", "inaccessible")
+        self.assertEqual(path.read_bytes(), self.payload)
+        self.assertEqual(self.drive.uploads, 1)
+
     def test_retryable_provider_failure_is_not_permission_loss(self):
         with patch.object(
             self.drive, "get_file",

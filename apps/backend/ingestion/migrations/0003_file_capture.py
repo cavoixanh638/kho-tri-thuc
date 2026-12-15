@@ -1,7 +1,17 @@
 """Allow file captures without synthesizing history for older uploads."""
 
 from django.db import migrations, models
+from django.db.migrations.exceptions import IrreversibleError
 from django.db.models import Q
+
+
+def guard_file_history(apps, schema_editor):
+    events = apps.get_model("ingestion", "CaptureEvent")
+    if events.objects.using(schema_editor.connection.alias).filter(raw_kind="file").exists():
+        raise IrreversibleError(
+            "File receipts exist. Keep the current schema or restore the verified "
+            "pre-upgrade backup in a separate database. Do not delete history."
+        )
 
 
 class Migration(migrations.Migration):
@@ -26,4 +36,5 @@ class Migration(migrations.Migration):
                 name="capture_raw_input_ck",
             ),
         ),
+        migrations.RunPython(migrations.RunPython.noop, guard_file_history),
     ]
