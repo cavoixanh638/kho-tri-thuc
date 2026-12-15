@@ -429,7 +429,7 @@ def _validate(data):
         if key in events or row.get("item_id") not in ids:
             raise VaultError("invalid_capture_history")
         events.add(key)
-        if row.get("raw_kind") not in ("text", "link"):
+        if row.get("raw_kind") not in ("text", "link", "file"):
             raise VaultError("invalid_capture_history")
         _safe_text(row.get("raw_text"), 100000)
         _safe_text(row.get("source_channel"), 32)
@@ -439,6 +439,16 @@ def _validate(data):
             _safe_url(row["original_url"])
         elif row["original_url"] or not row["raw_text"]:
             raise VaultError("invalid_capture_history")
+        if row["raw_kind"] == "file":
+            # File history contains the original basename, never a machine path.
+            name = _safe_text(row["raw_text"], 255)
+            if (
+                name in {".", ".."} or name != name.strip()
+                or "/" in name or "\\" in name
+                or re.match(r"^[A-Za-z]:", name)
+                or not all(char.isprintable() for char in name)
+            ):
+                raise VaultError("invalid_capture_history")
         _timestamp(row.get("server_received_at"))
         _timestamp(row.get("client_sent_at"), nullable=True)
     if SENSITIVE.search(_json(data).decode("utf-8")):
@@ -893,6 +903,7 @@ def apply_import(owner, archive: bytes, receipt: str, selected: list[str]):
         if local is not None:
             if (
                 local.owner_id != owner.pk or str(local.item_id) != row["item_id"]
+                or local.raw_kind != row["raw_kind"]
                 or local.raw_text != row["raw_text"]
                 or local.original_url != row["original_url"]
                 or local.server_received_at != _timestamp(row["server_received_at"])
