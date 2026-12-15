@@ -12,7 +12,7 @@ from processing.thumbnail_integration import thumbnail_from_staging
 
 from .drive import DriveError
 from .models import Asset, StorageLocation
-from .service import DRIVE_PROVIDER, storage_for_owner, unchanged_location
+from .service import DRIVE_PROVIDER, storage_for_owner, sync_item_storage, unchanged_location
 
 UPLOAD_KIND = "upload_asset"
 
@@ -40,7 +40,10 @@ def _verified(asset):
 def upload_asset(job):
     asset = _upload_asset(job)
     path = staging_path(asset.pk)
-    location = None
+    location = asset.locations.filter(
+        provider=DRIVE_PROVIDER, status=StorageLocation.Status.VERIFIED
+    ).first()
+    verified_staged = False
 
     def renew_claim():
         if job.lease_token is not None and not JobRepository.renew(job):
@@ -48,7 +51,7 @@ def upload_asset(job):
 
     # A previous worker may have stopped between recording VERIFIED and cleanup.
     # Recheck any surviving local copy against the same reserved Drive file.
-    if path.is_file() or not _verified(asset):
+    if path.is_file() or location is None:
         try:
             file = path.open("rb")
         except FileNotFoundError as exc:
@@ -65,6 +68,8 @@ def upload_asset(job):
                 )
         except DriveError as exc:
             renew_claim()
+            if exc.code == "storage_verification_superseded":
+                raise JobFailure(exc.code) from exc
             items = Item.objects.filter(pk=asset.item_id)
             if exc.code == "storage_checksum_mismatch" and not _verified(asset):
                 items.update(asset_storage="failed")
@@ -77,8 +82,9 @@ def upload_asset(job):
             raise JobFailure("upload_stage_unavailable") from exc
         if location.status != StorageLocation.Status.VERIFIED:
             raise JobFailure("upload_not_verified")
+        verified_staged = True
 
-    if path.is_file():
+    if verified_staged and path.is_file():
         extract_from_staging(asset, path)
     from processing.transcript_job import enqueue_transcript
 
@@ -105,13 +111,13 @@ def upload_asset(job):
     # Recheck the claim and mapping under lock before discarding the only copy.
     with transaction.atomic():
         renew_claim()
-        if location is not None and not unchanged_location(location).select_for_update().exists():
+        if not unchanged_location(location).select_for_update().exists():
             raise JobFailure("storage_verification_superseded")
-        Item.objects.filter(pk=asset.item_id).update(asset_storage="verified")
+        sync_item_storage(asset.item_id)
         Item.objects.filter(pk=asset.item_id, kind=Item.Kind.FILE).update(
             source_fetch="not_applicable"
         )
-        if location is not None:
+        if verified_staged:
             try:
                 path.unlink(missing_ok=True)
             except OSError as exc:
