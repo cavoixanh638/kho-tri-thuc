@@ -1,0 +1,91 @@
+Mã,Đầu mối đối chiếu,Nội dung,Tiêu chí hoặc việc còn lại
+KT-001,G00,"Scaffold Django 5.2 LTS + Ninja, PostgreSQL Docker, React/TS/Vite/Mantine, một worker cùng codebase Django","Bố trí đúng REPOSITORY_LAYOUT.md, local/test/prod thống nhất Postgres, migration/reverse migration và frontend build test, sau khi chạy thật ghi lệnh vào docs/operations/LOCAL_SETUP.md và checkpoint vào CURRENT_STATE.md"
+KT-002,G01,"Schema UUID: CaptureEvent/Item/Source/Asset/StorageLocation, Topic/Project/Tag, RelatedItem, Job/DerivedContent","Giờ server/raw input bất biến, Item.saved_at từ Event đầu, idempotency unique, provenance và manual/pinned, Drive ID không làm PK"
+KT-003,G07,"Google OAuth drive.file, tạo folder, reconnect khi invalid_grant","Giữ OAuth project/client ổn định, upload ảnh/PDF thật và đọc lại được, không lộ token"
+KT-004,G07,DriveStorage adapter và FakeStorage test,"save/open/stat/verify, không có B2 code"
+KT-005,G01,"Upload resumable, status rõ, thử pre-generated ID cho blob","Timeout không tạo hai Drive file, xác nhận file thật"
+KT-006,G02,"UI Thêm URL/chữ, Lịch sử theo CaptureEvent, Thư viện theo Item, Chi tiết/Cài đặt, Django Auth","ACK/giờ server rõ, ghi chú nguyên văn, xem từng lần gửi lại link mà không nhân đôi card thư viện, Android/Windows dùng được"
+KT-007,G07,"JobRepository với lease/retry/idempotency, 1 worker","Kill/restart không mất Item/CaptureEvent, không nhân bản Drive asset, Event+Job transaction nhất quán"
+KT-008,G01,"pg_dump + JSON portable export mapping Drive ID, bản copy ngoài Drive","Restore DB/manifest mở lại file gốc và nhóm, sau khi thực hiện kiểm chứng viết docs/operations/BACKUP_RESTORE.md, ghi lệnh/đầu ra và hạn chế tại CURRENT_STATE.md"
+KT-009,G07,Drive metadata và recovery quyền khi di chuyển host/client,"Manifest + Drive khôi phục item/file, đổi host giữ Client phải PASS, lập P1 test Client mới cùng Project và Project mới, không mặc định lỗi 404 hoặc xin drive.readonly"
+KT-010,G06,"Tạo thumbnail ảnh/video/PDF: pypdfium2 render trang đầu PDF, Pillow ImageOps.exif_transpose() trước resize ảnh Android, lưu WebP/JPEG trong cache bền vững","PDF lỗi/khóa có placeholder, test đủ 8 EXIF Orientation, không thay đổi ảnh gốc Drive, thumbnail đúng chiều, lazy load, không dùng trực tiếp Drive thumbnailLink, cache bị mất có thể tái tạo"
+KT-011,G01,"CaptureService, POST /api/v1/captures: URL/chữ, transaction Event/Item/Job, ACK giờ server, idempotency, xử lý link trùng","N01–N05, N13–N15 theo CAPTURE_AND_ORGANIZE.md, text không tạo asset giả, giờ không đổi sau job/retry/restore"
+KT-101,G09,"Link/video ingest và yt-dlp + ffprobe, lưu nguồn","Tải thành công khi có thể, video lỗi vẫn còn link và trạng thái"
+KT-102,G09,"Trích PDF/DOCX/XLSX/HTML/phụ đề, benchmark 3 thư viện pypdf / pypdfium2 / PyMuPDF trên 20–30 PDF tiếng Việt","Đo dấu Unicode/độ chính xác, thứ tự đọc, trang/locator, RAM, thời gian, license và fallback, chốt extractor chữ dựa evidence. KT-010 dùng pypdfium2 thumbnail không phụ thuộc kết quả benchmark, DerivedContent có version/hash"
+KT-103,G08,"Topic/Project/Tag many-to-many, OrganizationService tự gán nhóm đang có nếu đủ tin cậy, origin/confidence/method/user_pinned","Tự ghi quan hệ nhóm, không chỉ suggestion, không gán Project vô căn cứ, không tạo nhóm tràn lan, không sửa nhóm curated, N09–N11"
+KT-104,G04,"PostgreSQL SearchService: kt_vi + unaccent/simple/pg_trgm, hai expression GIN index riêng trên Item và DerivedContent, lấy ứng viên cho auto-group và RelatedItem","Migration đúng token config, SearchVector/SearchQuery khớp GIN từng bảng, tìm từ hai nguồn và hợp nhất item_id, lọc DerivedContent hiện hành/stale, lấy snippet/locator. Test sửa note/title, cập nhật text, dấu/không dấu, đ/Đ, số hiệu văn bản, EXPLAIN ANALYZE. Không dùng JOIN expression index hoặc một vector tổng hợp quá lớn"
+KT-105,B08,PWA Android Share Target smoke (nếu hỗ trợ) và fallback dán link,"Share từ FB/TikTok/YouTube thử thực tế, không hứa kết quả chưa thử"
+KT-106,G07,Reconcile Drive rename/delete/modified file,"Không hiển thị file mất quyền là “đã lưu”, DerivedContent stale khi thay nội dung"
+KT-107,G08,"Đánh giá auto-group và RelatedItem với 30–50 mục thực có đánh giá thủ công, AI có cost cap/cho phép tắt","Precision/coverage/false-auto-assign, Project sai, tỷ lệ unclassified, related precision/candidate recall, ngưỡng từ số đo thật"
+KT-108,G09,"Thử tải nhiều loại file, trạng thái lỗi, bộ lọc và thay đổi có dấu",Cụm test nghiệp vụ B PASS
+KT-109,G06,Thử Drive preview video và cache phát ngắn hạn,"Đo playback sau upload, nếu cần giữ cache local có TTL, hạn ngạch, cleanup và quyền truy cập, không mặc định 24–48h/2GB"
+KT-110,G08,"RelatedItem: tìm mục tương tự qua SearchService, lưu cặp unique có reason/confidence/version, hiển thị ở Chi tiết","N06/N12/N16/N17: hai note tương tự vẫn hai Item, xử lý stale, metadata không chứng minh hiểu video, test lexical recall"
+KT-112,G09,Văn bản và Markdown,"Giữ nguyên tiếng Việt, tìm được nội dung và theo dấu nguồn, kiểm tra gửi tệp Markdown thật ở đợt được cho phép."
+KT-113,G09,Cây tri thức và nguồn minh họa,"Mục chính không nhân bản qua nhiều nhánh. Đọc nội dung, quay về nguồn, xác định mốc có căn cứ."
+KT-114,G00,"Script/fixture kiểm Drive integrity, restore, nguồn và quy mô Item, báo cáo giới hạn","10.000 Item fixture ở DB test, count distinct, Event new vs retry, SHA/restore trong phạm vi được phép, 100GB/Android thật không chạy => NOT_RUN"
+KT-115,G03,"Chọn phương án sau 3-way comparison, PoC Edit/Split/Read, giữ raw Item.note","40/40 Markdown Unicode/GFM sau save/reload, IME, undo, XSS, không chuyển toàn bộ sang HTML"
+KT-116,G06,Citation → PDF page/web section/audio-video time khi có locator và byte stream,"30/30 mapping đúng, seek video sai lệch <=1 s với thiết bị/codec/HTTP Range có evidence, không đủ => NOT_RUN"
+KT-117,G02,"Hoàn thiện PWA share đã có, giữ draft/receipt, test Android","30/30 share text/link Unicode, gửi mới +1 Event/retry +0, thiết bị thật không có => ANDROID_NOT_RUN"
+KT-118,G03,List/Table/Card/Timeline là các projection cùng Item UUID và tree filter,"Các tập distinct Item ID theo view/filter giống nhau trên corpus có nhiều nhánh, paging ổn, đo với 10k fixture"
+KT-119,G08,"Phân biệt explicit backlinks, RelatedItem có reason, same-group, source cards","Fixture 30 Item có link và reasons, 100% liên kết được đối chiếu có quyền/nguồn, thiếu nhãn → NOT_RUN"
+KT-120,B08,"Suggestion versioned, diff/accept/reject, không tự PATCH note","20/20 case reject không đổi note, provider thật chưa có => NOT_RUN"
+KT-121,B08,Template Markdown/type metadata nhẹ,"3 mẫu × 10 Item, stable ID và restore raw note, không đòi schema graph"
+KT-122,G03,"Cây chung thư mục/ghi chú, tạo note trong folder, move/add shortcut không duplicate Item","10.000 Item fixture/lazy, một note ở 3 folder vẫn 1 UUID, 10 lần tạo note có receipt hợp lệ, thử keyboard/drag/drop/cycle/backup"
+KT-123,G03,"Directed Note→Note cha–con tách khỏi RelatedItem/backlink, outline Heading trong note","30 tests owner/cycle/lock/concurrent, parent-child trong giao diện, export/restore edges không mất, không tự suy relation từ AI"
+KT-124,G03,"Wiki links, backlinks, heading TOC, command palette","100 notes/200 links, rename, keyboard/IME"
+KT-125,G03,"Smart collections, saved filters và thuộc tính dạng nhẹ","5 saved filters, 10k Item, count distinct, AND/OR"
+KT-126,B02,Web clipping/selection + source quote anchored,"30 quotes, stale locator, 10 gửi vào note cũ"
+KT-127,B03,Markdown vault export/import portable,"100 notes, 200 links, folder/edge round-trip"
+KT-128,G00,Browser acceptance qua hành trình người dùng,"Folder→note→link→clip→search→export, Windows/Android"
+KT-129,G08,Evidence triage cho auto-group,"50 Item VN, đúng precision/coverage, giữ pinned"
+KT-130,G00,Sổ tính năng deferred/conditional,"Mỗi mục có nguồn, điều kiện mở, lý do hoãn"
+KT-201,B08,"Thử Google Drive app với file thật, ghi chú/DerivedContent chỉ ở PostgreSQL và MP4 thiếu transcript","Ghi rõ nội dung ChatGPT đọc được, phân biệt file Drive với metadata trong PostgreSQL, không tự suy đoán MP4"
+KT-202,B08,Dùng 5–10 câu hỏi cần tags/projects/note/transcript và đánh giá kết quả xuất Drive,"Chỉ dùng MCP nếu kết quả Drive app + pilot chưa đáp ứng, không tuyên bố 100% coverage"
+KT-202E,B08,Xuất 5–10 Item làm bản văn bản đại diện trên Drive: Google Docs/TXT/Markdown,"So khả năng ChatGPT tìm/đọc, 1 file/Item, update cùng file theo source_version/exported_version, sync_status, retry không trùng, không tự xuất cả kho"
+KT-203,B08,Tạo MCP read-only dùng SearchService/ReadKnowledgeService,"Trả ID/URL/locator, kiểm quyền và không cung cấp write tool"
+KT-204,B08,Auth/tunnel theo quyền workspace/ChatGPT,"Test kết nối, hết hạn token, không lộ file hay credential"
+U01,G07,StoragePort · Gate A,Thay FakeStorage/DriveStorage trong test không sửa Item/Group/REST contract
+U02,G01,Restore mất Postgres · Gate A,"Từ pg_dump hoặc export+manifest khôi phục các Item/Drive mapping, không mất ghi chú/nhóm"
+U03,G07,File trùng & upload timeout · Gate A,"Retry idempotent, không thêm asset/location trùng"
+U04,G07,Đổi tên/xóa file trên Drive · Gate B,"Phát hiện mất/đổi, Item vẫn còn và báo trạng thái đúng"
+U05,G09,Trích lại parser · Gate B,Version mới từ cùng Asset không xóa ghi chú người dùng/cũ
+U06,G08,AI phân nhóm lại · Gate B,Gán/đặt tên thủ công vẫn được giữ
+U07,G04,Search backend · Gate B,"Tất cả UI/API gọi SearchService, không SQL tìm kiếm rải trong view"
+U08,B07,Nhiều worker · Trước khi tăng từ 1 lên 2 worker,"Cùng job không xử lý 2 lần không kiểm soát, lease, retry/pass"
+U09,B08,Drive→B2/R2 thử · Khi bắt đầu làm provider mới,"Copy/verify mới, update StorageLocation, Item ID/Group/API giữ nguyên"
+U10,B08,Thêm OCR/ASR · Khi được giao tính năng,"Tạo DerivedContent mới với provenance/locator, không migrate Item schema lớn"
+U11,B08,pgvector hai thế hệ · Khi được giao semantic search,"Model/version/dimension tách, rollback được khi đổi model"
+U12,B08,ChatGPT MCP · Khi thật sự cần,"Search/read của ứng dụng được tái sử dụng, auth chuẩn, read-only"
+U13,B08,Google-native exports · Khi bắt đầu import Google Docs/Sheets,"Phân biệt MIME blob/native, export phù hợp, handle file lớn/giới hạn"
+U14,B08,Consistency export ChatGPT · KT-202E,"Một Item/một file, sửa note/project/subtitle cập nhật bản xuất đúng version, lỗi thì báo stale, retry không trùng"
+U15,G07,Quyền OAuth mới · KT-009 + trước khi đổi Client thực,"Giữ Client khi chuyển host, test Client khác cùng Project và Project khác, 403/404/invalid_grant có cách phục hồi"
+U16,G06,Thumbnail/PDF/EXIF · KT-010 (KT-109 nếu bật cache video),"pypdfium2 render đúng trang đầu PDF, PDF hỏng/khóa xử lý được, 8 EXIF Orientation (xoay/lật) đúng, ảnh gốc giữ nguyên, lazy-load, cache regenerate, không lấy thumbnailLink Drive trực tiếp"
+U17,G04,PostgreSQL FTS đa nguồn · KT-104,"kt_vi và hai nhóm GIN index Item/DerivedContent được dùng, kết quả gộp theo ID đúng khi note sửa, text mới/stale và soft delete, có/không dấu, số hiệu, EXPLAIN ANALYZE, không tính vector xuyên JOIN mỗi lần gõ"
+U18,G09,PDF extractor evidence · KT-102,"So 3 thư viện trên 20–30 PDF tiếng Việt, giấy phép pypdfium2/PDFium và PyMuPDF đã kiểm, quyết định extractor chữ và fallback có đo, không nhầm renderer thumbnail với text parser"
+U19,G01,Lịch sử bất biến · KT-002/006/011 Gate A,"Event giờ server không đổi, Item.saved_at đầu tiên, gửi lại tạo Event mới, worker/restore không sửa giờ, N01/N04/N13/N14"
+U20,G01,HTTP retry vs gửi lại · KT-007/011 Gate A,"Cùng idempotency key trả Event cũ, lượt gửi mới tạo Event mới nhưng Item/asset không nhân bản khi xác thực cùng nguồn, N04/N05"
+U21,G01,Note và link lỗi · KT-006/011/101 Gates A/B,"Note nguyên văn không Drive asset, URL private/404 giữ Event, AI tắt vẫn lưu, N03/N07/N08/N15/N16"
+U22,G08,Tự gán nhóm · KT-103/107 Gate B,"Auto-assignment thật vào nhóm đã có, Project có chứng cứ, không ghi đè pinned/manual, N09–N11"
+U23,G08,Item liên quan · KT-104/107/110 Gate B,"RelatedItem unique + reason/version, không auto-merge note, đo recall/precision, N06/N12/N17"
+N01,G01,"08:15 gửi URL: có Event/Item/Job/receipt ngay trước khi worker chạy, không báo file đã lưu",Kiểm tra tình huống nghiệp vụ
+N02,G07,Worker chạy muộn/restart: giờ Event và raw input không đổi,Kiểm tra tình huống nghiệp vụ
+N03,G01,"11:30 ghi chú thuần chữ: nguyên văn Unicode/ngắt dòng, không tạo Drive asset",Kiểm tra tình huống nghiệp vụ
+N04,G01,"Gửi lại cùng URL ngày khác: Event mới, một Item/asset khi identity chắc",Kiểm tra tình huống nghiệp vụ
+N05,G01,Retry request cùng key: Event/Job không nhân đôi,Kiểm tra tình huống nghiệp vụ
+N06,G08,"Hai ghi chú gần nghĩa: hai Item khác nhau, có thể cùng nhóm và RelatedItem",Kiểm tra tình huống nghiệp vụ
+N07,G09,Link private/404/video thiếu quyền: giữ URL/giờ và ghi partial/failed trung thực,Kiểm tra tình huống nghiệp vụ
+N08,G01,"Tắt hoặc lỗi AI: tiếp nhận vẫn thành công, không xóa nhãn curated",Kiểm tra tình huống nghiệp vụ
+N09,G08,"Nhóm đã tồn tại + đủ dữ kiện: auto-gán thật, có provenance",Kiểm tra tình huống nghiệp vụ
+N10,G08,Người dùng chốt/sửa nhóm: reprocess không ghi đè,Kiểm tra tình huống nghiệp vụ
+N11,G08,"Chủ đề chưa rõ hoặc Project không chắc: Chưa phân loại/Đề xuất, không auto tạo nhiều nhóm",Kiểm tra tình huống nghiệp vụ
+N12,G08,"DerivedContent đổi version: RelatedItem/nhóm tự động được đánh dấu/đánh giá lại, Event giữ nguyên",Kiểm tra tình huống nghiệp vụ
+N13,G02,"Ngày đăng nguồn khác giờ người dùng gửi: hai cột độc lập, lịch sử theo giờ gửi",Kiểm tra tình huống nghiệp vụ
+N14,G01,"Backup/restore: mọi Event, Item, raw text, quan hệ và timestamp nguyên vẹn",Kiểm tra tình huống nghiệp vụ
+N15,G01,"Cùng URL kèm hai chú thích ở hai lần gửi: từng annotation còn, tìm lại được",Kiểm tra tình huống nghiệp vụ
+N16,G09,"Có title nhưng không có transcript: không nói ""đã hiểu toàn bộ video""",Kiểm tra tình huống nghiệp vụ
+N17,G08,"Cùng ý nhưng dùng từ khác: báo candidate recall và kết quả giới hạn FTS, không tự khẳng định có semantic match",Kiểm tra tình huống nghiệp vụ
+G1,G00,Sự toàn vẹn của dữ liệu,"Đã tải, đọc và khôi phục PDF. Thiếu sự kiện tệp. G01 và G02 cần sửa, sau đó kiểm thử lại."
+G2,G00,Trải nghiệm trên trình duyệt,"Có bằng chứng 13/13 hành trình và 104/104 thao tác bàn phím trên main. Sau tích hợp kiểm lại các luồng mới, thiết bị và công nghệ hỗ trợ."
+G3,G00,Chất lượng tìm và tự xếp nhóm,Giữ tìm mặc định. Đo lượt sâu đầu và gợi ý thiếu bằng chứng. Cần đánh giá độc lập 30–50 mục thực.
+G4,G00,Quy mô và thời gian chờ,"Đã thử 10.000 mục văn bản. Chưa suy ra quy mô kho video. Cần số đo thư viện, tìm kiếm và phương án đo tệp lớn trên máy thử."
+G5,G00,"Vận hành, sao lưu và quay lui","Bản Windows cục bộ đang hoạt động. Cần bản sao độc lập, kế hoạch khôi phục khi mất máy và nghiệm thu sau nâng cấp. HTTPS chỉ khi mở truy cập từ xa."

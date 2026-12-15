@@ -1,0 +1,95 @@
+Báo cáo nguồn,Đề xuất,Các mã tương ứng,Liên kết
+G01 Notion #43,G01.1 Saved views,"VIEW-01, VIEW-02, VIEW-03, VIEW-06, NAV-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G01 Notion #43,G01.2 Property/relation,"TYPE-01, TYPE-05, TYPE-06, TYPE-10, VIEW-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G01 Notion #43,G01.3 Backlinks,"LINK-02, LINK-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G01 Notion #43,G01.4 URL/share,"CAP-01, CAP-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G01 Notion #43,G01.5 Editor,"EDIT-01, EDIT-02, EDIT-03, EDIT-04, EDIT-05, EDIT-06, EDIT-12",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G01 Notion #43,G01.6 AI review,"AI-01, AI-02, AI-12",https://github.com/cavoixanh638/kho-tri-thuc/pull/43
+G02 Keep #42,G02.1 Quick capture,"CAP-01, CAP-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G02 Keep #42,G02.2 Pin/color,"NAV-06, CAP-06, CAP-07, CAP-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G02 Keep #42,G02.3 Share,"CAP-03, CAP-04, PORT-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G02 Keep #42,G02.4 OCR,"CAP-11, SEARCH-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G02 Keep #42,G02.5 Voice,"CAP-12, CAP-13",https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G02 Keep #42,G02.6 Reminders,CAP-14,https://github.com/cavoixanh638/kho-tri-thuc/pull/42
+G03 Lark #45,G03.1 Paste fields,"TYPE-07, TYPE-09, CLIP-06, ORG-04, ORG-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G03 Lark #45,G03.2 Smart tags,"CLIP-10, ORG-01, ORG-02, ORG-06, ORG-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G03 Lark #45,G03.3 Views,VIEW-01,https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G03 Lark #45,G03.4 Manual links,"LINK-01, LINK-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G03 Lark #45,G03.5 Source evidence,SOURCE-01,https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G03 Lark #45,G03.6 Transcript,"SOURCE-04, SOURCE-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/45
+G04 Evernote #46,G04.1 Clipper,"CLIP-01, CLIP-02, CLIP-03, CLIP-04, CLIP-05, CLIP-07, CLIP-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G04 Evernote #46,G04.2 Match→source,"SOURCE-02, SOURCE-03, SOURCE-06, SEARCH-04, SEARCH-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G04 Evernote #46,G04.3 AI edit,"AI-01, AI-02, AI-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G04 Evernote #46,G04.4 Tags view/path,VIEW-13,https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G04 Evernote #46,G04.5 Highlight/saved search,"VIEW-02, SEARCH-01, SEARCH-02, SEARCH-04, SEARCH-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G04 Evernote #46,G04.6 Semantic,"SEARCH-03, SEARCH-05, SEARCH-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/46
+G05 OneNote #40,G05.1 Timed annotation,"SOURCE-02, SOURCE-03, SOURCE-05, SOURCE-09, MEET-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G05 OneNote #40,G05.2 Organize preview,"ORG-02, ORG-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G05 OneNote #40,G05.3 Clipper,"CLIP-01, CLIP-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G05 OneNote #40,G05.4 Source-set,"AI-04, AI-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G05 OneNote #40,G05.5 Navigation/source sidepane,"WS-05, WS-08, TREE-01, TREE-02, EDIT-07, SOURCE-08, SOURCE-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G05 OneNote #40,G05.6 Portable package,"PORT-01, PORT-02, PORT-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/40
+G06 Apple Notes #41,G06.1 Quick capture,"CAP-01, CAP-02, CAP-03, PORT-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G06 Apple Notes #41,G06.2 Smart filters,"VIEW-02, VIEW-03, NAV-04, SEARCH-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G06 Apple Notes #41,G06.3 Outline/fold,"EDIT-09, EDIT-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G06 Apple Notes #41,G06.4 Internal link,"EDIT-11, LINK-01, LINK-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G06 Apple Notes #41,G06.5 Transcript seek,"SOURCE-02, SOURCE-03, SOURCE-04, SOURCE-11",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G06 Apple Notes #41,G06.6 Scan OCR,"CAP-10, CAP-11, SEARCH-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/41
+G07 Mem #38,G07.1 Heads Up,"WS-09, LINK-04, LINK-07, LINK-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G07 Mem #38,G07.2 Timeline,"LINK-08, NAV-03, NAV-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G07 Mem #38,G07.3 Send existing,"CAP-05, CLIP-05, CLIP-09",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G07 Mem #38,G07.4 AI diff,"AI-01, AI-02, AI-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G07 Mem #38,G07.5 Portable,"PORT-01, PORT-02, PORT-05, PORT-08, PORT-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G07 Mem #38,G07.6 Exact locator,"SOURCE-02, SOURCE-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/38
+G08 Coda #36,G08.1 Connected views,"VIEW-01, VIEW-03, VIEW-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+G08 Coda #36,G08.2 Relations,"TYPE-06, LINK-04, LINK-06, ORG-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+G08 Coda #36,G08.3 Buttons,"VIEW-11, ORG-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+G08 Coda #36,G08.4 AI review,"ORG-01, ORG-02, ORG-03, ORG-05, ORG-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+G08 Coda #36,G08.5 Presets,"TYPE-07, TYPE-08, TYPE-09, CAP-02, ORG-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/36
+G09 Reflect #34,G09.1 Daily quick note,"NAV-03, NAV-04, NAV-05, CAP-01",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G09 Reflect #34,G09.2 Wiki/backlinks,"EDIT-15, LINK-01, LINK-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G09 Reflect #34,G09.3 Source cards,SOURCE-01,https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G09 Reflect #34,G09.4 Ctrl+K,"NAV-01, NAV-02, SEARCH-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G09 Reflect #34,G09.5 Portable,"PORT-01, PORT-02, PORT-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G09 Reflect #34,G09.6 AI opt-in,"AI-01, AI-12, PORT-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/34
+G10 Superpowered #39,G10.1 Templates,"TYPE-02, TYPE-03, MEET-01",https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+G10 Superpowered #39,G10.2 Actions,"AI-10, MEET-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+G10 Superpowered #39,G10.3 Timed notes,"SOURCE-09, MEET-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+G10 Superpowered #39,G10.4 Retention,MEET-05,https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+G10 Superpowered #39,G10.5 Calendar,MEET-06,https://github.com/cavoixanh638/kho-tri-thuc/pull/39
+G11 Gemini Notebook #44,G11.1 Citation,"SOURCE-02, SOURCE-03, SOURCE-06, AI-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+G11 Gemini Notebook #44,G11.2 Source scope,"AI-04, AI-05, AI-13",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+G11 Gemini Notebook #44,G11.3 Source states,"SOURCE-01, SOURCE-11, SOURCE-14",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+G11 Gemini Notebook #44,G11.4 Classification,"ORG-01, ORG-02, ORG-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+G11 Gemini Notebook #44,G11.5 FAQ/briefing,"AI-07, AI-13",https://github.com/cavoixanh638/kho-tri-thuc/pull/44
+G12 AFFiNE #32,G12.1 Source cards,"SOURCE-01, SOURCE-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+G12 AFFiNE #32,G12.2 Backlinks,"LINK-02, LINK-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+G12 AFFiNE #32,G12.3 Views,"TREE-01, VIEW-01",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+G12 AFFiNE #32,G12.4 Editor PoC,"EDIT-03, EDIT-04, EDIT-05, EDIT-06, EDIT-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+G12 AFFiNE #32,G12.5 Canvas,"VIS-01, VIS-02, VIS-04, VIS-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/32
+G13 Capacities #37,G13.1 Context backlinks,"LINK-04, LINK-05, LINK-06, ORG-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+G13 Capacities #37,G13.2 Object types,"TYPE-01, TYPE-02, TYPE-04, TYPE-05, TYPE-07, TYPE-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+G13 Capacities #37,G13.3 Web highlights,"CLIP-07, CLIP-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+G13 Capacities #37,G13.4 PDF highlights,"CLIP-09, SOURCE-02, SOURCE-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+G13 Capacities #37,G13.5 Share,"CAP-03, CAP-05, PORT-06",https://github.com/cavoixanh638/kho-tri-thuc/pull/37
+G14 Tana #33,G14.1 Supertags,"TYPE-02, TYPE-03, TYPE-04, TYPE-05, TYPE-06, TYPE-08, TYPE-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+G14 Tana #33,G14.2 Saved queries,"VIEW-02, SEARCH-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+G14 Tana #33,G14.3 Related,"WS-09, LINK-04, LINK-05, LINK-06, LINK-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+G14 Tana #33,G14.4 Views,"VIEW-01, VIEW-06, VIEW-08",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+G14 Tana #33,G14.5 AI autofill,"ORG-04, ORG-05, ORG-06, AI-12",https://github.com/cavoixanh638/kho-tri-thuc/pull/33
+G15 Granola #31,G15.1 Raw/AI,"EDIT-13, AI-01, AI-02, AI-03, AI-07, MEET-02",https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+G15 Granola #31,G15.2 Transcript,"SOURCE-04, SOURCE-12, MEET-03, MEET-04",https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+G15 Granola #31,G15.3 Template,"TYPE-02, AI-10, MEET-01",https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+G15 Granola #31,G15.4 Granola adapter,MEET-07,https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+G15 Granola #31,G15.5 Claim evidence,"AI-06, AI-09, MEET-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/31
+G16 Heptabase #35,G16.1 Exact citation,"CLIP-08, CLIP-09, SOURCE-02, SOURCE-03, SOURCE-06, SOURCE-07, SOURCE-08, SOURCE-09",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+G16 Heptabase #35,G16.2 Related,"WS-09, LINK-04, LINK-05, LINK-06, LINK-07, SOURCE-10",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+G16 Heptabase #35,G16.3 Tag/table,"TYPE-10, VIEW-01, VIEW-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+G16 Heptabase #35,G16.4 Inbox,"CAP-01, CAP-06, CAP-07, ORG-03",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+G16 Heptabase #35,G16.5 AI insights,"AI-01, AI-02, AI-06, AI-09, AI-12",https://github.com/cavoixanh638/kho-tri-thuc/pull/35
+G17 Obsidian #30,G17.1 Live Preview,"EDIT-01, EDIT-02, EDIT-03, EDIT-04, EDIT-12",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+G17 Obsidian #30,G17.2 Backlinks,"LINK-01, LINK-02, LINK-03, LINK-04, LINK-09",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+G17 Obsidian #30,G17.3 Views,"VIEW-01, VIEW-02, VIEW-03, VIEW-06, VIEW-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+G17 Obsidian #30,G17.4 Clip,"CAP-04, CLIP-01, CLIP-02, CLIP-04, CLIP-05, CLIP-06, CLIP-07",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+G17 Obsidian #30,G17.5 Vault,"PORT-01, PORT-02, PORT-03, PORT-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
+G17 Obsidian #30,G17.6 Canvas,"VIS-01, VIS-05",https://github.com/cavoixanh638/kho-tri-thuc/pull/30
