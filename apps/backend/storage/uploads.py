@@ -2,21 +2,25 @@ import hashlib
 import logging
 import os
 import re
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils import timezone
 from ninja import File, Form, Router, Schema, Status
 from ninja.files import UploadedFile
 from ninja.security import django_auth
 
 from catalog.models import Item
+from ingestion.models import CaptureEvent
 from jobs.models import Job
 from jobs.repository import JobRepository
 
 from .models import Asset
 from .upload_job import UPLOAD_KIND, staging_path
 
+UPLOAD_CHANNEL = "upload"
 MAX_UPLOAD_BYTES = 128 * 1024 * 1024
 IDEMPOTENCY_KEY = re.compile(r"[a-zA-Z0-9_.:-]{1,128}")
 CONTENT_TYPE = re.compile(r"[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+")
@@ -29,6 +33,9 @@ class UploadReceipt(Schema):
     item_id: UUID
     asset_id: UUID
     state: str
+    # Pre-G01 jobs have no trustworthy CaptureEvent; replay their old receipt.
+    capture_id: UUID | None = None
+    received_at: datetime | None = None
 
 
 class UploadErrorResponse(Schema):
@@ -89,8 +96,10 @@ def _job_for(owner, key):
 
 def _filename(name):
     name = (name or "").replace("\\", "/").rsplit("/", 1)[-1]
+    # Also remove Windows drive-relative prefixes (e.g. C:filename).
     name = "".join(char for char in name if char.isprintable()).strip()
-    return name[:255] if name and name not in {".", ".."} else "upload"
+    name = re.sub(r"^(?:[A-Za-z]: *)+", "", name)[:255].strip()
+    return name if name and name not in {".", ".."} else "upload"
 
 
 def _content_type(value):
@@ -106,7 +115,11 @@ def _record_upload(owner, file, key, asset_id, size, sha256, note=''):
             return existing, False
 
         filename = _filename(file.name)
-        item = Item.objects.create(owner=owner, kind=Item.Kind.FILE, title=filename, note=note)
+        received_at = timezone.now()
+        item = Item.objects.create(
+            owner=owner, kind=Item.Kind.FILE, title=filename, note=note,
+            saved_at=received_at,
+        )
         asset = Asset.objects.create(
             id=asset_id,
             item=item,
@@ -114,6 +127,13 @@ def _record_upload(owner, file, key, asset_id, size, sha256, note=''):
             size=size,
             sha256=sha256,
             original_filename=filename,
+        )
+        # Use the existing owner-scoped upload job key in its own capture
+        # channel. Text/link request keys remain independent of upload keys.
+        CaptureEvent.objects.create(
+            owner=owner, item=item, source_channel=UPLOAD_CHANNEL,
+            raw_kind=CaptureEvent.Kind.FILE, raw_text=filename, original_url="",
+            server_received_at=received_at, idempotency_key=key,
         )
         job = JobRepository.enqueue(
             kind=UPLOAD_KIND,
@@ -145,6 +165,7 @@ def accept_upload(owner, file, request_key=None, note=''):
 
 @router.post(
     "",
+    exclude_none=True,
     response={
         200: UploadReceipt,
         201: UploadReceipt,
@@ -171,11 +192,20 @@ def upload(request, file: File[UploadedFile], note: Form[str] = ''):
         return Status(413, {"code": "upload_too_large"})
     except OSError:
         return Status(503, {"code": "upload_stage_unavailable"})
+    # The durable transaction has exited. Resolve the original immutable
+    # receipt, not the worker's completion time. Never invent an event for
+    # a legacy job that predates the file history migration.
+    event = CaptureEvent.objects.filter(
+        owner=request.user, item_id=job.item_id, raw_kind=CaptureEvent.Kind.FILE,
+        source_channel=UPLOAD_CHANNEL, idempotency_key=job.idempotency_key,
+    ).first()
     return Status(
         201 if created else 200,
         {
             "item_id": job.item_id,
             "asset_id": job.input_ref["asset_id"],
             "state": job.state,
+            "capture_id": event.pk if event else None,
+            "received_at": event.server_received_at if event else None,
         },
     )

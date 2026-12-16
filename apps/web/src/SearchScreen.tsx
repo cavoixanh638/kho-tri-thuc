@@ -1,5 +1,6 @@
 import { Button, Group, NativeSelect, Stack, Text, TextInput } from '@mantine/core';
-import { useRef, useState, type SubmitEvent } from 'react';
+import { Fragment, useRef, useState, type SubmitEvent } from 'react';
+import { highlightSearch } from './SearchHighlight';
 import { groupKinds, type GroupFilter, type Groups } from './groups';
 import { Empty, ErrorNotice, itemHref, Loading, PageTitle, useResource } from './views';
 
@@ -73,7 +74,13 @@ function formatLocator(value: unknown) {
   }
 }
 
-function ResultEvidence({ result, checked }: { result: Result; checked: boolean }) {
+function SearchHighlighted({ text, query }: { text: string; query: string }) {
+  return <>{highlightSearch(text, query).map((part, index) => part.match
+    ? <mark key={index}>{part.text}</mark>
+    : <Fragment key={index}>{part.text}</Fragment>)}</>;
+}
+
+function ResultEvidence({ result, checked, query }: { result: Result; checked: boolean; query: string }) {
   const verification = checked && result.verification;
   if (verification) {
     return <div className="search-evidence search-verification">
@@ -89,7 +96,7 @@ function ResultEvidence({ result, checked }: { result: Result; checked: boolean 
     const locator = formatLocator(evidence.locator);
     return <div className="search-evidence" key={index}>
       <span className="list-meta">{label}{locator && ` · ${locator}`}</span>
-      {evidence.snippet && <p>{evidence.snippet}</p>}
+      {evidence.snippet && <p><SearchHighlighted text={evidence.snippet} query={query} /></p>}
     </div>;
   });
 }
@@ -186,8 +193,8 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
           aria-describedby={[unavailable && 'search-quote-unavailable', partial && 'search-partial-match',
             otherSources && hits?.length && 'search-other-sources-warning'].filter(Boolean).join(' ') || undefined}>
           {hits.map((result) => <li key={result.item_id} className="search-result">
-            <h3><a href={itemHref(result.item_id)}>{result.title || 'Mở mục trong thư viện'}</a></h3>
-            <ResultEvidence result={result} checked={checked} />
+            <h3><a href={itemHref(result.item_id)}><SearchHighlighted text={result.title || 'Mở mục trong thư viện'} query={criteria.q} /></a></h3>
+            <ResultEvidence result={result} checked={checked} query={criteria.q} />
           </li>)}
         </ol> : checked
           ? <div id="search-insufficient-evidence" role="status"><Empty>Chưa tìm thấy trích dẫn đủ để trả lời trên trang này.</Empty></div>

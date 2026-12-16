@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { before, after, beforeEach, afterEach, test } from 'node:test';
-import { setImmediate as settle } from 'node:timers/promises';
+import { setImmediate as settle, setTimeout as delay } from 'node:timers/promises';
 import { createServer } from 'vite';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { fixtures } from './kt115-fixtures.mjs';
 
-let server, ui, dom, root, container, saved, requests, failSave, latest;
+let server, ui, App, dom, root, container, saved, requests, failSave, latest;
 const originalFetch = globalThis.fetch;
 before(async () => {
   dom = new JSDOM('<html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
@@ -13,6 +13,7 @@ before(async () => {
     Object.defineProperty(globalThis, name, { value: name === 'getComputedStyle' ? dom.window[name].bind(dom.window) : dom.window[name], configurable: true, writable: true });
   }
   window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  window.scrollTo = () => {};
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   Object.defineProperty(document, 'fonts', { value: new dom.window.EventTarget(), configurable: true });
   globalThis.requestAnimationFrame = window.requestAnimationFrame.bind(window);
@@ -20,6 +21,7 @@ before(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   ui = await server.ssrLoadModule('/tests/kt115-entry.tsx');
+  ({ App } = await server.ssrLoadModule('/src/App.tsx'));
 });
 const response = (data, status = 200) => new Response(JSON.stringify(data), { status });
 beforeEach(() => {
@@ -129,4 +131,178 @@ test('storage quota failure is visible and the live draft remains saveable', asy
     assert.match(container.querySelector('form').textContent, /Không lưu được bản nháp trong tab/);
     await click('Lưu thay đổi'); assert.equal(saved.note, 'Nháp còn trong bộ nhớ');
   } finally { prototype.setItem = original; }
+});
+
+
+test('WS-03 tab navigation persists dirty Markdown before switch; storage failure blocks tab navigation',async()=>{
+ await render();await click('Chỉnh sửa');await input('Nháp khi đổi tab');
+ const event=new window.Event('knowledge-before-tab-navigation',{cancelable:true});
+ assert.equal(window.dispatchEvent(event),true);
+ assert.ok(sessionStorage.getItem('kt-markdown-draft-v1:kt115').includes('Nháp khi đổi tab'));
+ const original=window.Storage.prototype.setItem;
+ window.Storage.prototype.setItem=function(){throw Error('quota');};
+ try{
+   const denied=new window.Event('knowledge-before-tab-navigation',{cancelable:true});
+   await ui.act(async()=>{assert.equal(window.dispatchEvent(denied),false);await settle();});
+   assert.equal(field().value,'Nháp khi đổi tab');assert.match(container.textContent,/Không lưu được bản nháp trong tab/);
+ }finally{window.Storage.prototype.setItem=original;}
+});
+
+
+const workspaceNoteId = '12345678-1234-4567-89ab-123456789abc';
+const workspaceNote = '#/muc/' + workspaceNoteId;
+const historyPage = '#/lich-su';
+const searchPage = '#/tim-kiem';
+
+async function renderWorkspace(initialPath) {
+  let authenticated = true;
+  const itemFetch = globalThis.fetch;
+  saved.item_id = workspaceNoteId;
+  globalThis.fetch = async (path, options = {}) => {
+    if (path.endsWith('/session')) {
+      if (options.method === 'DELETE') authenticated = false;
+      return response({ authenticated, username: authenticated ? 'fixture' : null, csrf_token: 'fixture-csrf' });
+    }
+    if (path.endsWith('/knowledge-tree')) return response({ nodes: [] });
+    if (path.endsWith('/groups')) return response({ topics: [], projects: [], tags: [] });
+    if (path.endsWith('/structure')) return response({ item_id: workspaceNoteId, home_topic_id: null, ancestors: [], children: [] });
+    if (path.endsWith('/navigation/tabs?ids=' + workspaceNoteId)) return response({ items: [] });
+    return itemFetch(path.replace(workspaceNoteId, 'kt115'), options);
+  };
+  if (initialPath) window.history.replaceState(null, '', initialPath);
+  await ui.act(async () => {
+    root.render(ui.createElement(ui.MantineProvider, null, ui.createElement(App)));
+    await settle();
+  });
+  return () => { authenticated = false; };
+}
+
+async function changeHash(navigate, expected) {
+  await ui.act(async () => {
+    const controller = new window.AbortController();
+    let timeout;
+    try {
+      await new Promise((resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Expected hash ' + expected)), 1000);
+        window.addEventListener('hashchange', () => {
+          if (window.location.hash === expected) resolve();
+        }, { signal: controller.signal });
+        navigate();
+      });
+    } finally {
+      clearTimeout(timeout);
+      controller.abort();
+    }
+  });
+  assert.equal(window.location.hash, expected);
+}
+
+test('WS-03 header and browser Back/Forward keep an unstorable draft, then retain the original history', async () => {
+  await renderWorkspace(historyPage);
+  await changeHash(() => { window.location.hash = workspaceNote; }, workspaceNote);
+  await changeHash(() => { window.location.hash = searchPage; }, searchPage);
+  await changeHash(() => window.history.back(), workspaceNote);
+  await ui.act(async () => root.unmount());
+  root = ui.createRoot(container);
+  await renderWorkspace();
+  await click('Chỉnh sửa');
+
+  const storage = window.Storage.prototype;
+  const original = storage.setItem;
+  storage.setItem = () => { throw new window.DOMException('quota', 'QuotaExceededError'); };
+  try {
+    await input('Nháp đang soạn');
+    const anchor = container.querySelector('.desktop-nav a[href="' + historyPage + '"]');
+    await ui.act(async () => {
+      assert.equal(anchor.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })), false);
+    });
+    assert.equal(window.location.hash, workspaceNote);
+    assert.match(container.textContent, /Không lưu được bản nháp trong tab/);
+
+    await click('Điều hướng');
+    await ui.act(async () => delay(150));
+    const mobileLink = document.querySelector('[role="menuitem"][href="' + searchPage + '"]');
+    assert.ok(mobileLink);
+    await ui.act(async () => {
+      assert.equal(mobileLink.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })), false);
+      container.querySelector('.skip-link').click();
+    });
+    assert.equal(document.activeElement, container.querySelector('main'));
+    assert.equal(window.location.hash, workspaceNote);
+
+    await changeHash(() => window.history.back(), workspaceNote);
+    assert.equal(field().value, 'Nháp đang soạn');
+    await changeHash(() => window.history.forward(), workspaceNote);
+    assert.equal(field().value, 'Nháp đang soạn');
+  } finally {
+    storage.setItem = original;
+  }
+
+  await changeHash(() => window.history.back(), historyPage);
+  assert.equal(field(), null);
+  assert.match(container.textContent, /Lịch sử tiếp nhận/);
+  await changeHash(() => window.history.forward(), workspaceNote);
+  assert.equal(field().value, 'Nháp đang soạn');
+  await changeHash(() => window.history.forward(), searchPage);
+  assert.equal(field(), null);
+});
+
+test('WS-03 a blocked new hash leaves one editor entry and Back still reaches history', async () => {
+  await renderWorkspace(historyPage);
+  await changeHash(() => { window.location.hash = workspaceNote; }, workspaceNote);
+  await click('Chỉnh sửa');
+  const storage = window.Storage.prototype;
+  const original = storage.setItem;
+  try {
+    storage.setItem = () => { throw new window.DOMException('quota', 'QuotaExceededError'); };
+    await input('Nháp trước khi chuyển trang');
+    await changeHash(() => { window.location.hash = searchPage; }, workspaceNote);
+    assert.equal(field().value, 'Nháp trước khi chuyển trang');
+  } finally {
+    storage.setItem = original;
+  }
+  await changeHash(() => window.history.back(), historyPage);
+  await changeHash(() => window.history.forward(), workspaceNote);
+  assert.equal(field().value, 'Nháp trước khi chuyển trang');
+});
+
+test('WS-03 session expiry still clears an unstorable draft and allows navigation', async () => {
+  const expire = await renderWorkspace(workspaceNote);
+  await click('Chỉnh sửa');
+  const storage = window.Storage.prototype;
+  const original = storage.setItem;
+  storage.setItem = () => { throw new window.DOMException('quota', 'QuotaExceededError'); };
+  try {
+    await input('Bản nháp riêng');
+    await changeHash(() => {
+      expire();
+      window.dispatchEvent(new window.Event('session-expired'));
+      window.location.hash = historyPage;
+    }, historyPage);
+    assert.equal(field(), null);
+    assert.ok(container.querySelector('input[autocomplete="current-password"]'));
+  } finally {
+    storage.setItem = original;
+  }
+});
+
+test('EDIT-04 formatting helper preserves raw mixed line endings and decomposed Unicode inside selection',()=>{
+ const raw='Đầu\r\nTiếng Việt\nCuối\rKhác';
+ const display=raw.replace(/\r\n?/g,'\n');
+ const start=display.indexOf('Tie'),end=display.indexOf('Cuối')+4;
+ assert.equal(ui.formatMarkdown(raw,start,end,'bold').raw,'Đầu\r\n**Tiếng Việt\nCuối**\rKhác');
+ assert.equal(ui.formatMarkdown(raw,start,end,'bullet').raw,'Đầu\r\n- Tiếng Việt\n- Cuối\rKhác');
+});
+test('EDIT-04 toolbar formats selected Markdown, explicit undo/redo, no save until confirmed',async()=>{
+ saved.note='Trước Tiếng Việt sau';await render();await click('Chỉnh sửa');
+ await ui.act(async()=>{field().focus();field().setSelectionRange(6,16);await settle();});
+ const bold=container.querySelector('button[aria-label="In đậm"]');
+ await ui.act(async()=>{bold.click();await new Promise(r=>setTimeout(r,30));});
+ assert.equal(field().value,'Trước **Tiếng Việt** sau');
+ await ui.act(async()=>{container.querySelector('button[aria-label="Hoàn tác định dạng"]').click();await settle();});
+ assert.equal(field().value,'Trước Tiếng Việt sau');
+ await ui.act(async()=>{container.querySelector('button[aria-label="Làm lại định dạng"]').click();await settle();});
+ assert.equal(field().value,'Trước **Tiếng Việt** sau');
+ assert.equal(requests.filter(row=>row.method==='PATCH').length,0);
+ await click('Lưu thay đổi');assert.equal(saved.note,'Trước **Tiếng Việt** sau');
 });

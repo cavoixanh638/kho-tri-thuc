@@ -8,10 +8,32 @@ import { ResearchClipper } from './ResearchClipper';
 import './capture.css';
 
 type PendingFile = { file: File; key: string; caption?: string };
-type CompletedFile = { filename: string; itemId: string; assetId: string; state: string };
+type CompletedFile = UploadReceipt & { filename: string };
 type PreviousSend = { kind: 'link' | 'text'; url: string; text: string };
 
 const fileTimeout = 10 * 60_000;
+
+// Match the upload endpoint's basename policy for the receipt. History uses the
+// server's canonical raw_text instead. Do not derive an identity from the name.
+function receiptFilename(name: string) {
+  const basename = name.replace(/\\/g, '/').split('/').pop() ?? '';
+  const printable = Array.from(basename).filter(char => char === ' ' || !/[\p{C}\p{Z}]/u.test(char)).join('').trim();
+  const filename = Array.from(printable.replace(/^(?:[A-Za-z]: *)+/, '')).slice(0, 255).join('').trim();
+  return filename && filename !== '.' && filename !== '..' ? filename : 'upload';
+}
+
+function hasServerTime(value: string | null | undefined): value is string {
+  return typeof value === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/i.test(value) && Number.isFinite(Date.parse(value));
+}
+
+function fileDriveNotice(state: string) {
+  // The existing upload state is a job state, not proof of storage.
+  // Only an explicit verified value may be presented as Drive verification.
+  if (state === 'verified') return 'Đã xác minh trên Drive';
+  if (state === 'failed') return 'Tác vụ xử lý báo lỗi; chưa xác nhận Drive';
+  if (['queued', 'pending', 'running'].includes(state)) return 'Đang chờ hoặc đang xử lý; chưa xác nhận Drive';
+  return 'Chưa có xác nhận Drive trong biên nhận';
+}
 
 function requestKey() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -126,7 +148,7 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
   }
 
   function addFiles(incoming: File[]) {
-    if (!incoming.length) return;
+    if (inFlight.current || !incoming.length) return;
     const problem = validateInboxFiles(incoming, filesRef.current.length);
     if (problem) { setError(problem); return; }
     markChanged();
@@ -183,6 +205,7 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
       // typed in the single composer is saved on that same Item.
       while (filesRef.current.length) {
         const row = filesRef.current[0];
+        const filename = receiptFilename(row.file.name);
         const form = new FormData();
         form.append('file', row.file);
         form.append('note', row.caption ?? text);
@@ -192,24 +215,24 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
             method: 'POST', csrf, body: form, idempotencyKey: row.key, timeoutMs: fileTimeout,
           });
         } catch (reason) {
-          setError(row.file.name + ': ' + errorForUpload(reason));
+          setError(filename + ': ' + errorForUpload(reason));
           persistDraft();
           return;
         }
-        setUploadReceipts(previous => [...previous, {
-          filename: row.file.name, itemId: received.item_id, assetId: received.asset_id,
-          state: received.state,
-        }]);
+        setUploadReceipts(previous => [...previous, { ...received, filename }]);
         setAckMs(Math.max(0, Date.now() - started));
         filesRef.current = filesRef.current.slice(1);
         setPendingFiles([...filesRef.current]);
         persistDraft();
+        // Refresh only from the authoritative history API, including partial
+        // batches and legacy servers. Never insert a fabricated CaptureEvent.
+        recent.retry();
+        window.dispatchEvent(new Event('knowledge-explorer-changed'));
       }
       setText('');
       setSharedUrl('');
       attempt.current = null;
       if (ownerRef.current) clearCaptureDraft(ownerRef.current);
-      recent.retry();
     } finally {
       inFlight.current = false;
       setSaving(false);
@@ -260,6 +283,7 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
       setSharedUrl('');
       if (ownerRef.current) clearCaptureDraft(ownerRef.current);
       recent.retry();
+      window.dispatchEvent(new Event('knowledge-explorer-changed'));
     } catch (reason) {
       const status = reason instanceof ApiError ? reason.status : undefined;
       setError(status === 401 ? 'Chưa xác nhận tiếp nhận. Đăng nhập lại rồi gửi lại cùng lượt gửi.'
@@ -374,10 +398,17 @@ export function CaptureScreen({ csrf }: { csrf: string }) {
         {uploadReceipts.length > 0 && <div className="receipt" role="status">
           <p>Máy chủ đã tiếp nhận {uploadReceipts.length} tệp để xử lý.</p>
           {ackMs !== undefined && <p>Thời gian tới biên nhận cuối: {ackMs} ms.</p>}
-          <p>Chưa xác nhận các tệp đã được lưu và kiểm tra trên Drive.</p>
-          <ul>{uploadReceipts.map(row => <li key={row.assetId}>
-            {row.filename}: <a href={itemHref(row.itemId)}>Mở mục</a>
+          {!uploadReceipts.some(row => row.state === 'verified') &&
+            <p>Chưa xác nhận các tệp đã được lưu và kiểm tra trên Drive.</p>}
+          <ul>{uploadReceipts.map(row => <li key={row.capture_id || row.asset_id}>
+            <strong>{row.filename}</strong>: <a href={itemHref(row.item_id)}>Mở mục</a>
+            <div>{hasServerTime(row.received_at)
+              ? <>Đã tiếp nhận lúc <ServerTime value={row.received_at} /></>
+              : 'Máy chủ chưa cung cấp giờ tiếp nhận.'}</div>
+            {row.capture_id && <div>Lượt gửi: {row.capture_id}</div>}
+            <div>Trạng thái theo biên nhận: {fileDriveNotice(row.state)}</div>
           </li>)}</ul>
+          <p>Xem mục trong thư viện để kiểm tra trạng thái Drive mới nhất.</p>
         </div>}
       </section>
       <section className="panel" aria-labelledby="recent-title">
