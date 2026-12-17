@@ -6,6 +6,8 @@ from http import HTTPStatus
 from typing import BinaryIO, Protocol
 from urllib.parse import urlencode
 
+from catalog.models import Item
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -15,7 +17,10 @@ from .models import Asset, StorageLocation
 from .oauth import client_for_owner
 
 DRIVE_PROVIDER = "google_drive"
-BLOB_FIELDS = "id,size,sha256Checksum,md5Checksum,mimeType,version,headRevisionId,modifiedTime,trashed,appProperties"
+BLOB_FIELDS = (
+    "id,size,sha256Checksum,md5Checksum,mimeType,version,headRevisionId,"
+    "modifiedTime,trashed,appProperties,capabilities(canDownload)"
+)
 VERIFY_CHUNK_BYTES = 4 * 1024 * 1024
 
 
@@ -65,6 +70,40 @@ def unchanged_location(location):
         provider_file_id=location.provider_file_id, status=location.status,
         verified_at=location.verified_at, provider_revision=location.provider_revision,
         provider_modified_at=location.provider_modified_at,
+    )
+
+
+def download_forbidden(metadata):
+    """A readable metadata record is not proof of permission to read the blob."""
+    capabilities = metadata.get("capabilities")
+    return isinstance(capabilities, dict) and capabilities.get("canDownload") is False
+
+
+def sync_item_storage(item_id):
+    """Refresh the item summary from current Drive mappings inside a transaction.
+
+    Serialize summary writers on the item row, after locking their location.
+    Do not alter the item's authored fields or receipt timestamps.
+    """
+    Item.objects.select_for_update().only("pk").get(pk=item_id)
+    locations = StorageLocation.objects.filter(
+        asset__item_id=item_id, provider=DRIVE_PROVIDER
+    )
+    statuses = StorageLocation.Status
+    if locations.filter(
+        status__in=(statuses.FAILED, statuses.MISSING, statuses.INACCESSIBLE)
+    ).exists():
+        summary = "failed"
+    elif Asset.objects.filter(item_id=item_id).exclude(
+        pk__in=locations.filter(status=statuses.VERIFIED).values("asset_id")
+    ).exists():
+        summary = "pending"
+    else:
+        summary = "verified"
+    return bool(
+        Item.objects.filter(pk=item_id).exclude(asset_storage=summary).update(
+            asset_storage=summary
+        )
     )
 
 
@@ -126,6 +165,8 @@ class DriveStorage:
             or "mimeType" not in content
         ):
             raise DriveError("storage_identity_mismatch")
+        if download_forbidden(content):
+            raise DriveError("drive_read_forbidden", status=HTTPStatus.FORBIDDEN)
         return RemoteFile(
             file_id=file_id,
             size=int(content["size"]),
@@ -201,12 +242,39 @@ class DriveStorage:
         if size != asset.size or sha256 != asset.sha256:
             raise DriveError("storage_input_changed")
         location = self._reserve(asset)
+        try:
+            return self._save_reserved(asset, location, stream, size, md5, on_progress)
+        except DriveError as exc:
+            if exc.code != "drive_read_forbidden":
+                raise
+            # A definitive denial may arrive before the next reconciliation.
+            # Preserve any newer observation while marking the stale summary.
+            with transaction.atomic():
+                if on_progress:
+                    on_progress()
+                if not unchanged_location(location).update(
+                    status=StorageLocation.Status.INACCESSIBLE
+                ):
+                    raise DriveError("storage_verification_superseded", retryable=True) from exc
+                sync_item_storage(asset.item_id)
+            raise
+
+    def _save_reserved(self, asset, location, stream, size, md5, on_progress):
         file_id = location.provider_file_id
         try:
             remote = self._read(asset, file_id)
         except DriveError as error:
-            if error.status != HTTPStatus.NOT_FOUND or location.status == StorageLocation.Status.VERIFIED:
+            # A 404 is ambiguous: the same response covers deleted files and
+            # revoked permissions. Only a never-assessed reservation may create.
+            if (
+                error.status != HTTPStatus.NOT_FOUND
+                or location.status != StorageLocation.Status.PENDING
+                or location.verified_at is not None
+                or location.provider_revision
+            ):
                 raise
+            if not unchanged_location(location).exists():
+                raise DriveError("storage_verification_superseded", retryable=True)
             try:
                 self.client.upload_blob(
                     stream,

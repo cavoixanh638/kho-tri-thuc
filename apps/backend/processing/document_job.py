@@ -1,3 +1,4 @@
+import hashlib
 import logging
 
 from django.db import transaction
@@ -10,6 +11,14 @@ from .document_extract import PROCESSOR_VERSION, extract_document
 from .models import DerivedContent
 
 logger = logging.getLogger(__name__)
+
+
+def document_organize_key(asset, processor_version):
+    """A bounded key for the asset, exact bytes and extraction version."""
+    digest = hashlib.sha256(
+        f"{asset.sha256}:{processor_version}".encode("utf-8")
+    ).hexdigest()
+    return f"doc-organize:{asset.pk}:{digest}"
 
 
 def extract_from_staging(asset, path):
@@ -61,7 +70,7 @@ def extract_from_staging(asset, path):
         ).update(status=RelatedItem.Status.STALE)
         JobRepository.enqueue(
             kind="organize",
-            idempotency_key=f"asset:{asset.pk}:text:{asset.sha256}:{PROCESSOR_VERSION}",
+            idempotency_key=document_organize_key(asset, PROCESSOR_VERSION),
             item=item,
             input_ref={"item_id": str(item.pk)},
         )

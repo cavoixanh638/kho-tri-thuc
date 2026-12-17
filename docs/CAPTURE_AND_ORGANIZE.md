@@ -13,7 +13,9 @@ biên soạn thật có thể nhập vào kho đang dùng khi người dùng gia
 
 ## 1. Hành vi người dùng cần đạt
 
-Người dùng chỉ cần **gửi một lần**: URL Facebook/TikTok/YouTube/web hoặc ghi chú chữ; về sau có file hoặc URL + ghi chú. Hệ thống **lưu ngay lượt gửi cùng giờ server và nội dung gốc**, không bắt đợi worker, tải video, Google Drive hoặc AI. Sau đó hệ thống tự thu thập nội dung khả dụng, **tìm nhóm có sẵn và tự xếp nếu đủ tin cậy**, tìm các mục cụ thể có nội dung liên quan, đồng thời bảo toàn mọi thời điểm tiếp nhận.
+Người dùng có thể gửi liên kết, ghi chú hoặc tệp kèm chú thích. Hệ thống **lưu giờ tiếp nhận của máy chủ** và trả biên nhận ngay khi ghi thành công. Tác vụ nền tiếp tục thu thập nội dung khả dụng, xác minh tệp, tìm nhóm phù hợp và tìm các mục liên quan.
+
+Với tệp, mỗi yêu cầu `POST /api/v1/uploads` tạo một mục, một tệp, một lượt tiếp nhận và một tác vụ trong cùng giao dịch. Biên nhận có thêm `capture_id` và `received_at`. Gửi lại cùng khóa sẽ trả về lượt cũ. Gửi mới với khóa khác tạo lượt riêng dù tên giống nhau. Lịch sử chỉ hiển thị tên tệp đã bỏ đường dẫn. Thời gian hiển thị và lọc theo giờ Việt Nam. [Cách kiểm tra thủ công](workstreams/parallel-20261215/ket-qua/G01-G02-G03-G07.md).
 
 Không hứa "lấy đủ video/nội dung" khi nguồn bị chặn, riêng tư, không có phụ đề hoặc chưa cấu hình ASR. Chỉ được ghi "đã lưu file" khi upload đã verify. Nếu máy chủ/DB không sẵn sàng, UI phải nói "chưa tiếp nhận", không giả thông báo thành công. Offline/PWA queue là bổ sung có điều kiện sau kiểm thử.
 

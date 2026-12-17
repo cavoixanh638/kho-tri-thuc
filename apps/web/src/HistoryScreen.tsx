@@ -26,7 +26,7 @@ export function HistoryScreen() {
   }
 
   return <>
-    <PageTitle title="Lịch sử tiếp nhận" description="Mỗi lượt gửi có một dòng. Thời gian hiển thị theo giờ Việt Nam." />
+    <PageTitle title="Lịch sử tiếp nhận" description="Mỗi lượt tiếp nhận văn bản, liên kết hoặc tệp có một dòng theo dữ liệu máy chủ. Thời gian hiển thị theo giờ Việt Nam; trạng thái xác minh Drive xem trong mục tương ứng." />
     <section className="panel" aria-label="Lượt tiếp nhận">
       <form className="filters" onSubmit={filter}>
         <TextInput type="date" label="Ngày gửi từ" value={from} max={to || '9999-12-30'} onChange={(e) => setFrom(e.currentTarget.value)} />
