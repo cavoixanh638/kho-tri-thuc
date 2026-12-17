@@ -55,6 +55,7 @@ class G08ScoringTests(SimpleTestCase):
         self.assertEqual(len({r["source_article"] for r in self.corpus["items"]}), 20)
         self.assertEqual(set(Counter(r["source_article"] for r in self.corpus["items"]).values()), {2})
         self.assertEqual(self.corpus["source"]["license"], "CC BY-SA 4.0")
+        self.assertEqual(self.review["source_attribution"]["license"], "CC BY-SA 4.0")
         for row in self.review["items"]:
             self.assertEqual(set(row), {"id", "text", "assignments", "related"})
             self.assertIsNone(row["assignments"])
@@ -97,6 +98,8 @@ class G08ScoringTests(SimpleTestCase):
         self.review["items"][0]["assignments"] = [self.topic]
         self.predictions["items"][0]["auto"] = [self.project]
         result = score(self.corpus, self.predictions, self.review)
+        self.assertEqual(result["status"], "PARTIAL_REVIEW")
+        self.assertEqual(result["related_review_status"], "NOT_RUN")
         self.assertEqual(result["eligible_item_coverage"]["value"], 1)
         self.assertEqual(result["correct_eligible_item_coverage"]["value"], 0)
         self.assertEqual(result["assignment_precision"]["value"], 0)
@@ -260,6 +263,19 @@ class G08DecisionTests(TestCase):
         self.assertEqual(undo(self.owner.pk, second.pk, reject["undo_receipt"], session)["state"], "undone")
         self.assertTrue(review(self.owner.pk, second.pk, session)["proposals"])
         self.assertFalse(ItemTag.objects.filter(item=second).exists())
+
+    def test_manual_accept_survives_worker_after_text_change(self):
+        item = self.item("Nhãn: Tài liệu số")
+        proposal = self.proposal(item, "tag")
+        decide(self.owner.pk, item.pk, proposal["receipt"], "accept")
+        accepted = ItemTag.objects.get(item=item, tag=self.tag)
+        self.assertEqual(accepted.origin, Assignment.Origin.USER)
+        self.assertFalse(accepted.user_pinned)
+        before = model_to_dict(accepted)
+        item.note = "Nội dung đã sửa, không còn cụm nhãn cũ."
+        item.save(update_fields=["note"])
+        run_job(item)
+        self.assertEqual(model_to_dict(ItemTag.objects.get(pk=accepted.pk)), before)
 
     def test_dismissed_related_pair_not_reactivated(self):
         note = "Lưu trữ tài liệu có phiên bản và bằng chứng."

@@ -23,6 +23,9 @@ def load_corpus(path=FIXTURE):
     if any(not r["text"].strip() or not r.get("source_url") for r in rows):
         raise ValueError("empty content or source")
     labels(data)
+    if any(r["source_topic"] not in data["taxonomy"]["topics"] or not r["source_article"]
+           or r["source_url"] != data["source"]["url"] for r in rows):
+        raise ValueError("invalid source anchor or pinned source URL")
     return data
 
 
@@ -51,6 +54,10 @@ def blank_review(corpus):
         "reviewed_at": "",
         "attest_before_results": False,
         "allowed_assignments": sorted(labels(corpus)),
+        "source_attribution": {
+            key: corpus["source"][key]
+            for key in ("name", "authors", "publication", "url", "license", "license_url", "paper")
+        },
         "items": [
             {"id": r["id"], "text": r["text"], "assignments": None, "related": None}
             for r in corpus["items"]
@@ -98,7 +105,7 @@ def _review(corpus, review):
     rows = _index(corpus, review)
     allowed = labels(corpus)
     originals = {r["id"]: r["text"] for r in corpus["items"]}
-    if set(review["allowed_assignments"]) != allowed:
+    if set(_list(review["allowed_assignments"], allowed)) != allowed:
         raise ValueError("review taxonomy changed")
     filled = False
     for item_id, row in rows.items():
@@ -111,7 +118,8 @@ def _review(corpus, review):
     if filled:
         if (review.get("review_origin") != "independent_human"
                 or review.get("attest_before_results") is not True
-                or not str(review.get("reviewer_id", "")).strip()):
+                or not isinstance(review.get("reviewer_id"), str)
+                or not review["reviewer_id"].strip()):
             raise ValueError("filled review needs independent reviewer attestation")
         try:
             when = datetime.fromisoformat(review["reviewed_at"])
@@ -214,7 +222,8 @@ def score(corpus, predictions, review):
         return "COMPLETE_REVIEW" if count == n else "PARTIAL_REVIEW" if count else "NOT_RUN"
 
     return {
-        "status": status(min(reviewed, related_reviewed)),
+        "status": ("COMPLETE_REVIEW" if reviewed == related_reviewed == n
+                   else "PARTIAL_REVIEW" if reviewed or related_reviewed else "NOT_RUN"),
         "assignment_review_status": status(reviewed),
         "related_review_status": status(related_reviewed),
         "reviewer_attestation": review.get("attest_before_results") is True,

@@ -11,7 +11,7 @@
 
 ## Chấm mù trước khi xem dự đoán
 
-Từ gốc repo, dùng Python 3.11+ (không cần Django/network):
+Có sẵn [phiếu chấm mù trống (JSON)](review-template.json) gồm đủ 40 đoạn và danh sách nhãn. Tải riêng tệp này, không mở fixture chứa tên bài hoặc CI log khi chấm. Có thể tạo lại tệp tương đương từ gốc repo với Python 3.11+ (không cần Django/network):
 
 ```sh
 python evals/organization/independent/run.py prepare --out g08-review.json
@@ -67,7 +67,7 @@ Mẫu số 0 => null (NOT_RUN), không biến thành 100%. Phiếu một phần 
 
 ## Bảo toàn quyết định
 
-Test mới kiểm pin/manual qua lần chạy worker lặp, bỏ folder qua explorer rồi reprocess, thêm lại chủ động, accept/undo, pin/undo, reject/undo và RelatedItem đã dismissed không tự kích hoạt lại. Reject review hiện chỉ theo session; không bảo đảm tồn tại qua phiên mới hoặc tự chặn worker. Bỏ Topic qua explorer có exclusion bền vững. Không mở rộng sang migration/tag/project exclusion trong G08; B05/G00 cần xử lý riêng. Test pair dismissal dùng provider cố định để kiểm persistence, không tính là đo recall.
+Test mới kiểm pin/manual qua lần chạy worker lặp, bỏ folder qua explorer rồi reprocess, thêm lại chủ động, accept/undo, pin/undo, reject/undo và RelatedItem đã dismissed không tự kích hoạt lại. Accept đã hoàn tác chỉ khôi phục trạng thái trước quyết định, không tự tạo exclusion cho worker tương lai; accept thủ công chưa ghim vẫn phải được giữ qua worker và thay đổi văn bản. Reject review hiện chỉ theo session; không bảo đảm tồn tại qua phiên mới hoặc tự chặn worker. Bỏ Topic qua explorer có exclusion bền vững. Không mở rộng sang migration/tag/project exclusion trong G08; B05/G00 cần xử lý riêng. Test pair dismissal dùng provider cố định để kiểm persistence, không tính là đo recall.
 
 ## Đối chiếu kết quả cũ và giới hạn
 
