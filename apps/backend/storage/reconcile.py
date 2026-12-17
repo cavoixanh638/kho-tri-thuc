@@ -12,7 +12,7 @@ from processing.models import DerivedContent
 
 from .drive import DriveError
 from .models import StorageLocation
-from .service import BLOB_FIELDS, DRIVE_PROVIDER
+from .service import BLOB_FIELDS, DRIVE_PROVIDER, download_forbidden, sync_item_storage
 
 RECONCILE_FIELDS = f"{BLOB_FIELDS},name,parents"
 
@@ -103,6 +103,13 @@ def probe_location(location, *, client, account):
     }
     if metadata.get("trashed") is True:
         return ReconcileResult(status.MISSING, "trashed", **result_metadata)
+    if download_forbidden(metadata):
+        # Do not advance the last assessed byte revision from a permission-only
+        # observation, even if Drive still returns the original checksum.
+        return ReconcileResult(
+            status.INACCESSIBLE, "inaccessible", "drive_read_forbidden",
+            remote_name=result_metadata["remote_name"], outside_root=outside_root,
+        )
 
     try:
         size = int(metadata["size"])
@@ -223,9 +230,13 @@ def reconcile_location(location, *, client, account):
                 asset.save(update_fields=["content_version"])
                 _mark_derived_stale(asset)
 
-        if not fields:
-            return result
-        if result.status == status.VERIFIED:
-            fields["verified_at"] = timezone.now()
-        StorageLocation.objects.filter(pk=current.pk).update(**fields)
-        return replace(result, applied=True)
+        if fields:
+            if result.status == status.VERIFIED:
+                fields["verified_at"] = timezone.now()
+            StorageLocation.objects.filter(pk=current.pk).update(**fields)
+        # Also repair legacy stale summaries after a definitive observation,
+        # without treating a same-revision, checksum-free probe as verification.
+        summary_changed = False
+        if fields or result.outcome != "content_unverified":
+            summary_changed = sync_item_storage(current.asset.item_id)
+        return replace(result, applied=bool(fields) or summary_changed)

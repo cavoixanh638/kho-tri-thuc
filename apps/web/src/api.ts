@@ -3,7 +3,7 @@ export const SESSION_EXPIRED_EVENT = 'session-expired';
 export type Session = { authenticated: boolean; username: string | null; csrf_token: string };
 export type Receipt = { capture_id: string; item_id: string; received_at: string; state: string };
 export type Capture = Receipt & {
-  raw_kind: 'link' | 'text';
+  raw_kind: 'link' | 'text' | 'file';
   raw_text: string;
   original_url: string;
   source_channel: string;
@@ -31,7 +31,14 @@ export type Item = {
 };
 export type Page<T> = { results: T[]; next_offset: number | null };
 export type DriveStatus = { state: string; display_name: string };
-export type UploadReceipt = { item_id: string; asset_id: string; state: string };
+// Old upload servers omit the capture event and server timestamp. Never synthesize them.
+export type UploadReceipt = {
+  item_id: string;
+  asset_id: string;
+  state: string;
+  capture_id?: string | null;
+  received_at?: string | null;
+};
 
 export class ApiError extends Error {
   constructor(readonly status: number) {

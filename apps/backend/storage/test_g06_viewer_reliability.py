@@ -5,6 +5,7 @@ import json
 import wave
 from io import BytesIO
 from time import perf_counter
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from PIL import Image
@@ -17,6 +18,9 @@ from pypdf import PdfWriter
 from .drive import DriveError
 from .models import Asset, StorageLocation
 from .pdf_source_cache import MAX_PDF_BYTES, VerifiedPdfCache
+from .reconcile import reconcile_location
+from .service import DriveStorage
+from .test_drive_storage import FakeDrive
 from .test_pdf_page_api import pdf_fixture
 from .viewer_api import MAX_RANGE
 
@@ -280,4 +284,76 @@ class G06ViewerReliabilityTests(TestCase):
         self.asset.save(update_fields=["content_version"])
         self.assert_error(self.client.get(url, HTTP_RANGE="bytes=44-143"), 409, "viewer_source_changed")
         self.assertEqual(self.reads, [])
+        self.assert_note_preserved()
+
+
+    def test_g07_warm_pdf_reconcile_permission_restore_and_changed_source(self):
+        # Real DriveStorage/reconcile code, only the provider client is fake.
+        # Unlike a read_range stub this exercises the capability/identity
+        # checks on both sides of each byte request and the persisted status.
+        self.make_asset(pdf_fixture())
+        self.asset.locations.all().delete()
+        drive = FakeDrive()
+        account = SimpleNamespace(owner_id=self.owner.pk, root_folder_id="root")
+        storage = DriveStorage(drive, account)
+        location = storage.save(self.asset, BytesIO(self.body))
+        remote = drive.files[location.provider_file_id]
+        remote.update(capabilities={"canDownload": True}, headRevisionId="binary-1")
+        reads = []
+
+        def read_blob(file_id, start, end, size):
+            self.assertEqual(file_id, location.provider_file_id)
+            self.assertEqual(size, len(self.body))
+            reads.append((start, end))
+            return self.body[start:end + 1]
+
+        def reconcile():
+            location.refresh_from_db()
+            return reconcile_location(location, client=drive, account=account)
+
+        with (
+            patch.object(drive, "read_blob_range", create=True, side_effect=read_blob),
+            patch("storage.pdf_page_api.storage_for_owner", return_value=storage),
+            patch("storage.viewer_api.storage_for_owner", return_value=storage),
+        ):
+            self.assertEqual(self.client.get(self.pdf_url(1)).status_code, 200)
+            self.assertEqual(reads, [(0, len(self.body) - 1)])
+            reads.clear()
+            self.assertEqual(self.client.get(self.pdf_url(2)).status_code, 200)
+            self.assertEqual(reads, [(0, 0)])
+            reads.clear()
+
+            # Permission loss before reconcile must already block cached pages.
+            remote.update(version="2", capabilities={"canDownload": False})
+            self.assert_error(self.client.get(self.pdf_url(3)), 409, "viewer_source_unavailable")
+            self.assert_error(self.client.get(self.asset_url("viewer")), 409,
+                              "viewer_source_unavailable")
+            self.assertEqual(reads, [])
+            self.assertEqual(reconcile().outcome, "inaccessible")
+            self.assert_error(self.client.get(self.pdf_url(3)), 409, "viewer_not_supported")
+            self.assertEqual(reads, [])
+
+            # A permission-only observation cannot advance the verified revision.
+            location.refresh_from_db()
+            self.assertEqual(location.provider_revision, "1")
+            remote.update(version="3", capabilities={"canDownload": True})
+            self.assertEqual(reconcile().outcome, "verified")
+            self.assertEqual(self.client.get(self.pdf_url(3)).status_code, 200)
+            self.assertEqual(reads, [(0, 0)])
+            reads.clear()
+
+            # Changed binary digest, even with the same size, rejects the cached
+            # page before reading it and reconciliation records a failed source.
+            remote.update(version="4", headRevisionId="binary-2",
+                          sha256Checksum="f" * 64)
+            self.assert_error(self.client.get(self.pdf_url(1)), 409, "viewer_source_unavailable")
+            self.assertEqual(reads, [])
+            self.assertEqual(reconcile().outcome, "content_changed")
+            self.assert_error(self.client.get(self.pdf_url(1)), 409, "viewer_not_supported")
+            self.assertEqual(reads, [])
+        self.asset.refresh_from_db()
+        self.assertEqual(self.asset.sha256, hashlib.sha256(self.body).hexdigest())
+        self.assertEqual(self.asset.content_version, 1)
+        self.assertEqual(drive.uploads, 1)
+        self.assertEqual(self.asset.locations.count(), 1)
         self.assert_note_preserved()
