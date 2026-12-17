@@ -4,6 +4,10 @@
 
 ## Tạo gói và xác minh bản sao
 
+**Khi nâng cấp để có lịch sử gửi tệp** hãy sao lưu trước khi chạy `ingestion.0003_file_capture`. Gói v5 đã lưu các lượt tiếp nhận. Sau khi khôi phục vào cơ sở dữ liệu trống, so sánh thêm mã lượt gửi, mã mục, tên tệp và giờ nhận của một tệp mới. Xác minh riêng bản gốc trên Drive và giữ thư mục tệp chờ nếu còn tác vụ dở dang. Bản sao PostgreSQL không chứa các tệp đó.
+
+Chỉ hạ về `ingestion.0002` khi chưa có lượt gửi loại `file`. Nếu đã có, thao tác sẽ dừng để bảo vệ lịch sử. Giữ cơ sở dữ liệu hiện tại và thử bản sao trước nâng cấp trên cơ sở dữ liệu khác. Đối chiếu mọi thay đổi phát sinh trước khi cân nhắc chuyển lại. Không xóa biên nhận để ép hạ phiên bản.
+
 Dùng Python 3.11 trở lên. Khi chạy native, đặt `psql`, `pg_dump` và `pg_restore` PostgreSQL 18 trên PATH. Đặt `PGHOST`, `PGPORT`, `PGUSER` và `PGDATABASE` cho kết nối nguồn. Dùng cơ chế xác thực libpq của môi trường. Chọn `$ktBundle` là một đường dẫn mới có thư mục cha đã tồn tại, và `$ktCopy` là một đường dẫn mới trên nơi lưu ngoài Drive.
 
 ```powershell

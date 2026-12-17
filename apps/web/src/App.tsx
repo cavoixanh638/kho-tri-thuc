@@ -1,5 +1,5 @@
 import { Button, Menu, PasswordInput, TextInput } from '@mantine/core';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { ApiError, request, SESSION_EXPIRED_EVENT, type Session } from './api';
 import { CaptureScreen } from './CaptureScreen';
 import { HistoryScreen } from './HistoryScreen';
@@ -8,6 +8,8 @@ import { LibraryScreen } from './LibraryScreen';
 import { SearchScreen } from './SearchScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { KnowledgeCommandPalette } from './KnowledgeCommandPalette';
+import { KnowledgeWorkspace } from './KnowledgeWorkspace';
+import { clearWorkspaceTabs, allowTabNavigation } from './WorkspaceTabs';
 import { ErrorNotice, Loading, PageTitle } from './views';
 
 const links = [
@@ -29,7 +31,11 @@ function Header({ path, username, onLogout, signingOut }: {
   signingOut: boolean;
 }) {
   const active = path.startsWith('#/muc/') ? '#/thu-vien' : path.split('?', 1)[0];
-  return <header className="site-header">
+  return <header className="site-header" onClick={event => {
+    if (!onLogout || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const href = event.target instanceof Element ? event.target.closest('a')?.getAttribute('href') : undefined;
+    if (href?.startsWith('#/') && href !== path && !allowTabNavigation()) event.preventDefault();
+  }}>
     <div className="shell header-inner">
       <Brand />
       {onLogout && <>
@@ -97,6 +103,11 @@ function activePath() {
   return window.location.hash || '#/gui';
 }
 
+function routeEntry(history: History): { sequence: number; index: number } | undefined {
+  const entry = history.state?.knowledgeRoute;
+  if (typeof entry?.sequence === 'number' && Number.isSafeInteger(entry.index)) return entry;
+}
+
 export function App() {
   const [path, setPath] = useState(activePath);
   const [driveResult, setDriveResult] = useState<string>();
@@ -105,6 +116,10 @@ export function App() {
   const [revision, setRevision] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState(false);
+  const authenticated = session?.authenticated === true;
+  const guardNavigation = useRef(false);
+
+  useEffect(() => { guardNavigation.current = authenticated; }, [authenticated]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -117,12 +132,59 @@ export function App() {
       setPath(url.hash);
     }
 
-    function handleLocation() {
+    const history = window.history;
+    const initialEntry = routeEntry(history);
+    let hash = window.location.hash;
+    let sequence = initialEntry?.sequence ?? Math.random();
+    let index = initialEntry?.index ?? 0;
+    let position = window.navigation?.currentEntry?.index;
+    let historyLength = history.length;
+    function remember(href = window.location.href, at = index) {
+      history.replaceState({ ...history.state, knowledgeRoute: { sequence, index: at } }, '', href);
+    }
+    if (!initialEntry) remember();
+
+    function handleLocation(event: HashChangeEvent) {
+      if (event.newURL && event.newURL !== window.location.href) return;
+      const nextHash = window.location.hash;
+      const entry = routeEntry(history);
+      const nextIndex = entry?.sequence === sequence ? entry.index : undefined;
+      const nextPosition = window.navigation?.currentEntry?.index;
+      // A fresh fragment has no route state yet. Replacing it with the old URL
+      // would leave two identical editor entries and swallow the next Back.
+      const delta = position !== undefined && nextPosition !== undefined ? nextPosition - position
+        : nextIndex !== undefined ? nextIndex - index
+          : history.length > historyLength ? 1 : 0;
+      historyLength = history.length;
+      if (nextHash === hash) {
+        position = nextPosition;
+        index = nextIndex ?? index;
+        return;
+      }
+      if (guardNavigation.current && !allowTabNavigation()) {
+        if (delta) {
+          if (!entry && delta === 1) remember(window.location.href, index + 1);
+          history.go(-delta);
+        } else {
+          // Older browsers may not expose a direction for a replaced entry.
+          const previous = new URL(window.location.href);
+          previous.hash = hash;
+          sequence = Math.random();
+          index = 0;
+          remember(previous.href);
+        }
+        return;
+      }
+      hash = nextHash;
+      position = nextPosition;
+      index = nextIndex ?? index + 1;
+      if (nextIndex === undefined) remember();
       setPath(activePath());
       window.scrollTo(0, 0);
     }
 
     function checkSession() {
+      guardNavigation.current = false;
       setSession(undefined);
       setRevision((value) => value + 1);
     }
@@ -150,6 +212,8 @@ export function App() {
     setLogoutError(false);
     try {
       const result = await request<Session>('/session', { method: 'DELETE', csrf: session.csrf_token });
+      clearWorkspaceTabs(session.username);
+      guardNavigation.current = false;
       setSession(result);
       setDriveResult(undefined);
       window.location.hash = '#/gui';
@@ -161,20 +225,23 @@ export function App() {
   }
 
   const itemId = /^#\/muc\/([a-f\d-]{36})$/i.exec(path)?.[1];
-  const authenticated = session?.authenticated === true;
+  const commands = <KnowledgeCommandPalette currentItemId={itemId} onAction={(action) => {
+    if ((action === 'day' || (action === 'create' && !path.startsWith('#/thu-vien'))) && !allowTabNavigation()) return;
+    if (action === 'day') window.location.hash = '#/thu-vien?view=timeline';
+    else if (action === 'create') {
+      if (path.startsWith('#/thu-vien')) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action } }));
+      else window.location.hash = '#/gui';
+    } else if (itemId) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action, itemId } }));
+    else window.location.hash = '#/thu-vien';
+  }} />;
 
   return <>
-    <a className="skip-link" href="#main-content">Bỏ qua điều hướng, đến nội dung chính</a>
+    <a className="skip-link" href="#main-content" onClick={event => {
+      event.preventDefault();
+      document.getElementById('main-content')?.focus();
+    }}>Bỏ qua điều hướng, đến nội dung chính</a>
     <Header path={path} username={session?.username} onLogout={authenticated ? () => void logout() : undefined} signingOut={signingOut} />
-    <main id="main-content" className="shell canvas" tabIndex={-1}>
-      {authenticated && <KnowledgeCommandPalette currentItemId={itemId} onAction={(action) => {
-        if (action === 'day') window.location.hash = '#/thu-vien?view=timeline';
-        else if (action === 'create') {
-          if (path.startsWith('#/thu-vien')) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action } }));
-          else window.location.hash = '#/gui';
-        } else if (itemId) window.dispatchEvent(new CustomEvent('knowledge-command', { detail: { action, itemId } }));
-        else window.location.hash = '#/thu-vien';
-      }} />}
+    <main id="main-content" className={authenticated ? "shell canvas workspace-shell" : "shell canvas"} tabIndex={-1}>
       {logoutError && <ErrorNotice retry={() => void logout()}>Chưa đăng xuất được.</ErrorNotice>}
       {!session && <>
         <PageTitle title="Kho Tri Thức" />
@@ -186,12 +253,12 @@ export function App() {
         </section>
       </>}
       {session && !authenticated && <Login csrf={session.csrf_token} onLogin={setSession} />}
-      {session && authenticated && (itemId ? <ItemScreen id={itemId} csrf={session.csrf_token} key={itemId} />
+      {session && authenticated && <KnowledgeWorkspace key={session.username} path={path} csrf={session.csrf_token} owner={session.username} commands={commands}>{itemId ? <ItemScreen id={itemId} csrf={session.csrf_token} key={itemId} />
         : path === '#/lich-su' ? <HistoryScreen />
-          : path.split('?', 1)[0] === '#/thu-vien' ? <LibraryScreen csrf={session.csrf_token} />
+          : path.split('?', 1)[0] === '#/thu-vien' ? <LibraryScreen csrf={session.csrf_token} owner={session.username} />
             : path.split('?', 1)[0] === '#/tim-kiem' ? <SearchScreen path={path} key={path} />
               : path === '#/cai-dat' ? <SettingsScreen csrf={session.csrf_token} driveResult={driveResult} username={session.username} />
-                : <CaptureScreen csrf={session.csrf_token} />)}
+                : <CaptureScreen csrf={session.csrf_token} />}</KnowledgeWorkspace>}
     </main>
   </>;
 }

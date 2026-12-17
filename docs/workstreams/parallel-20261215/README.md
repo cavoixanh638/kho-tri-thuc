@@ -1,6 +1,6 @@
 # Kho Tri Thức · Kế hoạch làm song song trên GitHub
 
-**Gửi cho mỗi AI một đường dẫn trong bảng dưới.** Mỗi đề bài có mục tiêu, phạm vi tệp, điều kiện kiểm tra và cách bàn giao. Nếu có hai AI, ưu tiên G01 và G02 để xử lý lỗi thiếu lịch sử tải tệp. Có bốn AI thì thêm G00 và G03. Cả mười nhóm đều có thể bắt đầu từ nhánh riêng.
+**Cập nhật ngày 15/12/2026.** G01, G02, G03 và G07 đã được ghép và kiểm thử chung. Xem [kết quả, giới hạn và việc còn lại trên Windows](ket-qua/G01-G02-G03-G07.md) trước khi giao việc tiếp. Các đề bài dưới đây lưu lại phạm vi ban đầu.
 
 Kế hoạch lập ngày 13/12/2026, đối chiếu lại với [main tại 486114b](https://github.com/cavoixanh638/kho-tri-thuc/tree/486114b472fa03bcc13a69a8cacce259a1340caa) ngày 15/12/2026. Mở [danh sách PR hiện tại](https://github.com/cavoixanh638/kho-tri-thuc/pulls) trước khi nhận việc. Bảng ghi phân công dự kiến, chưa ghi nhận AI nào đã bắt đầu.
 
