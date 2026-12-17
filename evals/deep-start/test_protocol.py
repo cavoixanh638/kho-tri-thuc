@@ -1,6 +1,6 @@
 """Pure runner checks; run with python -m unittest discover -s evals/deep-start."""
 import unittest
-from protocol import compare_quality, digest, latency
+from protocol import cold_summary, compare_quality, digest, latency, retrieval_fixture
 
 
 def fixture():
@@ -21,6 +21,25 @@ class ProtocolTests(unittest.TestCase):
                                                "p95_ms": 4, "max_ms": 4})
         with self.assertRaises(ValueError):
             latency([float("nan")])
+
+    def test_gold_is_not_sent_to_child(self):
+        fixture = {"items": [], "urls": {}, "cases": [{"id": "q", "query": "query", "filters": {"owner": "main"},
+                                                       "accept": ["gold"], "kind": "no", "answer": "secret"}]}
+        self.assertEqual(retrieval_fixture(fixture), {"items": [], "urls": {}, "cases": [
+            {"id": "q", "query": "query", "filters": {"owner": "main"}}]})
+
+    def test_cold_stage_summary_keeps_coverage_and_exclusive_time(self):
+        names = ("cold", "repeat", "different", "switch_owner", "after_edit", "after_delete")
+        def row(ms, stages):
+            return {"startup": {"ms": 12}, "samples": [
+                {"name": name, "ms": ms, "after": {"peak_rss_bytes": 100},
+                 "profile": {"stages": stages if name == "cold" else {}}} for name in names]}
+        stages = {"load": {"inclusive_ns": 4_000_000, "exclusive_ns": 3_000_000}}
+        result = cold_summary([row(10, stages), row(14, {})])
+        self.assertEqual(result["cold"]["median_ms"], 12)
+        self.assertEqual(result["cold_stages"]["load"]["processes_with_stage"], 1)
+        self.assertEqual(result["cold_stages"]["load"]["processes"], 2)
+        self.assertEqual(result["cold_stages"]["load"]["exclusive_ms"]["median_ms"], 3)
 
     def test_quality_gate_and_deltas(self):
         cases, baseline = fixture()

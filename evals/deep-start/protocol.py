@@ -64,3 +64,27 @@ def compare_quality(cases, baseline, candidate, published):
             "quality_gate": not changed and not historical_changed and not trial["default_lost"]
                             and not (before - after) and trial["with_source"] >= 920
                             and trial["answer_no"] == 19 and trial["withheld_shown"] <= 60}
+
+
+def retrieval_fixture(fixture):
+    """Only retrieval inputs enter child processes, never gold answers."""
+    return {"items": fixture["items"], "urls": fixture["urls"],
+            "cases": [{"id": case["id"], "query": case["query"], "filters": case.get("filters", {})}
+                      for case in fixture["cases"]]}
+
+
+def cold_summary(rows):
+    """Aggregate first-request stages, retaining coverage when a stage is absent."""
+    names = ("cold", "repeat", "different", "switch_owner", "after_edit", "after_delete")
+    result = {name: latency([s["ms"] for row in rows for s in row["samples"] if s["name"] == name])
+              for name in names}
+    result["startup"] = latency([row["startup"]["ms"] for row in rows])
+    result["peak_rss_bytes"] = max(s["after"]["peak_rss_bytes"] for row in rows for s in row["samples"])
+    cold = [s["profile"]["stages"] for row in rows for s in row["samples"] if s["name"] == "cold"]
+    stages = sorted({name for sample in cold for name in sample})
+    result["cold_stages"] = {name: {
+        "inclusive_ms": latency([sample[name]["inclusive_ns"] / 1e6 for sample in cold if name in sample]),
+        "exclusive_ms": latency([sample[name]["exclusive_ns"] / 1e6 for sample in cold if name in sample]),
+        "processes_with_stage": sum(name in sample for sample in cold), "processes": len(cold)}
+        for name in stages}
+    return result

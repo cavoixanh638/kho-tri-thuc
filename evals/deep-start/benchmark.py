@@ -18,7 +18,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from protocol import compare_quality, digest, latency
+from protocol import compare_quality, digest, latency, cold_summary, retrieval_fixture
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -143,9 +143,11 @@ def worker(config_path, out):
                    "reranker_loaded": reranking._model is not None}
         if startup["encoder_loaded"] or startup["reranker_loaded"]:
             raise RuntimeError("Unintended startup preloading")
-        allowed = {key: set(str(pk) for pk in Item.objects.filter(
-            owner_id=scope.owner_id, deleted_at__isnull=True).values_list("pk", flat=True))
-                   for key, scope in scopes.items()} if mode != "quality" else {}
+        owner_ids = {scope.owner_id for scope in scopes.values()}
+        owner_items = {owner: set(str(pk) for pk in Item.objects.filter(
+            owner_id=owner, deleted_at__isnull=True).values_list("pk", flat=True)) for owner in owner_ids}
+        allowed = {key: owner_items[scope.owner_id] - ({str(scope.exclude_item_id)} if scope.exclude_item_id else set())
+                   for key, scope in scopes.items()}
         samples = []
 
         def search(case, name, deep):
@@ -158,7 +160,7 @@ def worker(config_path, out):
             ids = [str(hit.item_id) for hit in page.hits]
             if len(ids) != len(set(ids)) or any(i not in labels for i in ids):
                 raise RuntimeError("Unexpected result identity")
-            if key in allowed and set(ids) - allowed[key]:
+            if set(ids) - allowed[key]:
                 raise RuntimeError("Owner or deletion scope violation")
             if deep and cfg["arm"] != "fallback" and page.ranking != "deep_context":
                 raise RuntimeError("Real model run fell back")
@@ -201,7 +203,10 @@ def worker(config_path, out):
                     note.title = "Nhà kính đã chuyển sang khu B"
                     note.note = "Nhà kính khu B, cây lan và lịch chăm sóc mới."
                     note.save(update_fields=["title", "note"])
-                    _, edited = search(same, "after_edit", True)
+                    edited_page, edited = search(same, "after_edit", True)
+                    if any("Nguồn nước và lịch chăm sóc cây." in evidence.snippet
+                           for hit in edited_page.hits if hit.item_id == note.pk for evidence in hit.evidence):
+                        raise RuntimeError("Stale evidence after edit")
                     if cfg["arm"] != "fallback" and edited["profile"]["counts"].get("index_rebuilt_documents") != 1:
                         raise RuntimeError("Changed content was not reindexed exactly once")
                     note.deleted_at = django_timezone.now()
@@ -224,6 +229,7 @@ def run(args):
     args.out.parent.mkdir(parents=True, exist_ok=True)
     base = {"app_commit": subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
             "app_sha256": offline.backend_digest(BACKEND), "runner_sha256": offline.sha(Path(__file__)),
+            "protocol_sha256": offline.sha(HERE / "protocol.py"),
             "platform": platform.platform(), "python": platform.python_version(), "cpu_count": os.cpu_count(),
             "os_page_cache": "not flushed; fresh process is not a cold filesystem cache"}
     if not args.fallback_only:
@@ -256,7 +262,10 @@ def run(args):
     with TemporaryDirectory(prefix="kt-g05-", dir=args.stage_dir) as work:
         work = Path(work)
         payload, mapping = work / "fixture.json", work / "mapping.json"
-        offline.write(payload, fixture)
+        # Keep gold answer/accept lists with the parent scorer only.
+        retrieval = retrieval_fixture(fixture)
+        offline.write(payload, retrieval)
+        base["fixture_sha256"] = digest(retrieval)
         dbdir = work / "db"
         dbdir.mkdir()
         with offline.disposable_database(args.pg_bin, dbdir) as db:
@@ -283,7 +292,8 @@ def run(args):
                 if historical["corpus_sha256"] != offline.CORPUS_SHA:
                     raise ValueError("Historical corpus digest differs")
                 comparison = compare_quality(fixture["cases"], runs[0]["rows"], runs[1]["rows"], historical["rows"])
-                report = {**base, "status": "MEASURED", "kind": "quality", "runs": runs, "comparison": comparison}
+                report = {**base, "status": "MEASURED", "kind": "quality", "runs": runs, "comparison": comparison,
+                          "corpus_sha256": offline.CORPUS_SHA, "published_receipt_sha256": offline.sha(FUSION / "offline-button-1000.json.gz")}
             else:
                 arms = ["fallback"] if args.fallback_only else ["default", "basic"]
                 runs, prepare = [], []
@@ -312,15 +322,22 @@ def run(args):
                 for row in runs:
                     key = row["arm"] + "/" + row["cache_state"]
                     groups.setdefault(key, []).append(row)
-                summary = {key: {name: latency([s["ms"] for row in rows for s in row["samples"] if s["name"] == name])
-                                 for name in ("cold", "repeat", "different", "switch_owner", "after_edit", "after_delete")}
-                           | {"startup": latency([row["startup"]["ms"] for row in rows]),
-                              "peak_rss_bytes": max(s["after"]["peak_rss_bytes"] for row in rows for s in row["samples"])}
-                           for key, rows in groups.items()}
+                summary = {key: cold_summary(rows) for key, rows in groups.items()}
+                delta = {}
+                if not args.fallback_only:
+                    for state in ("empty", "persisted"):
+                        before, after = (summary[f"{arm}/{state}"] for arm in ("default", "basic"))
+                        delta[state] = {metric: after[phase][field] - before[phase][field]
+                                        for metric, phase, field in (
+                                            ("cold_median_ms", "cold", "median_ms"),
+                                            ("cold_p95_ms", "cold", "p95_ms"),
+                                            ("startup_median_ms", "startup", "median_ms"),
+                                            ("repeat_median_ms", "repeat", "median_ms"))}
+                        delta[state]["peak_rss_bytes"] = after["peak_rss_bytes"] - before["peak_rss_bytes"]
                 report = {**base, "status": "MEASURED", "kind": "fallback" if args.fallback_only else "synthetic",
                           "main_owner_notes": args.notes, "foreign_owner_notes": 1,
                           "processes_per_arm_state": args.processes,
-                          "prepare": prepare, "runs": runs, "summary": summary}
+                          "prepare": prepare, "runs": runs, "summary": summary, "basic_minus_default": delta}
     offline.write(args.out, report)
     return 0 if report.get("comparison", {}).get("quality_gate", True) else 1
 
