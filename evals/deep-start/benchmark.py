@@ -1,8 +1,11 @@
 """G05 cold-process benchmark and optional full public-corpus A/B. No downloads."""
+from time import perf_counter
+
+START = perf_counter()
+
 import argparse
 from dataclasses import asdict
 from datetime import datetime, timezone
-from functools import partial
 import gzip
 import json
 import os
@@ -13,12 +16,10 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import perf_counter
 from unittest.mock import patch
 
 from protocol import compare_quality, digest, latency
 
-START = perf_counter()
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FUSION = ROOT / "evals/vietnamese-journeys/public-fusion"
@@ -71,9 +72,16 @@ def install_trial(arm, encoder, reranking, profile):
     # Changes only this disposable process. Neither production settings nor model
     # pins change. A separate cache for each arm prevents cross-recipe reuse.
     if arm == "basic":
-        import onnxruntime as ort
-        encoder._BgeEncoder = partial(encoder._BgeEncoder,
-                                      graph_optimization_level=ort.GraphOptimizationLevel.ORT_ENABLE_BASIC)
+        original = encoder._BgeEncoder
+
+        def build(files):
+            # Delay the native import until the encoder would normally load.
+            # Do not move any load cost to startup in the experimental arm.
+            with profile.stage("candidate_runtime_import"):
+                import onnxruntime as ort
+            return original(files, graph_optimization_level=ort.GraphOptimizationLevel.ORT_ENABLE_BASIC)
+
+        encoder._BgeEncoder = build
     reranking._BgeReranker.__init__ = profile.timed("reranker_load")(reranking._BgeReranker.__init__)
     reranking._BgeReranker.scores = profile.timed("reranker_inference")(reranking._BgeReranker.scores)
 
@@ -154,7 +162,7 @@ def worker(config_path, out):
                 raise RuntimeError("Owner or deletion scope violation")
             if deep and cfg["arm"] != "fallback" and page.ranking != "deep_context":
                 raise RuntimeError("Real model run fell back")
-            if deep and cfg["arm"] == "fallback" and page.ranking not in ("local_lexical", "local_bge"):
+            if deep and cfg["arm"] == "fallback" and page.ranking != "local_lexical":
                 raise RuntimeError("Missing model did not use fallback")
             sample = {"name": name, "ms": ms, "ranking": page.ranking,
                       "before": before, "after": memory(), "profile": trace.report(),
@@ -172,7 +180,8 @@ def worker(config_path, out):
                 rows.append({"id": case["id"], "default": default["top5"], "button": button["top5"],
                              "default_digest": default["page_digest"], "ranking": button["ranking"],
                              "default_ms": default["ms"], "button_ms": button["ms"]})
-            result = {"rows": rows}
+            result = {"rows": rows, "latency": {name: latency([row[name] for row in rows])
+                      for name in ("default_ms", "button_ms")}, "memory_end": memory()}
         else:
             same, different, foreign = cases
             _, default = search(same, "default_before", False)
@@ -259,8 +268,8 @@ def run(args):
                        "DJANGO_SECRET_KEY": secrets.token_urlsafe(32), "SEARCH_QUOTE_EVIDENCE_ENABLED": "0",
                        "SEARCH_MEMORY_CANDIDATES": "0", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                        "HF_DATASETS_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false", "PYTHONUTF8": "1",
-                       "SEARCH_DEEP_MODEL_DIR": "" if arm == "fallback" else str(args.model_dir.resolve()),
-                       "SEARCH_BGE_MODEL_DIR": "" if arm == "fallback" else str(args.reranker_dir.resolve()),
+                       "SEARCH_DEEP_MODEL_DIR": str(work / "absent-encoder") if arm == "fallback" else str(args.model_dir.resolve()),
+                       "SEARCH_BGE_MODEL_DIR": str(work / "absent-reranker") if arm == "fallback" else str(args.reranker_dir.resolve()),
                        "SEARCH_DEEP_CACHE_DIR": str(cache)}
                 start = perf_counter()
                 subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "--worker", str(cfg), str(result)],
@@ -309,7 +318,8 @@ def run(args):
                               "peak_rss_bytes": max(s["after"]["peak_rss_bytes"] for row in rows for s in row["samples"])}
                            for key, rows in groups.items()}
                 report = {**base, "status": "MEASURED", "kind": "fallback" if args.fallback_only else "synthetic",
-                          "notes_per_owner": args.notes, "processes_per_arm_state": args.processes,
+                          "main_owner_notes": args.notes, "foreign_owner_notes": 1,
+                          "processes_per_arm_state": args.processes,
                           "prepare": prepare, "runs": runs, "summary": summary}
     offline.write(args.out, report)
     return 0 if report.get("comparison", {}).get("quality_gate", True) else 1
