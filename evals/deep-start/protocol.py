@@ -1,0 +1,66 @@
+"""Pure G05 report utilities; no Django or model dependency."""
+import hashlib
+import json
+import math
+from statistics import median
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                    separators=(",", ":"), default=str, allow_nan=False).encode()).hexdigest()
+
+
+def latency(values):
+    values = sorted(values)
+    if not values or any(not math.isfinite(v) or v < 0 for v in values):
+        raise ValueError("Expected nonempty finite nonnegative timings")
+    return {"n": len(values), "min_ms": values[0], "median_ms": median(values),
+            "p95_ms": values[math.ceil(len(values) * .95) - 1], "max_ms": values[-1]}
+
+
+def compare_quality(cases, baseline, candidate, published):
+    """Require all 1000 cases, explicit deep path, and compare both live and published pages."""
+    ids = [case["id"] for case in cases]
+    if len(ids) != 1000 or len(set(ids)) != 1000:
+        raise ValueError("Expected 1000 unique frozen cases")
+    for rows in (baseline, candidate, published):
+        if [row["id"] for row in rows] != ids:
+            raise ValueError("Incomplete or misordered results")
+        for row in rows:
+            for name in ("default", "button"):
+                page = row[name]
+                if len(page) > 5 or len(page) != len(set(page)):
+                    raise ValueError("Invalid top five")
+    for rows in (baseline, candidate):
+        if any(row["ranking"] != "deep_context" or not row["default_digest"] for row in rows):
+            raise ValueError("Fallback or missing full default page")
+    accept = {case["id"]: set(case["accept"]) for case in cases}
+    no = {case["id"] for case in cases if case["kind"] == "no"}
+    withheld = {key for key, targets in accept.items() if not targets}
+    if len(no) != 19 or len(withheld) != 60 or no & withheld:
+        raise ValueError("Unexpected frozen corpus groups")
+
+    def metrics(rows):
+        found = {row["id"] for row in rows if accept[row["id"]] & set(row["button"])}
+        default = {row["id"] for row in rows if accept[row["id"]] & set(row["default"])}
+        return found, default, {"with_source": len(found), "answer_no": len(found & no),
+                                "withheld_shown": sum(bool(row["button"]) for row in rows if row["id"] in withheld),
+                                "default_found": len(default), "default_lost": sorted(default - found)}
+
+    old, _, historical = metrics(published)
+    before, _, base = metrics(baseline)
+    after, _, trial = metrics(candidate)
+    if (historical["with_source"], historical["answer_no"], historical["withheld_shown"],
+            historical["default_found"]) != (920, 19, 60, 392):
+        raise ValueError("Published baseline differs from the approved reference")
+    changed = [a["id"] for a, b in zip(baseline, candidate, strict=True)
+               if a["default_digest"] != b["default_digest"] or a["default"] != b["default"]]
+    historical_changed = [a["id"] for a, b in zip(published, candidate, strict=True) if a["default"] != b["default"]]
+    return {"cases": len(ids), "historical": historical, "baseline": base, "candidate": trial,
+            "default_full_equal": len(ids) - len(changed), "default_changed_ids": changed,
+            "published_default_top5_changed_ids": historical_changed,
+            "gained_vs_live": sorted(after - before), "lost_vs_live": sorted(before - after),
+            "gained_vs_published": sorted(after - old), "lost_vs_published": sorted(old - after),
+            "quality_gate": not changed and not historical_changed and not trial["default_lost"]
+                            and not (before - after) and trial["with_source"] >= 920
+                            and trial["answer_no"] == 19 and trial["withheld_shown"] <= 60}
