@@ -349,11 +349,24 @@ class G06ViewerReliabilityTests(TestCase):
             self.assert_error(self.client.get(self.pdf_url(1)), 409, "viewer_source_unavailable")
             self.assertEqual(reads, [])
             self.assertEqual(reconcile().outcome, "content_changed")
-            self.assert_error(self.client.get(self.pdf_url(1)), 409, "viewer_not_supported")
+            # G07 bumps the local content version on a new binary observation.
+            # The old pinned URL must be rejected as stale; even the new version
+            # cannot render the unverified replacement using the old digest.
+            self.assert_error(self.client.get(self.pdf_url(1)), 409, "viewer_source_changed")
+            self.asset.refresh_from_db()
+            self.assertEqual(self.asset.content_version, 2)
+            location.refresh_from_db()
+            self.assertEqual(location.status, StorageLocation.Status.FAILED)
+            new_url = self.asset_url(f"pdf-page/2/{self.asset.sha256}/1")
+            self.assert_error(self.client.get(new_url), 409, "viewer_not_supported")
             self.assertEqual(reads, [])
+            # Re-observing the same changed revision must not bump it again.
+            self.assertEqual(reconcile().outcome, "content_changed")
+            self.asset.refresh_from_db()
+            self.assertEqual(self.asset.content_version, 2)
         self.asset.refresh_from_db()
         self.assertEqual(self.asset.sha256, hashlib.sha256(self.body).hexdigest())
-        self.assertEqual(self.asset.content_version, 1)
+        self.assertEqual(self.asset.content_version, 2)
         self.assertEqual(drive.uploads, 1)
         self.assertEqual(self.asset.locations.count(), 1)
         self.assert_note_preserved()
