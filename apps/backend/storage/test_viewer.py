@@ -189,10 +189,15 @@ class ViewerApiTests(TestCase):
         response = self.client.get(self.descriptor)
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("sensitive-provider-id", response.content.decode())
-        self.storage.read_range.side_effect = None
+        # Restore the original bounded-byte fixture, not a bare MagicMock.
+        self.storage.read_range.side_effect = lambda asset, start, end: self.body[
+            start : end + 1
+        ]
         self.asset.mime = "application/pdf"
         self.asset.save()
         response = self.client.get(self.descriptor)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIs(response.json()["rangeVerified"], True)
         self.assertFalse(response.json()["pageNavigationVerified"])
         self.asset.mime = "text/html"
         self.asset.save()
