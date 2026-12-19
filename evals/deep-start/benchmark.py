@@ -4,6 +4,7 @@ from time import perf_counter
 START = perf_counter()
 
 import argparse
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from dataclasses import asdict
 from datetime import datetime, timezone
 import gzip
@@ -90,6 +91,15 @@ def worker(config_path, out):
     cfg = offline.read(config_path)
     if os.environ.get("POSTGRES_HOST") != "127.0.0.1" or os.environ.get("POSTGRES_DB") != "kt_button_eval":
         raise RuntimeError("Expected isolated loopback database")
+    db_port = int(os.environ["POSTGRES_PORT"])
+    probe_ms = 0.0
+    guard = "Python audit; loopback libpq only"
+    if "KT_ISOLATED_DIR" in os.environ:
+        probe_start = perf_counter()
+        port = offline.appcontainer_network(Path(os.environ["KT_ISOLATED_DIR"]), db_port)
+        os.environ["POSTGRES_PORT"] = str(port)
+        probe_ms = (perf_counter() - probe_start) * 1000
+        guard = "Windows AppContainer; zero capabilities; private PostgreSQL relay; Python audit"
     blocked = offline.set_network_guard("127.0.0.1", int(os.environ["POSTGRES_PORT"]))
     import django
     django.setup()
@@ -105,7 +115,7 @@ def worker(config_path, out):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT current_database(), host(inet_server_addr()), inet_server_port()")
-            if cursor.fetchone() != ("kt_button_eval", "127.0.0.1", int(os.environ["POSTGRES_PORT"])):
+            if cursor.fetchone() != ("kt_button_eval", "127.0.0.1", db_port):
                 raise RuntimeError("Wrong disposable database")
         install_trial(cfg["arm"], deep_encoder, reranking, profile)
         fixture = offline.read(Path(cfg["fixture"]))
@@ -138,7 +148,7 @@ def worker(config_path, out):
         scopes = {key: SearchFilters(**{**val, "exclude_item_id": UUID(val["exclude_item_id"])
                    if val["exclude_item_id"] else None}) for key, val in mapping["scopes"].items()}
         service = SearchService()
-        startup = {"ms": (perf_counter() - START) * 1000, **memory(),
+        startup = {"ms": (perf_counter() - START) * 1000 - probe_ms, "isolation_setup_ms": probe_ms, **memory(),
                    "encoder_loaded": deep_encoder._model is not None,
                    "reranker_loaded": reranking._model is not None}
         if startup["encoder_loaded"] or startup["reranker_loaded"]:
@@ -175,15 +185,31 @@ def worker(config_path, out):
 
         cases = fixture["cases"]
         if mode == "quality":
-            rows = []
-            for case in cases:
-                _, default = search(case, "default", False)
-                _, button = search(case, "button", True)
-                rows.append({"id": case["id"], "default": default["top5"], "button": button["top5"],
-                             "default_digest": default["page_digest"], "ranking": button["ranking"],
-                             "default_ms": default["ms"], "button_ms": button["ms"]})
-            result = {"rows": rows, "latency": {name: latency([row[name] for row in rows])
-                      for name in ("default_ms", "button_ms")}, "memory_end": memory()}
+            journal = Path(cfg["journal"])
+            rows = offline.read_journal(journal, cfg["header"])
+            if [r["id"] for r in rows] != [c["id"] for c in cases[:len(rows)]]:
+                raise ValueError("Checkpoint cases do not match the fixed corpus")
+            resumed = len(rows)
+            with journal.open("a", encoding="utf-8", newline="\n") as stream:
+                if not journal.stat().st_size:
+                    stream.write(offline.json_line(cfg["header"]))
+                    stream.flush()
+                for case in cases[resumed:]:
+                    _, default = search(case, "default", False)
+                    _, button = search(case, "button", True)
+                    row = {"id": case["id"], "default": default["top5"], "button": button["top5"],
+                           "default_digest": default["page_digest"], "ranking": button["ranking"],
+                           "default_ms": default["ms"], "button_ms": button["ms"]}
+                    if blocked:
+                        raise RuntimeError("Unexpected Python network attempts")
+                    stream.write(offline.json_line(row))
+                    stream.flush()
+                    rows.append(row)
+                    if len(rows) == 1 or len(rows) % 10 == 0:
+                        print(f"{cfg['arm']}: {len(rows)}/{len(cases)}", flush=True)
+            result = {"rows": rows, "resumed": resumed, "latency": {
+                name: latency([row[name] for row in rows]) for name in ("default_ms", "button_ms")
+            }, "memory_end": memory()}
         else:
             same, different, foreign = cases
             _, default = search(same, "default_before", False)
@@ -218,7 +244,7 @@ def worker(config_path, out):
         if blocked:
             raise RuntimeError("Unexpected Python network attempts")
         offline.write(out, {**result, "startup": startup, "arm": cfg["arm"], "mode": mode,
-                            "pid": os.getpid(), "network_guard": "Python audit; loopback libpq only"})
+                            "pid": os.getpid(), "network_guard": guard})
     finally:
         connections.close_all()
 
@@ -259,20 +285,41 @@ def run(args):
             raise ValueError("Public source mapping differs from reference")
     else:
         fixture = synthetic(args.notes)
-    with TemporaryDirectory(prefix="kt-g05-", dir=args.stage_dir) as work:
-        work = Path(work)
+    with TemporaryDirectory(prefix="kt-g05-", dir=args.stage_dir) as temp, ExitStack() as stack:
+        base_dir = Path(temp).resolve()
+        work = base_dir / "guest"
+        work.mkdir()
+        isolated = None
+        if os.name == "nt":
+            from isolated_windows import isolated_runner
+            base["isolation_sha256"] = offline.sha(HERE / "isolated_windows.py")
+            base["lowbox_sha256"] = offline.sha(FUSION / "offline_button_lowbox.py")
+            isolated = stack.enter_context(isolated_runner(work, args, base["app_sha256"]))
         payload, mapping = work / "fixture.json", work / "mapping.json"
         # Keep gold answer/accept lists with the parent scorer only.
         retrieval = retrieval_fixture(fixture)
         offline.write(payload, retrieval)
         base["fixture_sha256"] = digest(retrieval)
-        dbdir = work / "db"
+        dbdir = base_dir / "db"
         dbdir.mkdir()
         with offline.disposable_database(args.pg_bin, dbdir) as db:
             def child(arm, mode, cache, label):
                 cfg, result = work / f"{label}.cfg.json", work / f"{label}.json"
-                offline.write(cfg, {"arm": arm, "mode": mode, "fixture": str(payload), "mapping": str(mapping),
-                                    "repeats": args.repeats})
+                config = {"arm": arm, "mode": mode, "fixture": str(payload), "mapping": str(mapping),
+                          "repeats": args.repeats}
+                checkpoint = None
+                if mode == "quality":
+                    external = args.out.resolve().with_suffix(f".{arm}.jsonl")
+                    header = {"experiment": digest(base), "arm": arm, "type": "g05-quality-v1"}
+                    local = work / f"{arm}.jsonl" if isolated else external
+                    if external.exists():
+                        offline.read_journal(external, header)
+                        if isolated:
+                            shutil.copyfile(external, local)
+                    config.update(journal=str(local), header=header)
+                    if isolated:
+                        checkpoint = (local, external)
+                offline.write(cfg, config)
                 env = {**offline.isolated_env(), **db, "DJANGO_SETTINGS_MODULE": "config.settings",
                        "DJANGO_SECRET_KEY": secrets.token_urlsafe(32), "SEARCH_QUOTE_EVIDENCE_ENABLED": "0",
                        "SEARCH_MEMORY_CANDIDATES": "0", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
@@ -280,9 +327,13 @@ def run(args):
                        "SEARCH_DEEP_MODEL_DIR": str(work / "absent-encoder") if arm == "fallback" else str(args.model_dir.resolve()),
                        "SEARCH_BGE_MODEL_DIR": str(work / "absent-reranker") if arm == "fallback" else str(args.reranker_dir.resolve()),
                        "SEARCH_DEEP_CACHE_DIR": str(cache)}
+                print(f"Starting {label}", flush=True)
                 start = perf_counter()
-                subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "--worker", str(cfg), str(result)],
-                               cwd=ROOT, env=env, check=True, timeout=args.timeout)
+                if isolated:
+                    isolated(env, cfg, result, arm, checkpoint)
+                else:
+                    subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "--worker", str(cfg), str(result)],
+                                   cwd=ROOT, env=env, check=True, timeout=args.timeout)
                 return {**offline.read(result), "process_wall_ms": (perf_counter() - start) * 1000, "label": label}
             child("fallback", "seed", work / "seed-cache", "seed")
             if args.corpus:
@@ -344,7 +395,17 @@ def run(args):
 
 def main():
     if sys.argv[1:2] == ["--worker"]:
-        worker(*map(Path, sys.argv[2:]))
+        log = os.environ.get("KT_ISOLATED_WORKER_LOG")
+        if log:
+            with open(log, "w", encoding="utf-8", buffering=1) as stream, redirect_stdout(stream), redirect_stderr(stream):
+                try:
+                    worker(*map(Path, sys.argv[2:]))
+                except Exception:
+                    import traceback
+                    traceback.print_exc()
+                    return 1
+        else:
+            worker(*map(Path, sys.argv[2:]))
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pg-bin", "out", "model-dir", "reranker-dir", "stage-dir", "corpus", "raw-dir"):
