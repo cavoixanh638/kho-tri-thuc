@@ -1,6 +1,6 @@
 # G08 · Đánh giá độc lập tự phân nhóm / gợi ý liên quan
 
-[Xem kết quả thử gợi ý trên hai tập gồm 40 và 56 đoạn tiếng Việt](experiment-20261219.md).
+[Xem kết quả thử gợi ý trên hai tập gồm 40 và 56 đoạn tiếng Việt](experiment-20261219.md) · [Thử gợi ý nhóm khi đã có một ví dụ](topic-examples-experiment-20261219.md).
 
 **Mốc B / G3 — KT-103/107/110/129, ORG-01/02/08, LINK-04, GATE-07, U06/U22/U23.** Không sửa chính sách runtime, SearchService, UI, schema hay bộ chuẩn tìm kiếm. Chưa có gold độc lập: **QUALITY_NOT_RUN**.
 
