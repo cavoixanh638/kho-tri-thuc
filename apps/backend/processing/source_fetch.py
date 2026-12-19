@@ -59,7 +59,7 @@ class SourceProvenance:
     content_type: str | None = None
     body_sha256: str | None = None
     processor: str = "public_web"
-    processor_version: str = "public-web-text-v2"
+    processor_version: str = "public-web-text-v3"
 
 
 @dataclass(frozen=True)
@@ -73,9 +73,11 @@ class SourceResult:
     @property
     def available(self) -> tuple[SourceMaterial, ...]:
         materials = []
-        if self.metadata is not None:
+        if self.metadata is not None and (
+            self.metadata.title.strip() or self.metadata.description.strip()
+        ):
             materials.append(SourceMaterial.METADATA)
-        if self.text is not None:
+        if self.text and self.text.strip():
             materials.append(SourceMaterial.WEB_TEXT)
         return tuple(materials)
 
@@ -225,6 +227,24 @@ def _decode(body: bytes, charset: str | None) -> str:
     return text.replace("\0", "").encode("utf-8", errors="replace").decode("utf-8")
 
 
+def is_video_page(url):
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    domains = ("youtube.com", "youtu.be", "facebook.com", "fb.watch", "tiktok.com")
+    return any(host == domain or host.endswith("." + domain) for domain in domains)
+
+
+def _only_video_metadata(text, metadata):
+    if not text or not metadata:
+        return False
+    body = " ".join(text.split())
+    title = " ".join(metadata.title.split())
+    description = " ".join(metadata.description.split())
+    return body in {title, description, (title + " " + description).strip()}
+
+
 def fetch_source(
     url: str,
     *,
@@ -335,6 +355,11 @@ def fetch_source(
         except (AssertionError, ValueError):
             return failed(SourceStatus.FAILED, "invalid_html")
         metadata, text = parser.result()
+        # A platform title repeated in the page body is not article/transcript evidence.
+        if (
+            is_video_page(url) or is_video_page(provenance.response_url or "")
+        ) and _only_video_metadata(text, metadata):
+            text = None
     else:
         metadata, text = None, decoded.strip() or None
     if monotonic() >= deadline:
