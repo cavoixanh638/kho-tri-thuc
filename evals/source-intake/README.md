@@ -22,12 +22,12 @@ cũ làm PASS cho bản mới. Trạng thái bản mới theo run trên đúng S
 | XLSX | test_document_extract: sheet/row, ô B2, giữ dấu | Công thức chưa có cached value, bảng lớn thật |
 | PDF hai cột | test_g09_formats: 2 token đúng trang; không chứng minh thứ tự toàn văn | Đọc đúng thứ tự trên nhiều layout |
 | PDF ảnh, hỗn hợp, khóa/hỏng | test_g09_formats + test_document_extract: ảnh không có chữ, hỗn hợp partial, khóa không bypass, parser fallback | OCR chất lượng chưa thử, không tự bật |
-| SRT/WebVTT tải lên | test_g09_formats: cue + start/end, lỗi thời gian, cue cuối bị cắt, empty/malformed; test_g09_versions: locator cũ khi đổi nội dung | Không suy mốc video đã được xác minh; phụ đề tự lấy từ nền tảng chưa làm |
+| SRT/WebVTT tải lên | test_g09_formats: cue + start/end, lỗi thời gian, cue cuối bị cắt, empty/malformed; test_g09_versions: giữ mốc cũ trong lịch sử; test_g09_review: tách đoạn qua 0–3 dòng trống, CRLF, mã đoạn và mốc lỗi | Không suy mốc video đã được xác minh; phụ đề tự lấy từ nền tảng chưa làm |
 | Web | test_source_fetch/test_source_http/test_source_jobs: HTTP 401/403/404/429/503, timeout, redirect/SSRF, metadata/empty, retry | Đo 20 bài public đa layout chưa chạy mới |
 | Facebook | test_g09_formats: title-only; test_video_jobs/test_video_download: tải/verify/lỗi/retry bằng fixture | Provider thật chưa chạy; không đăng nhập hoặc vượt quyền |
 | YouTube / TikTok | test_g09_formats: title-only, không transcript; HTTP lỗi chung | 10 URL public/blocked mỗi nhóm, media/caption thật NOT_RUN |
 | Media có lời / không lời | test_transcript: timed segment mock, rỗng, checksum, lỗi model, mất lease, retry | ASR/codec thực tế mới chưa chạy; thiếu local model/fixture |
-| Thay đổi phiên bản nguồn | test_g09_versions + test_source_jobs: giữ note/capture, hash web đổi, giữ locator cũ, idempotent | Trích lại nguồn thật sau tích hợp |
+| Thay đổi phiên bản nguồn | test_g09_versions + test_source_jobs: giữ ghi chú, lượt gửi và mốc cũ; test_g09_review: ẩn kết quả và gợi ý cũ khi bản mới đã xác minh rỗng/hỏng, giữ bản đọc được khi lỗi cùng hash | Trích lại nguồn thật sau tích hợp |
 | Upload mất phản hồi | test_g09_upload_recovery + storage.test_uploads: FakeDrive đã ghi nhưng mất phản hồi, stage còn, retry xác minh rồi mới xóa, một Asset/Event/Job organize | Drive thật NOT_RUN |
 | Mất quyền lúc xử lý | storage.test_drive_recovery_permissions (G07): stage được giữ khi mapping bị supersede | Drive thật NOT_RUN |
 
@@ -36,6 +36,28 @@ Kế thừa [20 PDF tiếng Việt](../pdf/README.md) (60 lượt, 3 parser, 40/
 Không đổi parser mặc định, không chạy lại corpus có mạng, không suy độ chính xác
 toàn văn hoặc OCR. PDFium fallback vẫn giữ.
 
+## Hồi quy từ đợt rà soát 17/12/2026
+
+Bộ `test_g09_review` giữ 11 tình huống của đợt rà soát. Hai nhóm lỗi được
+kiểm tra qua trích phụ đề và tìm kiếm PostgreSQL. Ca bổ sung kiểm tra WebVTT
+có mã đoạn, dòng trắng chứa dấu cách hoặc tab, CRLF, mốc hỏng giữa hai đoạn,
+tệp sai mã hóa, lỗi đọc tạm thời, thử lại và phiên bản nguồn đổi trong lúc đọc.
+
+Khi hash đã xác minh thay đổi, các đoạn của hash cũ chuyển sang `stale`
+cùng các gợi ý liên quan đang hoạt động. Lịch sử giữ nguyên đoạn, hash và
+mốc cũ. Nếu không đọc được bản mới, `Asset` vẫn ghi hash và phiên bản
+hiện tại, còn `Item.content_extract` ghi trạng thái trích. Thử lại với
+cùng bản đã xác minh có thể ghi kết quả khi đọc được. Khi lỗi tạm thời
+xảy ra với cùng hash, kết quả tốt vẫn được dùng. Tiến trình bỏ kết quả
+nếu hash hoặc số phiên bản đã đổi trong lúc đọc.
+
+Dòng trống dư không làm nhảy số đoạn. Nếu mất dấu phân cách, trình trích
+tách tại các dòng thời gian nhận diện được và báo `partial`. Với WebVTT
+thiếu dấu phân cách, dòng ngay trước một mốc mới có thể là mã đoạn hoặc
+dòng lời cuối của đoạn trước. Trình trích ưu tiên không đưa mã đoạn vào
+lời và đánh dấu đọc một phần. Phiên bản bộ trích mới có hiệu lực ở lần
+trích tiếp theo.
+
 ## Cách chạy trên PostgreSQL cách ly
 
 Tại checkout nhánh G09, dùng Docker Compose với project và database thử riêng,
@@ -43,7 +65,7 @@ không dùng .env hoặc volume production. Các lệnh sau dùng service api đ
 động với PostgreSQL disposable; CI sẵn có chạy toàn bộ, không sửa workflow.
 
 ```sh
-docker compose exec -T api python manage.py test processing.test_g09_formats processing.test_g09_versions processing.test_g09_upload_recovery processing.test_document_extract storage.test_uploads storage.test_drive_recovery_permissions
+docker compose exec -T api python manage.py test processing.test_g09_review processing.test_g09_formats processing.test_g09_versions processing.test_g09_upload_recovery processing.test_document_extract storage.test_uploads storage.test_drive_recovery_permissions
 docker compose exec -T api python manage.py test processing.test_source_fetch processing.test_source_http processing.test_source_jobs processing.test_transcript processing.test_video_jobs processing.test_video_download
 docker compose exec -T api python manage.py test
 ```

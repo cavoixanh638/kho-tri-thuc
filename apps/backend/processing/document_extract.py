@@ -12,7 +12,7 @@ from .source_document_text import caption_parts, html_parts, read_unicode
 MAX_PARTS = 1000
 MAX_TEXT = 1_000_000
 MAX_EXPANDED = 32 * 1024 * 1024
-PROCESSOR_VERSION = "light-documents-v4"
+PROCESSOR_VERSION = "light-documents-v5"
 
 
 def checked_zip(path):
