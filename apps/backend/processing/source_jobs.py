@@ -1,6 +1,5 @@
 from dataclasses import asdict, replace
 from hashlib import sha256
-from urllib.parse import urlsplit
 from uuid import UUID
 
 from catalog.models import Item, Source
@@ -14,7 +13,7 @@ from jobs.repository import JobRepository
 
 from .models import DerivedContent
 from .source_cleaning import source_metadata, source_text
-from .source_fetch import SourceResult, SourceStatus, fetch_source
+from .source_fetch import SourceResult, SourceStatus, fetch_source, is_video_page
 
 WEB_TEXT = "web_text"
 FAILED_STATUSES = {
@@ -79,9 +78,17 @@ def _store_text(source, current, result, provenance):
     digest = sha256(cleaned.encode("utf-8")).hexdigest()
     processor = result.provenance.processor
     processor_version = result.provenance.processor_version
-    if current.filter(
+    same_version = current.filter(
         input_hash=digest, processor=processor, processor_version=processor_version
-    ).exists():
+    )
+    # A changed response body can invalidate old locators even when its extracted
+    # text is unchanged. Keep the old row for citations, create a new version
+    # only for a distinct response hash, and deduplicate exact retries.
+    if result.provenance.body_sha256 is not None:
+        same_version = same_version.filter(
+            source_locator__body_sha256=result.provenance.body_sha256
+        )
+    if same_version.exists():
         return False
 
     old_ids = tuple(current.values_list("pk", flat=True))
@@ -115,15 +122,6 @@ def _store_metadata(item, metadata, result):
         changed = changed or previous != value
         metadata[field] = value
     return changed
-
-
-def _video_page(url):
-    try:
-        host = (urlsplit(url).hostname or "").lower().rstrip(".")
-    except ValueError:
-        return False
-    domains = ("youtube.com", "youtu.be", "facebook.com", "fb.watch", "tiktok.com")
-    return any(host == domain or host.endswith("." + domain) for domain in domains)
 
 
 def _item_states(item, result, has_previous_text, video_page):
@@ -210,8 +208,8 @@ def _persist(job, source, capture_id, result):
         item,
         result,
         current.exists(),
-        _video_page(source.original_url)
-        or _video_page(result.provenance.response_url or ""),
+        is_video_page(source.original_url)
+        or is_video_page(result.provenance.response_url or ""),
     )
     item.save(
         update_fields=[

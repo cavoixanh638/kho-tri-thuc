@@ -79,9 +79,13 @@ def viewer(request, asset_id: UUID):
         return error("viewer_not_supported", 409)
     try:
         # An actual one-byte 206 proves this provider/file supports ranges now.
-        storage_for_owner(request.user.pk).read_range(asset, 0, 0)
+        probe = storage_for_owner(request.user.pk).read_range(asset, 0, 0)
     except DriveError as exc:
         return storage_error(exc)
+    # Apply the same byte-count contract as the content endpoint before
+    # advertising a verified range. A faulty adapter must fail closed.
+    if not isinstance(probe, bytes) or len(probe) != 1:
+        return error("viewer_range_size_mismatch", 502)
     return private(
         JsonResponse(
             {
