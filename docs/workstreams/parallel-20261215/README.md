@@ -1,5 +1,7 @@
 # Kho Tri Thức · Kế hoạch làm song song trên GitHub
 
+**Ngày 20/12/2026** · [Kết quả G04, G05, G06, G08 và G09](ket-qua/G04-G05-G06-G08-G09.md). Thư viện đã được đo lại trên 10.000 mục. Đã sửa lỗi đọc tệp và tách phụ đề. Giữ cấu hình tìm sâu cùng quy tắc phân nhóm hiện tại.
+
 **Cập nhật ngày 15/12/2026.** G01, G02, G03 và G07 đã được ghép và kiểm thử chung. Xem [kết quả, giới hạn và việc còn lại trên Windows](ket-qua/G01-G02-G03-G07.md) trước khi giao việc tiếp. Các đề bài dưới đây lưu lại phạm vi ban đầu.
 
 Kế hoạch lập ngày 13/12/2026, đối chiếu lại với [main tại 486114b](https://github.com/cavoixanh638/kho-tri-thuc/tree/486114b472fa03bcc13a69a8cacce259a1340caa) ngày 15/12/2026. Mở [danh sách PR hiện tại](https://github.com/cavoixanh638/kho-tri-thuc/pulls) trước khi nhận việc. Bảng ghi phân công dự kiến, chưa ghi nhận AI nào đã bắt đầu.
@@ -63,10 +65,10 @@ Các mã G00–G09 trong bảng là ký hiệu phân công của đợt này. G0
 
 | Mã | Nhóm | Còn cần chứng minh |
 | --- | --- | --- |
-| G1 | Sự toàn vẹn của dữ liệu | Đã tải, đọc và khôi phục PDF. Thiếu sự kiện tệp. G01 và G02 cần sửa, sau đó kiểm thử lại. |
+| G1 | Sự toàn vẹn của dữ liệu | G01 và G02 đã bổ sung lịch sử gửi tệp mới ở [#114](ket-qua/G01-G02-G03-G07.md). Cần xác nhận lại bằng tệp mới sau khi nâng bản Windows. |
 | G2 | Trải nghiệm trên trình duyệt | Có bằng chứng 13/13 hành trình và 104/104 thao tác bàn phím trên main. Sau tích hợp kiểm lại các luồng mới, thiết bị và công nghệ hỗ trợ. |
-| G3 | Chất lượng tìm và tự xếp nhóm | Giữ tìm mặc định. Đo lượt sâu đầu và gợi ý thiếu bằng chứng. Cần đánh giá độc lập 30–50 mục thực. |
-| G4 | Quy mô và thời gian chờ | Đã thử 10.000 mục văn bản. Chưa suy ra quy mô kho video. Cần số đo thư viện, tìm kiếm và phương án đo tệp lớn trên máy thử. |
+| G3 | Chất lượng tìm và tự xếp nhóm | Cả hai cấu hình tìm sâu giữ 920/940 câu có nguồn. Cả 60 câu đã rút nguồn vẫn nhận gợi ý. Chưa có đánh giá độc lập của người dùng về các nhóm và gợi ý. |
+| G4 | Quy mô và thời gian chờ | Đã đo danh sách, tìm kiếm và khôi phục trên 10.000 mục thử. Chưa xác nhận trên kho video lớn. |
 | G5 | Vận hành, sao lưu và quay lui | Bản Windows cục bộ đang hoạt động. Cần bản sao độc lập, kế hoạch khôi phục khi mất máy và nghiệm thu sau nâng cấp. HTTPS chỉ khi mở truy cập từ xa. |
 
 ## Căn cứ và điểm cần tránh

@@ -1,5 +1,13 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
 
+## Kiểm thử chung G04, G05, G06, G08 và G09 ngày 20/12/2026
+
+Đã sửa cách tải danh sách thư mục, kiểm tra quyền đọc từng phần và xử lý phụ đề. Khi một tệp được thay bằng bản trống hoặc hỏng, đoạn trích trước đó được giữ trong lịch sử và không còn xuất hiện như nội dung của bản mới. Trên 10.000 mục thử, mốc 95% của trang thư mục cuối giảm từ 2,41 giây xuống khoảng 33,5 mili giây. Đã khôi phục và đối chiếu đủ 10.000 mục cùng 1.000 chủ đề trong cơ sở dữ liệu riêng.
+
+Giữ cấu hình tìm kiếm hiện tại. Hai lần chạy ngoại tuyến với 1.000 câu tìm đúng nguồn trong năm gợi ý đầu ở 920/940 câu có tài liệu. Lần tạo chỉ mục đầu tiên cho 940 ghi chú mất hơn 11 phút. Gợi ý khi thiếu nguồn và việc tự phân nhóm vẫn cần kiểm tra, chưa bật cách xếp nhóm thử nghiệm. [Báo cáo chung và giới hạn](workstreams/parallel-20261215/ket-qua/G04-G05-G06-G08-G09.md).
+
+**Bản Windows đang dùng chưa được nâng trong đợt này.** Các phép thử sử dụng dữ liệu công khai hoặc dữ liệu mẫu và kho tệp mô phỏng.
+
 ## Kiểm thử chung G01, G02, G03 và G07 ngày 15/12/2026
 
 Khi gửi tệp mới, người dùng thấy ngay tên tệp, giờ nhận và liên kết mở bài trong **Vừa tiếp nhận** và **Lịch sử**. Xác minh Drive là bước sau. Khi Drive báo mất quyền tải xuống, ứng dụng cập nhật trạng thái và giữ bản chờ. Cây thư mục được giữ khi mở bài. Giao diện bảo vệ bản nháp khi chuyển trang.

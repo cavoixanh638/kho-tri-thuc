@@ -7,11 +7,12 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from .pdfium_lock import PDFIUM_LOCK
+from .source_document_text import caption_parts, html_parts, read_unicode
 
 MAX_PARTS = 1000
 MAX_TEXT = 1_000_000
 MAX_EXPANDED = 32 * 1024 * 1024
-PROCESSOR_VERSION = "light-documents-v3"
+PROCESSOR_VERSION = "light-documents-v5"
 
 
 def checked_zip(path):
@@ -127,6 +128,9 @@ def extract_local(path, mime, filename):
     extension = Path(filename).suffix.casefold()
     if mime == "application/pdf" or extension == ".pdf":
         state, parts, processor = extract_pdf(path)
+        # A text layer on one page does not establish readable text on all pages.
+        if state == "done" and any(not part["text"].strip() for part in parts):
+            state = "partial"
     elif (
         mime
         == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -140,14 +144,30 @@ def extract_local(path, mime, filename):
     ):
         state, parts = xlsx_parts(path)
         processor = "openpyxl"
+    elif mime in {"text/html", "application/xhtml+xml"} or extension in {
+        ".html",
+        ".htm",
+        ".xhtml",
+    }:
+        state, text = read_unicode(path, MAX_TEXT)
+        parts = html_parts(text)
+        processor = "local-html-text"
+    elif mime in {"text/vtt", "application/x-subrip", "text/srt"} or extension in {
+        ".vtt",
+        ".srt",
+    }:
+        state, text = read_unicode(path, MAX_TEXT)
+        vtt = mime == "text/vtt" or extension == ".vtt"
+        state, parts = caption_parts(
+            text, vtt=vtt, max_parts=MAX_PARTS, clipped=state == "partial"
+        )
+        processor = "webvtt-cues" if vtt else "srt-cues"
     elif mime in {"text/plain", "text/markdown", "text/x-markdown"} or extension in {
         ".md",
         ".markdown",
         ".txt",
     }:
-        raw = path.read_bytes()[: MAX_TEXT * 4 + 1]
-        text = raw.decode("utf-8-sig")
-        state = "partial" if len(text) > MAX_TEXT else "done"
+        state, text = read_unicode(path, MAX_TEXT)
         parts = [{"text": text, "locator": {}}]
         processor = (
             "utf-8-markdown"
