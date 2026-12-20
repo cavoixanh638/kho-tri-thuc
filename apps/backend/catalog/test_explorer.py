@@ -191,6 +191,38 @@ class ExplorerTests(TransactionTestCase):
             snapshot,
         )
 
+    def test_folder_count_matches_distinct_visible_notes_with_home_and_shortcuts(self):
+        other_home = Topic.objects.create(owner=self.owner, name="Nhà khác")
+        home_only = Item.objects.create(
+            owner=self.owner, kind="text", home_topic=self.folder
+        )
+        membership_only = Item.objects.create(owner=self.owner, kind="text")
+        shortcut = Item.objects.create(
+            owner=self.owner, kind="text", home_topic=other_home
+        )
+        deleted = Item.objects.create(
+            owner=self.owner, kind="text", home_topic=self.folder,
+            deleted_at=timezone.now(),
+        )
+        private = Item.objects.create(
+            owner=self.other, kind="text", home_topic=self.folder
+        )
+        ItemTopic.objects.bulk_create([
+            ItemTopic(item=item, topic=self.folder)
+            for item in (membership_only, shortcut, deleted, private)
+        ])
+
+        folders = self.client.get("/api/v1/explorer/children").json()["folders"]
+        target = next(folder for folder in folders if folder["id"] == self.folder.pk)
+        notes = self.client.get(
+            "/api/v1/explorer/children", {"folder_id": self.folder.pk}
+        ).json()["notes"]
+        self.assertEqual(target["direct_count"], 4)
+        self.assertEqual(
+            {row["item_id"] for row in notes},
+            {str(item.pk) for item in (self.item, home_only, membership_only, shortcut)},
+        )
+
     def test_version_conflict_no_mutation_and_schema_validation(self):
         first = self.patch(
             f"/items/{self.item.pk}/placement",

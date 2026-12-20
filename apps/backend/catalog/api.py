@@ -223,7 +223,16 @@ def list_items(
         items = items.filter(
             itemtopic__isnull=True, itemproject__isnull=True, itemtag__isnull=True
         )
-    page = list(items.order_by("-saved_at", "id")[offset : offset + limit + 1])
+    order = ("-saved_at", "id")
+    page_query = items.order_by(*order)[offset : offset + limit + 1]
+    if offset:
+        # Project excerpts and classifications only after OFFSET has selected
+        # the page, so skipped rows do not need those annotations.
+        page_ids = page_query.values("pk")
+        page_query = (
+            catalog(request.user).filter(pk__in=Subquery(page_ids)).order_by(*order)
+        )
+    page = list(page_query)
     return {
         "results": [summarize(item) for item in page[:limit]],
         "next_offset": offset + limit if len(page) > limit else None,
