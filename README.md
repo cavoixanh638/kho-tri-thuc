@@ -6,6 +6,8 @@
 
 Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy mục cần tìm, bấm **Tìm nguồn khác**. Ứng dụng tìm sâu bằng câu hỏi vừa nhập. Bạn có thể bổ sung một chi tiết hoặc chọn **Về kết quả ban đầu**. [Kết quả thử tìm sâu khi ngắt mạng](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
 
+**Tìm đúng nguồn đến đâu?** Trên bộ thử công khai, bấm **Tìm nguồn khác** đưa đúng ghi chú lên đầu ở 872/940 câu có tài liệu và vào năm mục đầu ở 920/940 câu. Cả 60 câu đã rút nguồn vẫn có gợi ý. Hãy mở ghi chú để xác nhận nội dung. [So sánh từng câu với QLVB](evals/deep-start/DOI_CHIEU_QLVB.md) · [Thời gian chờ](evals/deep-start/README.md)
+
 ## Các lần thử trước
 
 **Đối chiếu tìm kiếm ngày 08/12/2026.** Khi người dùng xem tối đa năm gợi ý, bản thử tìm sâu của Kho Tri Thức tìm đúng ghi chú ở 920/940 câu có nguồn. Dành vị trí thứ năm cho Google Drive tìm theo từ khóa đạt 917/940. [Kết quả trên 1.000 câu và bốn ghi chú bị bỏ sót](evals/vietnamese-journeys/public-fusion/GOOGLE_DRIVE_MIEN_PHI.md)

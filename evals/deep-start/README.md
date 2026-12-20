@@ -2,6 +2,8 @@
 
 **Giữ cấu hình hiện tại.** Hai cấu hình cho cùng danh sách, đúng cùng thứ tự trong cả 1.000 câu. Thay mức tối ưu của ONNX Runtime sang `ORT_ENABLE_BASIC` chưa giúp mở lần đầu nhanh hơn. Thay đổi trong ứng dụng chỉ phục vụ đo khi bật chế độ thử. Không nạp mô hình khi khởi động và không thay tìm kiếm mặc định.
 
+[Đối chiếu với QLVB theo từng câu](DOI_CHIEU_QLVB.md) cho biết người dùng tìm thêm và mất những nguồn nào khi chỉ xem một, ba hoặc năm mục. Phép đo G05 dưới đây so hai cấu hình của Kho Tri Thức.
+
 ## Đo ngoại tuyến trên 940 ghi chú ngày 19–20/12/2026
 
 Đã chạy [mã tìm kiếm và công cụ tại dc9cdb4](https://github.com/cavoixanh638/kho-tri-thuc/commit/dc9cdb47c3744a724f2a67eafbc1b5530fde93cc) trên Windows 11 với PostgreSQL 18 tạm. Chạy lần lượt cấu hình mặc định rồi cấu hình thử. Mỗi cấu hình dùng một tiến trình mới và thư mục chỉ mục riêng, bắt đầu trống. Đo qua `SearchService` trong tiến trình tìm. Lượt thử này không bao gồm thời gian hiển thị trên trình duyệt hay mở từng ghi chú.

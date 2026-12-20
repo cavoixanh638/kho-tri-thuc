@@ -1,5 +1,19 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
 
+## Sau khi gộp PR #116 ngày 20/12/2026
+
+[PR #116](https://github.com/cavoixanh638/kho-tri-thuc/pull/116) đã vào [main ở 095a327](https://github.com/cavoixanh638/kho-tri-thuc/commit/095a327d896645f461efc8a408e7ef3100c06836). [Kiểm tra trên main](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50559524279) đạt 601 bài máy chủ, 370 bài giao diện, 13 luồng trình duyệt và 104 thao tác. Có 9 bài máy chủ được bỏ qua theo điều kiện riêng. Khôi phục dữ liệu thử và đối chiếu nội dung thành công. Bản Windows đang sử dụng chưa được cập nhật trong đợt này.
+
+**Giữ tìm mặc định và nút Tìm nguồn khác.** [Đối chiếu từng câu với QLVB](../evals/deep-start/DOI_CHIEU_QLVB.md) cho thấy nút tìm sâu đưa đúng nguồn lên đầu nhiều hơn 109 câu. Trong năm mục, ứng dụng tìm thêm 25 câu và mất 1 câu so với QLVB. Tỷ lệ 97,87% tính trên 940 câu có tài liệu. Cả hai cách vẫn gợi ý ở 60/60 câu bị rút nguồn.
+
+### Thứ tự đề xuất cho lần tiếp theo
+
+1. [Sao lưu và thử khôi phục](operations/BACKUP_RESTORE.md) trước khi [cập nhật Windows](operations/WINDOWS_SETUP.md). Xác nhận phiên bản sau khi khởi động lại và chuẩn bị cách quay về bản đang dùng.
+2. Kiểm tra từ lúc gửi tệp đến khi đọc lại từ lịch sử. Thử mất mạng, kết nối lại, xác minh tệp và mở nguồn. Giữ riêng kết quả thử mô phỏng và kết quả trên Drive thật.
+3. Đo xem người dùng có nhận ra bài nào chứa bằng chứng, kể cả trường hợp câu trả lời là “Không”. Ưu tiên tình huống tài liệu dài và thông tin chỉ có trong tệp đính kèm.
+4. Đo thời gian chờ sau khi đã tạo chỉ mục, khi vừa thêm hoặc sửa ghi chú và khi cần xếp lại nhiều bài. [Cách tìm sâu đang hoạt động](ARCHITECTURE_AND_DATA.md#71-ứng-dụng-tìm-theo-từ-và-theo-nghĩa-như-thế-nào).
+5. [Kiểm thử sử dụng thực tế](workstreams/parallel-20261215/Kiem-tra-Windows.md) trên 30–50 mục được phép dùng, có người chấm độc lập. Ghi nhận thời gian để người đọc mở được đúng đoạn và số lần phải sửa nhóm.
+
 ## Kiểm thử chung G04, G05, G06, G08 và G09 ngày 20/12/2026
 
 Đã sửa cách tải danh sách thư mục, kiểm tra quyền đọc từng phần và xử lý phụ đề. Khi một tệp được thay bằng bản trống hoặc hỏng, đoạn trích trước đó được giữ trong lịch sử và không còn xuất hiện như nội dung của bản mới. Trên 10.000 mục thử, mốc 95% của trang thư mục cuối giảm từ 2,41 giây xuống khoảng 33,5 mili giây. Đã khôi phục và đối chiếu đủ 10.000 mục cùng 1.000 chủ đề trong cơ sở dữ liệu riêng.

@@ -238,9 +238,29 @@ Capture(URL/text) -> transaction: CaptureEvent + Item/Source + Job -> ACK immedi
 - Version 1 có **hai nhóm GIN index riêng** cho metadata `Item` (title/description/note) và text `DerivedContent` hiện hành. `SearchService` hợp nhất kết quả theo `item_id`, chấm điểm/ranking, lọc Project/Topic/Tag theo bảng quan hệ và giữ provenance/locator. Không tạo expression index JOIN xuyên bảng.
 - Migration cần tạo **cấu hình text search `kt_vi` dựa trên `simple`, dùng từ điển lọc `unaccent`** cho các token tiếng Việt. Dùng cùng config cho `SearchVector` và `SearchQuery`, chỉ mục GIN phải khớp với biểu thức/cấu hình. **Không bọc tùy tiện hàm STABLE bằng `IMMUTABLE`**; không nhầm `SearchVectorField` với generated column tự cập nhật. Dùng pg_trgm hoặc phép tìm chuỗi cho số hiệu văn bản/tên viết tắt; đo `EXPLAIN ANALYZE`, bộ truy vấn có dấu/không dấu kể cả `đ/Đ`.
 - Khi tăng dữ liệu lớn, có thể thêm Typesense/Meilisearch như backend tìm kiếm nhưng **không làm nguồn gốc dữ liệu**.
-- Khi cần semantic/RAG: thêm `EmbeddingModel`, `ContentChunk`, `ChunkEmbedding` riêng; sinh từ DerivedContent có provenance; dùng pgvector hoặc provider khác, đánh giá trước khi chuyển.
 - ChatGPT Drive app có thể tìm và làm việc với file Drive nếu workspace hỗ trợ; **không thấy note/DerivedContent/projects chỉ nằm trong PostgreSQL và không hiểu MP4 thiếu transcript**. Thử một tài liệu văn bản đại diện/Item trên Drive rồi mới quyết định có dùng `KnowledgeExportService` hay không. Không cam kết định dạng Markdown/TXT/Google Docs đều được lập chỉ mục. Nếu cần truy vấn tag/project chính xác hoặc pilot không đạt, xây MCP sử dụng chính `SearchService`/`ReadKnowledgeService`.
 - Câu trả lời trích nguồn dựa trên `item_id, drive_file_id, page/sheet/timestamp` có thật; file thiếu text phải báo rõ.
+
+### 7.1. Ứng dụng tìm theo từ và theo nghĩa như thế nào?
+
+Đối chiếu mã [sau PR #116](https://github.com/cavoixanh638/kho-tri-thuc/tree/095a327d896645f461efc8a408e7ef3100c06836/apps/backend/search) ngày 20/12/2026. [Kết quả đối chiếu với QLVB trên 1.000 câu](../evals/deep-start/DOI_CHIEU_QLVB.md).
+
+**Khi gõ từ khóa**, [tìm mặc định](../apps/backend/search/queries.py) tra văn bản bằng PostgreSQL, gồm tiêu đề, mô tả, ghi chú và nội dung trích xuất đang có hiệu lực. Cách này hữu ích khi nhớ tên, cụm từ hoặc mã. Luồng mặc định không cần nạp mô hình tìm theo nghĩa.
+
+**Khi bấm [Tìm nguồn khác](../apps/web/src/SearchScreen.tsx)**, ứng dụng giữ nguyên câu hỏi, giới hạn theo người dùng và bộ lọc, rồi lấy tối đa năm gợi ý. Nhánh tìm sâu chạy trên máy nếu có đủ mô hình. [Trường hợp thiếu mô hình](../apps/backend/search/related_sources.py) có cách tìm dự phòng. Kho Tri Thức không gửi câu hỏi sang QLVB.
+
+| Bước | Ứng dụng đang làm gì? | Lợi ích và giới hạn |
+| --- | --- | --- |
+| Chia đoạn (chunking) | [Nhánh có ngữ cảnh](../apps/backend/search/deep_qlvb.py) tách nội dung thành đoạn tối đa 1.000 ký tự, hai đoạn kế nhau có 200 ký tự chung. Mỗi đoạn được gắn thêm tối đa 400 ký tự mô tả hoặc tiêu đề. Một bản rút gọn riêng ghép tiêu đề, 400 ký tự đầu của mô tả và 300 ký tự đầu của phần ghi chú đã làm sạch. | Đoạn giữa bài vẫn mang thông tin về chủ đề. Phần lặp giúp giữ câu đi qua ranh giới, đồng thời làm tăng lượng chữ phải xử lý. Ranh giới này có thể cắt qua một đoạn văn. |
+| Tìm theo nghĩa (embedding) | [BGE-M3](../apps/backend/search/deep_encoder.py) chuyển văn bản thành dãy 1.024 số, gọi là véc-tơ. Ngoài cách chia trên, một nhánh khác đọc mô tả và ghi chú theo từng phần tối đa 192 từ, lặp lại tối đa 32 từ, thêm đầu đề và rút ngắn để vừa 256 đơn vị của mô hình (token). | Giúp tìm khi câu hỏi và ghi chú dùng từ khác nhau. Hai cách chia cùng tồn tại nên phải tính và lưu nhiều véc-tơ hơn. |
+| Lưu và tra véc-tơ | [Bộ mã hóa](../apps/backend/search/deep_encoder.py) dùng lại kết quả theo nội dung và phiên bản mô hình. Khi tìm, ứng dụng so sánh véc-tơ câu hỏi với các véc-tơ trong phạm vi được phép đọc bằng NumPy. Có thể [tạo trước chỉ mục](../apps/backend/search/management/commands/prepare_deep_index.py). | Không cần cài pgvector. Sửa nội dung làm thay đổi khóa lưu. Dù đã tính sẵn véc-tơ, lượng so sánh mỗi lượt vẫn tăng theo số đoạn. Chỉ mục thư viện và bộ nhớ đệm véc-tơ có chức năng khác nhau. |
+| Chọn và xếp lại | [BM25](../apps/backend/search/deep_lexical.py) tìm từ trong câu hoặc cặp câu. [Bộ xếp hạng](../apps/backend/search/deep_ranking.py) kết hợp các danh sách từ khóa và ngữ nghĩa, dùng BGE chấm lại từng cặp câu hỏi và ghi chú. Khi cần, nó so thêm từng phần của câu hỏi và dùng từ trong đường dẫn nguồn đã lưu. | Có thêm cơ hội đưa nguồn đúng lên đầu, tốn thêm thời gian. [Bộ chấm cặp](../apps/backend/search/reranking.py) giới hạn đầu vào 512 token. Đoạn quan trọng cuối một bài dài có thể nằm ngoài phần được chấm lại. |
+
+**Giới hạn với tệp đính kèm.** [Nhánh tạo véc-tơ](../apps/backend/search/deep_sources.py) đọc tiêu đề, mô tả và ghi chú của `Item`. Văn bản chỉ có trong `DerivedContent`, ví dụ chữ trích từ PDF hay phụ đề, vẫn có thể đưa tài liệu vào danh sách qua tìm từ khóa. Hiện nhánh này chưa tạo véc-tơ riêng cho mọi trang hay mốc thời gian. Trước khi trả kết quả, hệ thống kiểm tra lại quyền đọc, trạng thái xóa và bộ lọc. Thứ hạng không biểu thị xác suất câu trả lời đúng.
+
+### 7.2. Phương án mở rộng
+
+Nếu cần tra cứu theo từng phần của tệp, có thể thử gắn mỗi đoạn với phiên bản, trang hoặc mốc thời gian của nguồn. So sánh việc quét toàn bộ véc-tơ với một chỉ mục tìm kiếm gần đúng trên cùng tập đoạn và cùng mô hình. Đo thời gian, dung lượng, số nguồn tìm thêm và số nguồn từng đúng bị mất. Các bảng `EmbeddingModel`, `ContentChunk`, `ChunkEmbedding` và pgvector là phương án để thử khi có số liệu về nhu cầu mở rộng.
 
 ## 8. API và frontend: không phải làm lại khi có Android native/MCP
 
