@@ -9,6 +9,7 @@ from math import exp, fsum, isfinite, log1p, sqrt
 from typing import Literal
 
 from .deep_lexical import DEPTH, DeepDocument, DeepLexicalIndex, _terms, _tokens
+from .deep_start_profile import timed
 from .reranking import MAX_PASSAGE_CHARS
 
 
@@ -141,6 +142,7 @@ class _PairReader:
         self.score_pairs = score_pairs
         self.logits = {}
 
+    @timed("pair_ranking")
     def read(self, ids, *, length_batches=False):
         passages = {key: "\n".join(filter(None, self.documents[key].fields))[:MAX_PASSAGE_CHARS]
                     for key in ids if key not in self.logits}
@@ -159,10 +161,12 @@ class _PairReader:
 
 
 @lru_cache(maxsize=1)
+@timed("lexical_index_build")
 def _lexical_index(documents):
     return DeepLexicalIndex(documents)
 
 
+@timed("fusion_rank")
 def rank_deep_context(
     query: str,
     documents: Sequence[DeepDocument] | DeepLexicalIndex,

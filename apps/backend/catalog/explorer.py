@@ -2,7 +2,7 @@
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Count, Exists, IntegerField, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, F, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce, Substr
 from ingestion.services import CaptureSubmission, submit_capture
 
@@ -155,31 +155,42 @@ def children(
                 home_topic__owner_id=owner_id, home_topic__archived=False
             ).filter(parent_active=False)
 
-    # Home-only legacy records and M:N shortcuts are counted once per Item.
-    # The correlated count never loads bodies/Assets and is bounded by the
-    # returned folder slice, not all children of the account.
-    direct_items = (
-        Item.objects.filter(owner_id=owner_id, deleted_at__isnull=True)
-        .filter(
-            Q(home_topic_id=OuterRef("pk"))
-            | Q(itemtopic__topic_id=OuterRef("pk"))
-        )
-        .order_by()
-        .values("owner_id")
-        .annotate(total=Count("pk", distinct=True))
-        .values("total")[:1]
-    )
-    folders = folders.annotate(
-        direct_count=Coalesce(
-            Subquery(direct_items, output_field=IntegerField()),
-            0,
-            output_field=IntegerField(),
-        )
-    ).order_by("sort_order", "name", "id")
-
+    folders = folders.order_by("sort_order", "name", "id")
     folder_total = folders.count()
     folder_end = min(offset + limit, folder_total)
-    page_folders = list(folders[min(offset, folder_total) : folder_end])
+    folder_ids = folders.values("pk")[min(offset, folder_total) : folder_end]
+
+    # Count each active Item once, including legacy home placements with no
+    # membership and memberships whose Item has a different or nullable home.
+    home_counts = (
+        Item.objects.filter(
+            owner_id=owner_id, deleted_at__isnull=True, home_topic_id=OuterRef("pk")
+        )
+        .order_by()
+        .values("home_topic_id")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    shortcut_counts = (
+        ItemTopic.objects.filter(
+            topic_id=OuterRef("pk"), item__owner_id=owner_id, item__deleted_at__isnull=True
+        )
+        .exclude(item__home_topic_id=F("topic_id"))
+        .order_by()
+        .values("topic_id")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    # Restrict expensive annotations to the returned IDs within the same SQL
+    # statement, so OFFSET never computes counts for preceding folders.
+    page_folders = list(
+        folders.filter(pk__in=Subquery(folder_ids)).annotate(
+            direct_count=(
+                Coalesce(Subquery(home_counts, output_field=IntegerField()), 0)
+                + Coalesce(Subquery(shortcut_counts, output_field=IntegerField()), 0)
+            )
+        )
+    )
     folder_rows = [
         {
             "id": row.pk,

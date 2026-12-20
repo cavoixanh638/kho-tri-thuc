@@ -12,6 +12,7 @@ from time import monotonic
 from zipfile import BadZipFile
 
 from .deep_assets import MODEL_REVISION, WIDTH, model_files, read_projection, verify_model_files
+from .deep_start_profile import count, stage, timed
 
 
 MAX_TOKENS = 256
@@ -111,7 +112,8 @@ def _context_windows(document, tokenize):
 
 
 class _BgeEncoder:
-    def __init__(self, files):
+    @timed("encoder_load")
+    def __init__(self, files, *, graph_optimization_level=None):
         import numpy as np
         import onnxruntime as ort
         from tokenizers import Tokenizer
@@ -121,15 +123,21 @@ class _BgeEncoder:
             disable_telemetry()
         self.np = np
         graph, _, tokenizer, projection = files
-        self.tokenizer = Tokenizer.from_file(str(tokenizer))
-        self.tokenizer.no_truncation()
-        self.tokenizer.no_padding()
-        self.weight, self.bias = read_projection(projection, np)
+        with stage("tokenizer_load"):
+            self.tokenizer = Tokenizer.from_file(str(tokenizer))
+            self.tokenizer.no_truncation()
+            self.tokenizer.no_padding()
+        with stage("projection_load"):
+            self.weight, self.bias = read_projection(projection, np)
         options = ort.SessionOptions()
         options.intra_op_num_threads = 6
         options.inter_op_num_threads = 1
         options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        self.session = ort.InferenceSession(str(graph), sess_options=options, providers=["CPUExecutionProvider"])
+        # Only the isolated G05 runner supplies a non-default optimization level.
+        if graph_optimization_level is not None:
+            options.graph_optimization_level = graph_optimization_level
+        with stage("encoder_session_load"):
+            self.session = ort.InferenceSession(str(graph), sess_options=options, providers=["CPUExecutionProvider"])
         self.inputs = {item.name for item in self.session.get_inputs()}
         if self.inputs not in ({"input_ids", "attention_mask"}, {"input_ids", "attention_mask", "token_type_ids"}):
             raise ValueError("Unexpected BGE-M3 ONNX inputs")
@@ -141,6 +149,7 @@ class _BgeEncoder:
     def tokenize(self, text):
         return self.tokenizer.encode(text).ids
 
+    @timed("encoder_inference")
     def encode(self, rows, *, project):
         np = self.np
         length = max(map(len, rows))
@@ -195,16 +204,20 @@ class _ArrayCache:
     def __init__(self, np, directory, lane, max_bytes):
         self.np = np
         self.directory = directory / lane if directory else None
+        self.lane = lane
         self.max_bytes = max_bytes
         self.values = OrderedDict()
         self.bytes = 0
 
+    @timed("cache_read")
     def get(self, key, validate):
         value = self.values.get(key)
         if value is not None:
             self.values.move_to_end(key)
+            count(f"{self.lane}_memory_hit")
             return value
         if self.directory is None:
+            count(f"{self.lane}_miss")
             return None
         try:
             with (
@@ -213,10 +226,13 @@ class _ArrayCache:
             ):
                 value = validate(archive)
         except (OSError, ValueError, KeyError, EOFError, BadZipFile):
+            count(f"{self.lane}_miss")
             return None
+        count(f"{self.lane}_disk_hit")
         self._remember(key, value)
         return value
 
+    @timed("cache_write")
     def put(self, key, value):
         self._remember(key, value)
         if self.directory is None:
@@ -281,6 +297,7 @@ class _DocumentFeatures:
                 or not len(rows) or not self.np.isfinite(rows).all()):
             raise ValueError("Invalid cached BGE-M3 vectors")
 
+    @timed("index_lookup_build")
     def documents(self, documents, *, warm=False):
         cached = {}
         missing = {}
@@ -291,20 +308,23 @@ class _DocumentFeatures:
             else:
                 missing[key] = document
 
+        count("index_documents", len(documents))
+        count("index_rebuilt_documents", len(missing))
         entries = list(missing.items())
-        for start in range(0, len(entries), _DOCUMENT_BATCH):
-            batch = entries[start:start + _DOCUMENT_BATCH]
-            wide_rows = [list(_wide_windows(document, self.model.tokenize)) for _, document in batch]
-            context_rows = [list(_context_windows(document, self.model.tokenize)) for _, document in batch]
-            wide = self.model.encode_windows(wide_rows, project=True)
-            context = self.model.encode_windows(context_rows, project=False)
-            for (key, _), (windows, tokens), (contextual, _) in zip(batch, wide, context, strict=True):
-                self._put_tokens(key, tokens)
-                if len(contextual) > 1:
-                    halfvec = contextual[1:].astype(self.np.float16).astype(self.np.float32)
-                    contextual[1:] = self.model.normalize(halfvec)
-                cached[key] = value = (windows.copy(), contextual.copy())
-                self.dense.put(key, value)
+        with stage("index_build"):
+            for start in range(0, len(entries), _DOCUMENT_BATCH):
+                batch = entries[start:start + _DOCUMENT_BATCH]
+                wide_rows = [list(_wide_windows(document, self.model.tokenize)) for _, document in batch]
+                context_rows = [list(_context_windows(document, self.model.tokenize)) for _, document in batch]
+                wide = self.model.encode_windows(wide_rows, project=True)
+                context = self.model.encode_windows(context_rows, project=False)
+                for (key, _), (windows, tokens), (contextual, _) in zip(batch, wide, context, strict=True):
+                    self._put_tokens(key, tokens)
+                    if len(contextual) > 1:
+                        halfvec = contextual[1:].astype(self.np.float16).astype(self.np.float32)
+                        contextual[1:] = self.model.normalize(halfvec)
+                    cached[key] = value = (windows.copy(), contextual.copy())
+                    self.dense.put(key, value)
         return cached
 
     def _put_tokens(self, key, tokens):
@@ -320,6 +340,7 @@ class _DocumentFeatures:
             value = self._put_tokens(key, tokens)
         return value
 
+    @timed("token_rank")
     def score_tokens(self, query, ids, keys, documents):
         np = self.np
         scores = {}
@@ -342,6 +363,7 @@ class _DocumentFeatures:
         return scores
 
 
+@timed("encoder_get")
 def _load(model_dir, tokenizer_path, projection_path):
     global _active_files, _model, _retry_after
     files = model_files(model_dir, tokenizer_path, projection_path)
@@ -351,7 +373,8 @@ def _load(model_dir, tokenizer_path, projection_path):
         if _model is None and monotonic() >= _retry_after:
             try:
                 if files not in _verified_files:
-                    verify_model_files(files)
+                    with stage("model_sha256_verify"):
+                        verify_model_files(files)
                     _verified_files.add(files)
                 _model = _BgeEncoder(files)
             except Exception as error:
@@ -392,6 +415,7 @@ def _cache(model, cache_dir):
     return model.cache
 
 
+@timed("dense_rank")
 def _dense_scores(model, query_vector, indices, documents):
     np = model.np
     wide, contextual = zip(*(documents[key] for key in indices.values()), strict=True)
@@ -440,12 +464,14 @@ def prepare_documents(documents, *, model_dir=None, tokenizer_path=None, project
         return False
 
 
+@timed("semantic_total")
 def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, projection_path=None, cache_dir=None):
     """Score supplied notes against a fresh question. Return None if the model is unavailable."""
     if not model_dir or not query.strip():
         return None
     try:
-        indices, unique = _document_map(documents)
+        with stage("content_keys"):
+            indices, unique = _document_map(documents)
         if not indices:
             return None
         model = _load(model_dir, tokenizer_path, projection_path)
@@ -454,8 +480,9 @@ def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, 
         with model.lock:
             cache = _cache(model, cache_dir)
             rows = cache.documents(unique)
-            ids = _shorten(model.tokenize(query.strip()), MAX_TOKENS)
-            query_dense, (query_tokens,) = model.encode([ids], project=True)
+            with stage("query_encode"):
+                ids = _shorten(model.tokenize(query.strip()), MAX_TOKENS)
+                query_dense, (query_tokens,) = model.encode([ids], project=True)
         dense, coarse, chunks, chunk_order = _dense_scores(model, query_dense[0], indices, rows)
 
         def score_tokens(candidate_ids):
