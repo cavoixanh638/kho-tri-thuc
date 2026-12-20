@@ -1,5 +1,7 @@
 # Tìm tài liệu trên 1.000 câu hỏi mới
 
+> **Kết quả lịch sử ngày 29/11.** Bảng này so các cách tìm có ở thời điểm đó. Xem [đối chiếu với nút Tìm nguồn khác sau PR #116](../../deep-start/DOI_CHIEU_QLVB.md) trên cùng 1.000 câu.
+
 Lượt đo ngày 29/11/2026 dùng 1.000 câu có nguồn công khai. Có 940 câu mà đoạn chứa đáp án nằm trong kho và 60 câu đã chủ động rút đoạn đó ra. Mỗi cách tìm nhận cùng câu hỏi, cùng 940 ghi chú. Một câu đạt khi người dùng có thể mở đúng ghi chú gốc từ danh sách đang xem. [Nguồn, cách chọn và cách dựng lại](README.md)
 
 **QLVB tìm được đúng nguồn ở nhiều câu nhất khi cho xem năm mục, đạt 896/940 (95,3%).** Nếu người dùng chỉ đọc mục đầu sau khi đã chọn xem thêm, cách kết hợp ba mục của app với hai gợi ý QLVB đưa đúng nguồn lên đầu ở 780 câu. Cả hai cách dùng QLVB đều hiện ứng viên ở toàn bộ 60 câu đã rút tài liệu.
