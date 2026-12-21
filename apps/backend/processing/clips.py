@@ -216,6 +216,12 @@ def submit(owner, receipt, key):
         # Ingestion deduplicates by canonical identity, not the raw URL spelling.
         # Reuse that same identity when attaching evidence to an existing Source.
         identity = source_identity(data["url"]) if data["url"] else None
+        # Match source_jobs._persist's Item -> Source order. A deferred FK
+        # check at commit would otherwise wait on Item while holding Source.
+        if identity and not Item.objects.select_for_update().filter(
+            pk=event.item_id, owner=owner, deleted_at__isnull=True
+        ).exists():
+            raise Http404
         source = (
             Source.objects.select_for_update().filter(
                 item=event.item,

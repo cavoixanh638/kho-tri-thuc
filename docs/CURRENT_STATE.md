@@ -9,7 +9,9 @@
 - **Tìm nguồn khác.** Cả [bốn tệp thử với mô hình thật](../evals/deep-start/TIM_THEO_TUNG_PHAN.md) đều lên đầu đúng trang, mốc phụ đề hoặc đề mục. Đã kiểm tra thay tệp, sửa nội dung khi đang lập chỉ mục và ngăn bản xem trước web cũ ghi đè bản mới.
 - **Quy mô.** [Đo 500 câu trên 10.000 văn bản công khai](../evals/deep-scale/README.md). HNSW ở mức dò 160 giữ đủ 407 nguồn đúng trong năm kết quả đầu, mất 1,55 ms ở trung vị so với 1,42 ms của NumPy. Giữ quét trực tiếp. Ứng dụng không cần cài pgvector.
 
-**Kiểm tra tại máy.** 622 bài máy chủ đạt, 9 bài tùy chọn được bỏ qua. 371 bài giao diện đạt. Đã dựng giao diện, kiểm tra nâng cấp và quay lại phiên bản cơ sở dữ liệu, chạy 86 câu P16, 5 bài đo tìm sâu, 4 bài đo quy mô và 3 bài sao lưu, khôi phục trên PostgreSQL riêng. Chưa thử trên Drive thật hoặc thiết bị Android trong đợt này.
+**Kiểm tra lại trước khi gộp.** Đã tái hiện tranh chấp khóa trên hai kết nối PostgreSQL khi lưu trích dẫn đúng lúc tiến trình nền tải lại cùng nguồn. Hai thao tác nay cùng khóa ghi chú trước khi khóa nguồn web. Tìm sâu cũng bỏ qua phần trích web thiếu dấu kiểm tra của phản hồi khi đã biết phiên bản nguồn hiện hành. Sau khi sửa, 38/38 bài liên quan đã đạt trong cơ sở dữ liệu thử.
+
+**Kiểm tra tại máy trên de67aaf.** 622 bài máy chủ đạt, 9 bài tùy chọn được bỏ qua. 371 bài giao diện đạt. Đã dựng giao diện, kiểm tra nâng cấp và quay lại phiên bản cơ sở dữ liệu, chạy 86 câu P16, 5 bài đo tìm sâu, 4 bài đo quy mô và 3 bài sao lưu, khôi phục trên PostgreSQL riêng. Chưa thử trên Drive thật hoặc thiết bị Android trong đợt này.
 
 **Cần kiểm tra tiếp.** Dùng bộ tệp dài được phép thử để chấm đúng trang, mốc thời gian, câu phủ định và thời gian từ khi bấm đến khi mở được nguồn. Đo riêng lúc vừa thay tệp và lúc chỉ mục đã sẵn sàng. Trước khi cập nhật Windows, [sao lưu và thử khôi phục](operations/BACKUP_RESTORE.md) rồi [kiểm tra cả hai tiến trình nền](operations/WINDOWS_SETUP.md).
 

@@ -144,6 +144,7 @@ class DeepPartTests(TestCase):
                                     canonical_url="https://example.org/a", identity_hash="d" * 64,
                                     metadata={"fetch": {"provenance": {"body_sha256": "b" * 64}}})
         self.part("mountain web", {"source_id": src.pk, "body_sha256": "c" * 64}, kind="web_text")
+        self.part("mountain unknown version", {"source_id": src.pk}, kind="web_text")
         self.assertEqual(deep_parts.passages_for([self.doc()]), {})
         self.assertNotIn("mountain", str(self.search()))
         self.assertFalse(any(self.dir.rglob("passages-v1/*.npz")))

@@ -1,17 +1,21 @@
 import hashlib
 import io
+from concurrent.futures import ThreadPoolExecutor
+from queue import Queue
+from time import monotonic, sleep
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from catalog.models import Item
+from catalog.models import Item, Source
 from django.contrib.auth import get_user_model
+from django.db import connection, connections, transaction
 from django.test import TransactionTestCase
 from ingestion.models import CaptureEvent
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from storage.models import Asset
 
-from .clips import anchor
+from .clips import anchor, submit
 from .models import ClipAnnotation, DerivedContent
 
 
@@ -76,6 +80,47 @@ class ClipJourneyTests(TransactionTestCase):
                 **values,
             },
         )
+
+    def test_clip_waiting_for_fetch_does_not_hold_the_source_lock(self):
+        item = Item.objects.create(owner=self.owner, kind="text", note="Ghi chú")
+        url = "https://example.org/concurrent"
+        with patch("processing.clips.fetch_source", side_effect=[fetched("Đầu"), fetched("Sau")]):
+            first = self.preview(item, url=url, quote="Đầu").json()
+            submit(self.owner, first["receipt"], "first")
+            second = self.preview(item, url=url, quote="Sau").json()
+        source = Source.objects.get(item=item)
+        worker_pid = Queue()
+
+        def save_clip():
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    worker_pid.put(cursor.fetchone()[0])
+                return submit(self.owner, second["receipt"], "second")
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            # Mirror source_jobs._persist. While the clip waits for this Item,
+            # the fetch must still be able to lock Source and finish.
+            with transaction.atomic(), connection.cursor() as cursor:
+                Item.objects.select_for_update().get(pk=item.pk)
+                saving = pool.submit(save_clip)
+                pid = worker_pid.get(timeout=5)
+                deadline = monotonic() + 5
+                while monotonic() < deadline:
+                    cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
+                    if cursor.fetchone()[0]:
+                        break
+                    if saving.done():
+                        self.fail(f"Clip did not wait for the item lock: {saving.exception()}")
+                    sleep(0.01)
+                else:
+                    self.fail("Clip never waited for the item lock")
+                Source.objects.select_for_update(nowait=True).get(pk=source.pk)
+            self.assertTrue(saving.result(timeout=5)["created"])
+        self.assertEqual(DerivedContent.objects.get(status="active").text, "Sau")
+        self.assertEqual(ClipAnnotation.objects.filter(item=item).count(), 2)
 
     def test_clip_updates_web_version_and_an_older_preview_cannot_replace_it(self):
         from search.deep_lexical import DeepDocument

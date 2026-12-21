@@ -161,7 +161,9 @@ def passages_for(documents):
                 fetch = metadata.get("fetch")
                 version = fetch.get("provenance") if isinstance(fetch, dict) else None
                 current = version.get("body_sha256") if isinstance(version, dict) else None
-                if current and raw.get("body_sha256", current) != current:
+                # A web extraction without a recorded body hash cannot be
+                # tied to a known response. Other media can share this URL.
+                if current and (row.kind == "web_text" or "body_sha256" in raw) and raw.get("body_sha256") != current:
                     continue
             groups[str(row.item_id)].extend(_passages(row))
     return {key: parts for key, parts in groups.items() if parts}
