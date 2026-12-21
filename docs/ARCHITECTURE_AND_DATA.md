@@ -243,7 +243,7 @@ Capture(URL/text) -> transaction: CaptureEvent + Item/Source + Job -> ACK immedi
 
 ### 7.1. Ứng dụng tìm theo từ và theo nghĩa như thế nào?
 
-Đối chiếu mã [sau PR #116](https://github.com/cavoixanh638/kho-tri-thuc/tree/095a327d896645f461efc8a408e7ef3100c06836/apps/backend/search) ngày 20/12/2026. [Kết quả đối chiếu với QLVB trên 1.000 câu](../evals/deep-start/DOI_CHIEU_QLVB.md).
+Cập nhật ngày 21/12/2026, gồm [phần tìm theo từng đoạn](../evals/deep-start/TIM_THEO_TUNG_PHAN.md). [Kết quả đối chiếu với QLVB trên 1.000 câu](../evals/deep-start/DOI_CHIEU_QLVB.md).
 
 **Khi gõ từ khóa**, [tìm mặc định](../apps/backend/search/queries.py) tra văn bản bằng PostgreSQL, gồm tiêu đề, mô tả, ghi chú và nội dung trích xuất đang có hiệu lực. Cách này hữu ích khi nhớ tên, cụm từ hoặc mã. Luồng mặc định không cần nạp mô hình tìm theo nghĩa.
 
@@ -256,11 +256,15 @@ Capture(URL/text) -> transaction: CaptureEvent + Item/Source + Job -> ACK immedi
 | Lưu và tra véc-tơ | [Bộ mã hóa](../apps/backend/search/deep_encoder.py) dùng lại kết quả theo nội dung và phiên bản mô hình. Khi tìm, ứng dụng so sánh véc-tơ câu hỏi với các véc-tơ trong phạm vi được phép đọc bằng NumPy. Có thể [tạo trước chỉ mục](../apps/backend/search/management/commands/prepare_deep_index.py). | Không cần cài pgvector. Sửa nội dung làm thay đổi khóa lưu. Dù đã tính sẵn véc-tơ, lượng so sánh mỗi lượt vẫn tăng theo số đoạn. Chỉ mục thư viện và bộ nhớ đệm véc-tơ có chức năng khác nhau. |
 | Chọn và xếp lại | [BM25](../apps/backend/search/deep_lexical.py) tìm từ trong câu hoặc cặp câu. [Bộ xếp hạng](../apps/backend/search/deep_ranking.py) kết hợp các danh sách từ khóa và ngữ nghĩa, dùng BGE chấm lại từng cặp câu hỏi và ghi chú. Khi cần, nó so thêm từng phần của câu hỏi và dùng từ trong đường dẫn nguồn đã lưu. | Có thêm cơ hội đưa nguồn đúng lên đầu, tốn thêm thời gian. [Bộ chấm cặp](../apps/backend/search/reranking.py) giới hạn đầu vào 512 token. Đoạn quan trọng cuối một bài dài có thể nằm ngoài phần được chấm lại. |
 
-**Giới hạn với tệp đính kèm.** [Nhánh tạo véc-tơ](../apps/backend/search/deep_sources.py) đọc tiêu đề, mô tả và ghi chú của `Item`. Văn bản chỉ có trong `DerivedContent`, ví dụ chữ trích từ PDF hay phụ đề, vẫn có thể đưa tài liệu vào danh sách qua tìm từ khóa. Hiện nhánh này chưa tạo véc-tơ riêng cho mọi trang hay mốc thời gian. Trước khi trả kết quả, hệ thống kiểm tra lại quyền đọc, trạng thái xóa và bộ lọc. Thứ hạng không biểu thị xác suất câu trả lời đúng.
+**Khi thông tin nằm trong tệp.** [Bộ tách đoạn](../apps/backend/search/deep_parts.py) giữ ranh giới trang PDF, khối DOCX, hàng trong bảng tính, dòng phụ đề và mốc có sẵn trong bản chép lời. Nó nhận diện đề mục Markdown và một số dạng đánh số. Phần dài được chia ở chỗ xuống dòng, hết câu hoặc khoảng trắng, tối đa 900 ký tự trước khi mã hóa. Tệp chưa trích được chữ chưa có dữ liệu cho bước này. Mốc thời gian thiếu hoặc sai không được suy đoán từ chữ.
+
+[Bước tìm sâu](../apps/backend/search/deep_sources.py) so từng phần với câu hỏi. Nếu phần khớp nhất có điểm ngữ nghĩa ít nhất bằng điểm của cả ghi chú, hệ thống dùng phần đó khi xếp lại, giữ tối đa một kết quả cho mỗi ghi chú. Trước khi trả kết quả, hệ thống đọc lại quyền, bộ lọc, trạng thái xóa và đối chiếu phần được chọn với nội dung đang có hiệu lực. Dữ liệu đi kèm có thể gồm phiên bản tệp, mã phần trích, dấu kiểm tra đầu vào và vị trí. Thứ hạng không biểu thị xác suất câu trả lời đúng.
+
+**Sau khi lưu.** [Tác vụ nền](../apps/backend/search/index_jobs.py) được xếp hàng sau khi giao dịch thành công. Nhiều lần sửa chung một mục dùng một việc chờ. Khi mục đổi trong lúc xử lý, tiến trình sẽ đọc lại bản mới ở lượt kế tiếp. Mô hình chạy cục bộ và được giải phóng sau khoảng 30 giây nhàn rỗi. Tệp đệm của các phần được nhóm theo lô tối đa 24 đoạn, khóa theo nội dung và phiên bản bộ mã hóa. Tọa độ lấy lại từ dữ liệu hiện tại. Khi thiếu tệp đệm, lần tìm sâu có thể phải tính bù.
 
 ### 7.2. Phương án mở rộng
 
-Nếu cần tra cứu theo từng phần của tệp, có thể thử gắn mỗi đoạn với phiên bản, trang hoặc mốc thời gian của nguồn. So sánh việc quét toàn bộ véc-tơ với một chỉ mục tìm kiếm gần đúng trên cùng tập đoạn và cùng mô hình. Đo thời gian, dung lượng, số nguồn tìm thêm và số nguồn từng đúng bị mất. Các bảng `EmbeddingModel`, `ContentChunk`, `ChunkEmbedding` và pgvector là phương án để thử khi có số liệu về nhu cầu mở rộng.
+[Phép đo trên 10.000 văn bản](../evals/deep-scale/README.md) cho thấy mức HNSW giữ nguyên số nguồn đúng trong năm kết quả đầu chưa nhanh hơn NumPy. Giữ pgvector trong bộ đo riêng, không đổi cấu trúc cơ sở dữ liệu ứng dụng. Cần đo tiếp trên thư viện có nhiều đoạn mỗi mục, có lọc quyền, thay tệp và thao tác đồng thời trước khi cân nhắc chuyển sang chỉ mục gần đúng.
 
 ## 8. API và frontend: không phải làm lại khi có Android native/MCP
 

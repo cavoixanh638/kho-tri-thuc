@@ -29,7 +29,7 @@ python tools/windows/launch.py start
 python tools/windows/launch.py status
 ```
 
-`setup` cài môi trường Python riêng, build frontend, tạo cluster PostgreSQL 18 riêng trên loopback cổng 54329 và chạy migration. Lệnh cần Git/Node/Python và bộ PostgreSQL 18 tại `C:\Program Files\PostgreSQL\18\bin`. Thư mục runtime được giới hạn ACL cho tài khoản Windows đang chạy. `start` chạy Waitress và một worker ẩn. `stop.ps1` kiểm tra executable/command line trước khi dừng PID thuộc ứng dụng.
+`setup` cài môi trường Python riêng, build frontend, tạo cluster PostgreSQL 18 riêng trên loopback cổng 54329 và chạy migration. Lệnh cần Git/Node/Python và bộ PostgreSQL 18 tại `C:\Program Files\PostgreSQL\18\bin`. Thư mục runtime được giới hạn ACL cho tài khoản Windows đang chạy. `start` chạy Waitress và hai tiến trình nền ẩn. Một tiến trình nhận công việc thông thường. Tiến trình còn lại tính trước véc-tơ cho **Tìm nguồn khác** với mức ưu tiên CPU thấp hơn. `stop.ps1` kiểm tra executable/command line trước khi dừng PID thuộc ứng dụng.
 
 Xem [cách đăng nhập lần đầu](#đăng-nhập-và-kết-nối-google-drive). Giữ tệp đăng nhập, cấu hình và thông tin cấp quyền ngoài Git.
 
@@ -69,6 +69,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8009/api/v1/health'
 ```
 
 - Chờ `API 200`, `PostgreSQL running` và `status` bằng `ready`. Đối chiếu tiến trình `worker` trong `runtime\processes.json` với lệnh `manage.py run_worker` đang chạy và dòng `Worker started.` mới trong `runtime\worker.log`. API hoạt động chưa đủ để kết luận tiến trình nền hoạt động.
+- Với bản có tính trước véc-tơ, kiểm tra thêm `search-worker` trong `runtime\processes.json`, đối chiếu lệnh `manage.py run_worker --queue deep-search` và nhật ký `runtime\search-worker.log`. Khi tắt [tính trước](LOCAL_SETUP.md#tính-trước-sau-khi-lưu), tiến trình này chờ đến khi dừng. Dùng cùng cờ cấu hình cho API và cả hai tiến trình.
 - Mở ứng dụng, tìm một ghi chú có dấu và không dấu, bấm **Tìm nguồn khác**, chọn **Về kết quả ban đầu** rồi mở ghi chú. Nếu cần tạo dữ liệu thử, dùng bản khôi phục riêng. Kiểm tra quyền Drive riêng trong **Cài đặt**.
 - Ghi phiên bản thực tế, kết quả đối chiếu dữ liệu, phần chưa thử và bước tiếp theo vào [hiện trạng](../CURRENT_STATE.md). Khi quy trình thay đổi, sửa hướng dẫn này cùng đợt cập nhật.
 

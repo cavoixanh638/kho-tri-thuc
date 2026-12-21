@@ -37,6 +37,12 @@ python tools/backup/backup.py restore $ktCopy --target-db $ktTarget
 
 Nếu đối chiếu thất bại, lệnh trả mã 1 và giao dịch được hoàn tác. Kiểm tra nguyên nhân và xác nhận cơ sở dữ liệu đích trống trước khi thử lại. Nếu chỉ khôi phục thử, giữ nguyên cấu hình của ứng dụng đang chạy. Khi thực sự chuyển sang bản khôi phục, đăng nhập lại và kết nối Google Drive bằng tài khoản và ứng dụng OAuth có quyền đọc các tệp cũ.
 
+### Tạo lại chỉ mục tìm sâu nếu cần
+
+Gói PostgreSQL giữ văn bản đã trích, tọa độ và trạng thái công việc. Mô hình và thư mục `deep-search-cache` ở ngoài gói. Việc đã mang trạng thái `done` có thể thiếu tệp đệm sau khi chuyển máy. Sau khi đối chiếu dữ liệu và xác nhận ứng dụng đang trỏ đúng bản khôi phục, có thể dùng [lệnh `prepare_deep_index`](LOCAL_SETUP.md#nút-tìm-nguồn-khác) với mô hình cục bộ để tạo lại. Trên Windows, `tools/windows/launch.py setup` có bước này khi bật mô hình. Khi thử khôi phục, dùng thư mục đệm riêng cho bản thử.
+
+Tìm mặc định vẫn dùng văn bản trong PostgreSQL. Muốn kiểm tra tìm sâu, thử một tài liệu có trang hoặc mốc thời gian đã biết, mở ghi chú và đối chiếu với phiên bản tệp tương ứng. Tạo lại chỉ mục không tải lại bản gốc từ Drive và không bổ sung chữ cho các trang chưa trích được.
+
 ## Bằng chứng và giới hạn
 
 Ngày 13/12/2026 trên Windows, đã kiểm tra gói v3, khôi phục vào cơ sở dữ liệu trống và chạy 7 bước nâng cấp. Cả 15 nhóm dữ liệu cũ đều khớp. Đã tạo gói v5 sau khi nâng cấp và khôi phục vào một cụm PostgreSQL 18 riêng. Cả 18 nhóm đều khớp. Tệp đã lưu riêng được đọc lại từ bản sao cục bộ và đối chiếu SHA-256 với dữ liệu đã khôi phục.

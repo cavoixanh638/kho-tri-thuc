@@ -68,7 +68,14 @@ docker compose run --rm --no-deps -v "$PWD:/source:ro" api python /source/tools/
 docker compose exec -T api python manage.py prepare_deep_index
 ```
 
-Trên Windows, chỉ mục nằm ở `%LOCALAPPDATA%/KhoTriThuc/deep-search-cache`. Docker dùng volume `deep-search-cache`. Khi sửa ghi chú, lần tìm sau sẽ tính lại phần thay đổi. Khi thiếu mô hình, nút vẫn mở cách tìm dự phòng có sẵn và hiển thị trạng thái trên trang.
+### Tính trước sau khi lưu
+
+Khi đã chuẩn bị đủ hai mô hình, thao tác thêm hoặc sửa ghi chú và việc trích văn bản từ tệp sẽ xếp lịch tính véc-tơ sau khi lưu thành công. Tiến trình `search-worker` chạy riêng với lệnh `python manage.py run_worker --queue deep-search`. Tiến trình thường vẫn chạy `python manage.py run_worker` để xử lý các việc khác. Compose khởi động cả hai khi chạy toàn bộ dịch vụ. Nếu chọn từng dịch vụ, nhớ thêm `search-worker`.
+
+- Trên Windows, chỉ mục nằm ở `%LOCALAPPDATA%/KhoTriThuc/deep-search-cache`. Docker dùng volume `deep-search-cache`. API và tiến trình tìm sâu cần dùng cùng thư mục đệm và cùng phiên bản mô hình. Giữ thư mục này riêng trên máy.
+- Để giảm tải sau khi lưu, đặt `SEARCH_DEEP_INDEX_ENABLED=0` trong môi trường của ứng dụng và các tiến trình nền rồi khởi động lại. Tiến trình tìm sâu sẽ chờ, không lấy việc. Đặt lại `1` và khởi động lại để tiếp tục. Cờ này chỉ điều khiển tính trước. Nút **Tìm nguồn khác** vẫn tính phần còn thiếu khi được bấm. Khi thiếu mô hình, nút dùng cách tìm dự phòng có sẵn.
+- Chạy `prepare_deep_index` sau khi cài mô hình cho kho cũ hoặc sau khi khôi phục mà thiếu tệp đệm. Lệnh chỉ dùng văn bản đã trích. Với DOCX trích từ phiên bản v5, vị trí khối còn dùng được. Muốn thêm tên đề mục của Word, cần trích lại từ bản gốc bằng phiên bản v6.
+- Kiểm tra bằng `docker compose logs --tail=30 search-worker`. Lệnh `--check` bên dưới chỉ thử kết nối PostgreSQL. Để xác nhận tính trước, [thử một tệp có vị trí biết trước](../../evals/deep-start/TIM_THEO_TUNG_PHAN.md#cách-kiểm-tra-lại) và kiểm tra việc `prepare_deep_index` chuyển sang `done`. Nếu việc thất bại, kiểm tra bốn tệp BGE-M3 và quyền ghi thư mục đệm. Việc tính trước có thể thử lại tối đa 5 lượt.
 
 ## Kiểm tra
 
@@ -78,6 +85,7 @@ docker compose exec -T api python manage.py makemigrations --check --dry-run
 docker compose exec -T api python manage.py migrate --check
 docker compose exec -T api python manage.py test
 docker compose exec -T worker python manage.py run_worker --check
+docker compose exec -T search-worker python manage.py run_worker --queue deep-search --check
 ```
 
 Image frontend chạy `npm ci` và `npm run build`. Job CI còn rollback và áp lại migration `sessions` trên database dùng một lần. [Workflow kiểm thử](../../.github/workflows/smoke.yml)

@@ -1,12 +1,25 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
 
+## Tìm theo từng phần của tài liệu, ngày 21/12/2026
+
+[PR #117](https://github.com/cavoixanh638/kho-tri-thuc/pull/117) đã vào [main ở a8b8757](https://github.com/cavoixanh638/kho-tri-thuc/commit/a8b87570eb94f1ab03ab5489ed61c0ffd7f09180). [Kiểm tra sau khi gộp](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50643737571) đã đạt. Các thay đổi tiếp theo dưới đây được kiểm tra trên [mã de67aaf](https://github.com/cavoixanh638/kho-tri-thuc/commit/de67aafc2d6ab4d8c7bea43eec3879337a5fda03) trong môi trường riêng. Chưa cập nhật ứng dụng Windows đang sử dụng.
+
+- **Giữ tìm mặc định.** Đối chiếu toàn bộ trang kết quả của 1.000 câu với nhật ký G05, không có trang nào thay đổi. Mốc tìm sâu 920/940 ở lần đo trước chưa được đo lại trên mã mới.
+- **Tạo véc-tơ sau khi lưu.** Khi máy có mô hình, [tiến trình riêng](operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu) chuẩn bị cả ghi chú và các phần văn bản đã trích. Có thể tắt tính trước, vẫn tìm được như cũ.
+- **Tìm nguồn khác.** Cả [bốn tệp thử với mô hình thật](../evals/deep-start/TIM_THEO_TUNG_PHAN.md) đều lên đầu đúng trang, mốc phụ đề hoặc đề mục. Đã kiểm tra thay tệp, sửa nội dung khi đang lập chỉ mục và ngăn bản xem trước web cũ ghi đè bản mới.
+- **Quy mô.** [Đo 500 câu trên 10.000 văn bản công khai](../evals/deep-scale/README.md). HNSW ở mức dò 160 giữ đủ 407 nguồn đúng trong năm kết quả đầu, mất 1,55 ms ở trung vị so với 1,42 ms của NumPy. Giữ quét trực tiếp. Ứng dụng không cần cài pgvector.
+
+**Kiểm tra tại máy.** 622 bài máy chủ đạt, 9 bài tùy chọn được bỏ qua. 371 bài giao diện đạt. Đã dựng giao diện, kiểm tra nâng cấp và quay lại phiên bản cơ sở dữ liệu, chạy 86 câu P16, 5 bài đo tìm sâu, 4 bài đo quy mô và 3 bài sao lưu, khôi phục trên PostgreSQL riêng. Chưa thử trên Drive thật hoặc thiết bị Android trong đợt này.
+
+**Cần kiểm tra tiếp.** Dùng bộ tệp dài được phép thử để chấm đúng trang, mốc thời gian, câu phủ định và thời gian từ khi bấm đến khi mở được nguồn. Đo riêng lúc vừa thay tệp và lúc chỉ mục đã sẵn sàng. Trước khi cập nhật Windows, [sao lưu và thử khôi phục](operations/BACKUP_RESTORE.md) rồi [kiểm tra cả hai tiến trình nền](operations/WINDOWS_SETUP.md).
+
 ## Sau khi gộp PR #116 ngày 20/12/2026
 
 [PR #116](https://github.com/cavoixanh638/kho-tri-thuc/pull/116) đã vào [main ở 095a327](https://github.com/cavoixanh638/kho-tri-thuc/commit/095a327d896645f461efc8a408e7ef3100c06836). [Kiểm tra trên main](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50559524279) đạt 601 bài máy chủ, 370 bài giao diện, 13 luồng trình duyệt và 104 thao tác. Có 9 bài máy chủ được bỏ qua theo điều kiện riêng. Khôi phục dữ liệu thử và đối chiếu nội dung thành công. Bản Windows đang sử dụng chưa được cập nhật trong đợt này.
 
 **Giữ tìm mặc định và nút Tìm nguồn khác.** [Đối chiếu từng câu với QLVB](../evals/deep-start/DOI_CHIEU_QLVB.md) cho thấy nút tìm sâu đưa đúng nguồn lên đầu nhiều hơn 109 câu. Trong năm mục, ứng dụng tìm thêm 25 câu và mất 1 câu so với QLVB. Tỷ lệ 97,87% tính trên 940 câu có tài liệu. Cả hai cách vẫn gợi ý ở 60/60 câu bị rút nguồn.
 
-### Thứ tự đề xuất cho lần tiếp theo
+### Đề xuất tại thời điểm 20/12
 
 1. [Sao lưu và thử khôi phục](operations/BACKUP_RESTORE.md) trước khi [cập nhật Windows](operations/WINDOWS_SETUP.md). Xác nhận phiên bản sau khi khởi động lại và chuẩn bị cách quay về bản đang dùng.
 2. Kiểm tra từ lúc gửi tệp đến khi đọc lại từ lịch sử. Thử mất mạng, kết nối lại, xác minh tệp và mở nguồn. Giữ riêng kết quả thử mô phỏng và kết quả trên Drive thật.

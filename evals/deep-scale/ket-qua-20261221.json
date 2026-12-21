@@ -1,0 +1,791 @@
+{
+  "schema_version": 1,
+  "input": {
+    "sha256": "057799dd7ea79a9cb0f6b3202d9103c3e244f7a5be622d255b2125449a347b43",
+    "documents": 10000,
+    "queries": 500,
+    "dimensions": 1024
+  },
+  "environment": {
+    "os": "Windows",
+    "arch": "AMD64",
+    "logical_cpus": 12,
+    "python": "3.13.15",
+    "numpy": "2.5.5",
+    "psycopg": "3.3.9",
+    "blas_thread_env": {
+      "OPENBLAS_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1,
+      "OMP_NUM_THREADS": 1
+    },
+    "postgres": {
+      "server_version": "18.4",
+      "shared_buffers": "256MB",
+      "maintenance_work_mem": "256MB",
+      "max_parallel_maintenance_workers": "0",
+      "max_parallel_workers_per_gather": "0",
+      "jit": "off"
+    },
+    "pgvector": "0.8.2"
+  },
+  "protocol": {
+    "metric": "cosine",
+    "k": 5,
+    "warmup_queries_per_arm": 24,
+    "passes": 3,
+    "seed": 20261220,
+    "active_query_concurrency": 1,
+    "p95": "nearest_rank",
+    "quality_pass": 1
+  },
+  "storage": {
+    "pg_table_including_toast_bytes": 55902208,
+    "pg_hnsw_index_bytes": 81928192,
+    "pg_total_relation_bytes": 137830400,
+    "numpy_document_array_bytes": 40960000,
+    "numpy_query_array_bytes": 2048000,
+    "numpy_inverse_norm_arrays_bytes": 42000
+  },
+  "index_build": {
+    "m": 16,
+    "ef_construction": 64,
+    "wall_ms": 4049.6872,
+    "backend_memory": {
+      "before": {
+        "rss_bytes": 20426752,
+        "peak_rss_bytes": 20426752
+      },
+      "after": {
+        "rss_bytes": 170610688,
+        "peak_rss_bytes": 210345984
+      }
+    }
+  },
+  "memory": {
+    "source": "Windows working set",
+    "python_shared_client": {
+      "before_input": {
+        "rss_bytes": 46690304,
+        "peak_rss_bytes": 46690304
+      },
+      "after_input": {
+        "rss_bytes": 90836992,
+        "peak_rss_bytes": 131796992
+      },
+      "after_measurement": {
+        "rss_bytes": 99381248,
+        "peak_rss_bytes": 131796992
+      }
+    },
+    "postgres_postmaster": {
+      "after_startup": {
+        "rss_bytes": 34942976,
+        "peak_rss_bytes": 35090432
+      },
+      "after_measurement": {
+        "rss_bytes": 34979840,
+        "peak_rss_bytes": 35160064
+      }
+    }
+  },
+  "arms": {
+    "numpy_exact": {
+      "gold": {
+        "top1": {
+          "hits": 330,
+          "rate": 0.66
+        },
+        "top5": {
+          "hits": 407,
+          "rate": 0.814
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 1.0,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 1.0,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 1.4226,
+        "p95_ms": 2.4271
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 1.0,
+          "p95_ms": 1.0
+        },
+        "postgres_exact": {
+          "p50_ms": 16.476205539153664,
+          "p95_ms": 12.71365003502122
+        }
+      }
+    },
+    "postgres_exact": {
+      "gold": {
+        "top1": {
+          "hits": 330,
+          "rate": 0.66
+        },
+        "top5": {
+          "hits": 407,
+          "rate": 0.814
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 1.0,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 1.0,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 23.43905,
+        "p95_ms": 30.8573
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 0.06069358613083721,
+          "p95_ms": 0.07865561795750114
+        },
+        "postgres_exact": {
+          "p50_ms": 1.0,
+          "p95_ms": 1.0
+        }
+      },
+      "postgres": {
+        "ef_search": null,
+        "planner_override": {
+          "enable_indexscan": false,
+          "enable_bitmapscan": false
+        },
+        "checked_plans": [
+          {
+            "scans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "documents",
+                "Actual Rows": 10000.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 33428,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 36.258
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "documents",
+                "Actual Rows": 10000.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 33397,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 24.592
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "documents",
+                "Actual Rows": 10000.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 33397,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 22.972
+          }
+        ],
+        "unforced_plan": null,
+        "backend_memory": {
+          "before_warmup": {
+            "rss_bytes": 78446592,
+            "peak_rss_bytes": 78446592
+          },
+          "after_measurement": {
+            "rss_bytes": 78442496,
+            "peak_rss_bytes": 78503936
+          }
+        }
+      }
+    },
+    "hnsw_ef_20": {
+      "gold": {
+        "top1": {
+          "hits": 320,
+          "rate": 0.64
+        },
+        "top5": {
+          "hits": 395,
+          "rate": 0.79
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 0.958,
+          "neighbor_recall_at_5": 0.96,
+          "top1": {
+            "gains": 1,
+            "losses": 11
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 12
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 0.958,
+          "neighbor_recall_at_5": 0.96,
+          "top1": {
+            "gains": 1,
+            "losses": 11
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 12
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 0.69715,
+        "p95_ms": 1.0776
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 2.040593846374525,
+          "p95_ms": 2.2523199703043804
+        },
+        "postgres_exact": {
+          "p50_ms": 33.62124363479882,
+          "p95_ms": 28.635207869339276
+        }
+      },
+      "postgres": {
+        "ef_search": 20,
+        "planner_override": {
+          "enable_seqscan": false
+        },
+        "checked_plans": [
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 418,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 0.31
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 359,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 0.8
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 488,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 1.016
+          }
+        ],
+        "unforced_plan": {
+          "scans": [
+            {
+              "Node Type": "Index Scan",
+              "Relation Name": "documents",
+              "Index Name": "documents_hnsw",
+              "Actual Rows": 5.0,
+              "Actual Loops": 1
+            }
+          ],
+          "rows": 5.0,
+          "shared_hit_blocks": 452,
+          "shared_read_blocks": 0,
+          "server_execution_ms": 1.798
+        },
+        "backend_memory": {
+          "before_warmup": {
+            "rss_bytes": 32112640,
+            "peak_rss_bytes": 32112640
+          },
+          "after_measurement": {
+            "rss_bytes": 124669952,
+            "peak_rss_bytes": 124739584
+          }
+        }
+      }
+    },
+    "hnsw_ef_40": {
+      "gold": {
+        "top1": {
+          "hits": 327,
+          "rate": 0.654
+        },
+        "top5": {
+          "hits": 403,
+          "rate": 0.806
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 0.98,
+          "neighbor_recall_at_5": 0.9836,
+          "top1": {
+            "gains": 1,
+            "losses": 4
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 4
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 0.98,
+          "neighbor_recall_at_5": 0.9836,
+          "top1": {
+            "gains": 1,
+            "losses": 4
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 4
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 0.7907,
+        "p95_ms": 1.2647
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 1.7991652965726574,
+          "p95_ms": 1.9191112516802402
+        },
+        "postgres_exact": {
+          "p50_ms": 29.643417225243457,
+          "p95_ms": 24.398908832134104
+        }
+      },
+      "postgres": {
+        "ef_search": 40,
+        "planner_override": {
+          "enable_seqscan": false
+        },
+        "checked_plans": [
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 668,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 0.741
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 525,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 1.138
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 755,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 1.494
+          }
+        ],
+        "unforced_plan": {
+          "scans": [
+            {
+              "Node Type": "Index Scan",
+              "Relation Name": "documents",
+              "Index Name": "documents_hnsw",
+              "Actual Rows": 5.0,
+              "Actual Loops": 1
+            }
+          ],
+          "rows": 5.0,
+          "shared_hit_blocks": 702,
+          "shared_read_blocks": 0,
+          "server_execution_ms": 2.159
+        },
+        "backend_memory": {
+          "before_warmup": {
+            "rss_bytes": 36888576,
+            "peak_rss_bytes": 36888576
+          },
+          "after_measurement": {
+            "rss_bytes": 124866560,
+            "peak_rss_bytes": 124936192
+          }
+        }
+      }
+    },
+    "hnsw_ef_80": {
+      "gold": {
+        "top1": {
+          "hits": 330,
+          "rate": 0.66
+        },
+        "top5": {
+          "hits": 406,
+          "rate": 0.812
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 0.992,
+          "neighbor_recall_at_5": 0.9924,
+          "top1": {
+            "gains": 1,
+            "losses": 1
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 1
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 0.992,
+          "neighbor_recall_at_5": 0.9924,
+          "top1": {
+            "gains": 1,
+            "losses": 1
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 1
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 1.0456,
+        "p95_ms": 1.7478
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 1.360558530986993,
+          "p95_ms": 1.3886600297516878
+        },
+        "postgres_exact": {
+          "p50_ms": 22.416842004590666,
+          "p95_ms": 17.654937635885112
+        }
+      },
+      "postgres": {
+        "ef_search": 80,
+        "planner_override": {
+          "enable_seqscan": false
+        },
+        "checked_plans": [
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 928,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 0.735
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 886,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 1.983
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 1219,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 2.843
+          }
+        ],
+        "unforced_plan": {
+          "scans": [
+            {
+              "Node Type": "Index Scan",
+              "Relation Name": "documents",
+              "Index Name": "documents_hnsw",
+              "Actual Rows": 5.0,
+              "Actual Loops": 1
+            }
+          ],
+          "rows": 5.0,
+          "shared_hit_blocks": 962,
+          "shared_read_blocks": 0,
+          "server_execution_ms": 2.837
+        },
+        "backend_memory": {
+          "before_warmup": {
+            "rss_bytes": 43524096,
+            "peak_rss_bytes": 43524096
+          },
+          "after_measurement": {
+            "rss_bytes": 124919808,
+            "peak_rss_bytes": 124989440
+          }
+        }
+      }
+    },
+    "hnsw_ef_160": {
+      "gold": {
+        "top1": {
+          "hits": 330,
+          "rate": 0.66
+        },
+        "top5": {
+          "hits": 407,
+          "rate": 0.814
+        }
+      },
+      "short_results": 0,
+      "vs_exact": {
+        "numpy_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 0.9968,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        },
+        "postgres_exact": {
+          "neighbor_top1_agreement": 1.0,
+          "neighbor_recall_at_5": 0.9968,
+          "top1": {
+            "gains": 0,
+            "losses": 0
+          },
+          "top5": {
+            "gains": 0,
+            "losses": 0
+          }
+        }
+      },
+      "latency": {
+        "samples": 1500,
+        "p50_ms": 1.5487,
+        "p95_ms": 2.5806
+      },
+      "latency_speedup_vs_exact": {
+        "numpy_exact": {
+          "p50_ms": 0.9185768709240009,
+          "p95_ms": 0.9405177090599085
+        },
+        "postgres_exact": {
+          "p50_ms": 15.134661328856462,
+          "p95_ms": 11.957413004727583
+        }
+      },
+      "postgres": {
+        "ef_search": 160,
+        "planner_override": {
+          "enable_seqscan": false
+        },
+        "checked_plans": [
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 1586,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 1.093
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 1806,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 3.583
+          },
+          {
+            "scans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "documents",
+                "Index Name": "documents_hnsw",
+                "Actual Rows": 5.0,
+                "Actual Loops": 1
+              }
+            ],
+            "rows": 5.0,
+            "shared_hit_blocks": 2056,
+            "shared_read_blocks": 0,
+            "server_execution_ms": 3.274
+          }
+        ],
+        "unforced_plan": {
+          "scans": [
+            {
+              "Node Type": "Index Scan",
+              "Relation Name": "documents",
+              "Index Name": "documents_hnsw",
+              "Actual Rows": 5.0,
+              "Actual Loops": 1
+            }
+          ],
+          "rows": 5.0,
+          "shared_hit_blocks": 1620,
+          "shared_read_blocks": 0,
+          "server_execution_ms": 4.322
+        },
+        "backend_memory": {
+          "before_warmup": {
+            "rss_bytes": 56401920,
+            "peak_rss_bytes": 56623104
+          },
+          "after_measurement": {
+            "rss_bytes": 125005824,
+            "peak_rss_bytes": 125075456
+          }
+        }
+      }
+    }
+  }
+}
