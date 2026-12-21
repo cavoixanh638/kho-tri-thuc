@@ -77,6 +77,29 @@ class ClipJourneyTests(TransactionTestCase):
             },
         )
 
+    def test_clip_updates_web_version_and_an_older_preview_cannot_replace_it(self):
+        from search.deep_lexical import DeepDocument
+        from search.deep_parts import passages_for
+
+        item = Item.objects.create(owner=self.owner, kind="text", note="Ghi chú")
+        url = "https://example.org/update"
+        with patch("processing.clips.fetch_source", side_effect=[fetched("Bản cũ"), fetched("Bản mới")]):
+            old = self.preview(item, url=url, quote="Bản cũ").json()
+            self.assertEqual(self.post("/clips", {"receipt": old["receipt"]}, "old").status_code, 201)
+            source = ClipAnnotation.objects.get().source
+            source.metadata["fetch"]["provenance"]["body_sha256"] = "a" * 64
+            source.save(update_fields=["metadata"])
+            new = self.preview(item, url=url, quote="Bản mới").json()
+            self.assertEqual(self.post("/clips", {"receipt": new["receipt"]}, "new").status_code, 201)
+        source.refresh_from_db()
+        self.assertEqual(source.metadata["fetch"]["provenance"]["body_sha256"],
+                         fetched("Bản mới").provenance.body_sha256)
+        stale = self.post("/clips", {"receipt": old["receipt"]}, "late")
+        self.assertIn(stale.status_code, (400, 409))
+        doc = DeepDocument(str(item.pk), item.title, item.note)
+        self.assertEqual([p.text for p in passages_for([doc])[doc.id]], ["Bản mới"])
+        self.assertEqual(DerivedContent.objects.get(status="stale").text, "Bản cũ")
+
     def test_twenty_web_selection_anchors_ten_existing_notes_and_receipt_retry(self):
         with patch("processing.clips.fetch_source") as fetch:
             for index in range(20):

@@ -12,7 +12,7 @@ from .source_document_text import caption_parts, html_parts, read_unicode
 MAX_PARTS = 1000
 MAX_TEXT = 1_000_000
 MAX_EXPANDED = 32 * 1024 * 1024
-PROCESSOR_VERSION = "light-documents-v5"
+PROCESSOR_VERSION = "light-documents-v6"
 
 
 def checked_zip(path):
@@ -81,6 +81,7 @@ def docx_parts(path):
 
     checked_zip(path)
     parts = []
+    heading = ""
     for number, block in enumerate(Document(path).iter_inner_content(), start=1):
         if number > MAX_PARTS:
             return "partial", parts
@@ -90,7 +91,13 @@ def docx_parts(path):
             )
         else:
             text = block.text
-        parts.append({"text": text, "locator": {"block": number}})
+            style = block.style.style_id if block.style else ""
+            if style.startswith("Heading") and style[7:].isdigit():
+                heading = text.strip()[:160]
+        locator = {"block": number}
+        if heading:
+            locator["section"] = heading
+        parts.append({"text": text, "locator": locator})
     return "done", parts
 
 

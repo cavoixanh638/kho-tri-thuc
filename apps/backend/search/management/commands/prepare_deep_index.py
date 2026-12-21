@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from catalog.models import Item
+from search.deep_parts import prepare_parts
 from search.deep_encoder import EncoderDocument, prepare_documents
 
 
@@ -20,5 +21,7 @@ class Command(BaseCommand):
             if not prepare_documents(docs, model_dir=settings.SEARCH_DEEP_MODEL_DIR,
                                      cache_dir=settings.SEARCH_DEEP_CACHE_DIR, require_disk=True):
                 raise CommandError("Could not prepare the local index. Check the model files and cache directory.")
+            if not prepare_parts(docs, require_disk=True):
+                raise CommandError("Could not prepare the local passage index.")
             count += len(docs)
         self.stdout.write(f"Prepared {count} active notes.")

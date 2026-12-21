@@ -5,6 +5,7 @@ from django.db.models import Q
 
 from catalog.models import Item, RelatedItem
 from jobs.repository import JobRepository
+from search.index_jobs import schedule_item_index
 from storage.models import Asset
 
 from .document_extract import PROCESSOR_VERSION, extract_document
@@ -54,6 +55,7 @@ def extract_from_staging(asset, path):
         obsolete = active if parts else active.exclude(input_hash=asset.sha256)
         staled = obsolete.update(status=DerivedContent.Status.STALE)
         if staled or parts:
+            schedule_item_index(item.pk)
             RelatedItem.objects.filter(
                 Q(item_a=item) | Q(item_b=item),
                 status=RelatedItem.Status.ACTIVE,

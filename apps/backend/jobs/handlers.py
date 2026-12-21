@@ -1,6 +1,8 @@
 import re
 from collections.abc import Callable
 
+from search.index_jobs import DEEP_INDEX_KIND, index_deep_search
+
 from .models import Job
 
 
@@ -46,6 +48,9 @@ def transcribe(job: Job) -> None:
     from processing.transcript_job import transcribe_media
 
     transcribe_media(job)
+
+
+DEEP_SEARCH_HANDLERS = {DEEP_INDEX_KIND: index_deep_search}
 
 
 HANDLERS: dict[str, Callable[[Job], None]] = {

@@ -150,6 +150,7 @@ class BackupRoundTripTests(unittest.TestCase):
             "DJANGO_SETTINGS_MODULE": "config.settings",
             "DJANGO_SECRET_KEY": "synthetic-kt008-django-test-key",
             "POSTGRES_DB": cls.source,
+            "SEARCH_DEEP_INDEX_ENABLED": "0",
             "POSTGRES_USER": os.environ["PGUSER"],
             "POSTGRES_PASSWORD": os.getenv("PGPASSWORD", ""),
             "POSTGRES_HOST": os.environ["PGHOST"],

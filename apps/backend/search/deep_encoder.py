@@ -51,6 +51,7 @@ class SemanticFeatures:
     chunk_scores: dict[str, float]
     _score_tokens: Callable[[Iterable[str]], dict[str, float]] = field(repr=False)
     _chunk_order: tuple[str, ...] = field(repr=False)
+    selected_parts: dict[str, int] = field(default_factory=dict)
 
     def token_scores(self, ids: Iterable[str]) -> dict[str, float]:
         return self._score_tokens(ids)
@@ -210,9 +211,12 @@ class _ArrayCache:
         self.bytes = 0
 
     @timed("cache_read")
-    def get(self, key, validate):
+    def get(self, key, validate, *, persist=False):
         value = self.values.get(key)
         if value is not None:
+            # A previous disk write may have failed even though RAM is warm.
+            if persist and self.directory and not (self.directory / f"{key}.npz").is_file():
+                self.put(key, value)
             self.values.move_to_end(key)
             count(f"{self.lane}_memory_hit")
             return value
@@ -277,6 +281,7 @@ class _DocumentFeatures:
         np = self.np = model.np
         self.dense = _ArrayCache(np, directory, "dense", 64 * 1024**2)
         self.tokens = _ArrayCache(np, directory, "tokens", 64 * 1024**2)
+        self.passages = _ArrayCache(np, directory, "passages-v1", 32 * 1024**2)
 
     def _dense_arrays(self, archive):
         arrays = tuple(archive[f"arr_{index}"] for index in range(2))
@@ -298,12 +303,14 @@ class _DocumentFeatures:
             raise ValueError("Invalid cached BGE-M3 vectors")
 
     @timed("index_lookup_build")
-    def documents(self, documents, *, warm=False):
+    def documents(self, documents, *, warm=False, persist=False):
         cached = {}
         missing = {}
         for key, document in documents.items():
-            value = self.dense.get(key, self._dense_arrays)
-            if value is not None and (not warm or self.tokens.get(key, self._token_arrays) is not None):
+            value = self.dense.get(key, self._dense_arrays, persist=persist)
+            if value is not None and (
+                not warm or self.tokens.get(key, self._token_arrays, persist=persist) is not None
+            ):
                 cached[key] = value
             else:
                 missing[key] = document
@@ -326,6 +333,48 @@ class _DocumentFeatures:
                     cached[key] = value = (windows.copy(), contextual.copy())
                     self.dense.put(key, value)
         return cached
+
+    def _passage_arrays(self, archive):
+        lengths, rows = archive["arr_0"], archive["arr_1"]
+        self._validate_vectors(rows)
+        if (lengths.dtype != self.np.int32 or lengths.ndim != 1 or not len(lengths)
+                or lengths.min() < 1 or lengths.sum() != len(rows)):
+            raise ValueError("Invalid passage index")
+        return lengths, rows
+
+    def passage_groups(self, documents, groups, *, require_disk=False):
+        # A block of nearby passages shares one file. No names, source text, token
+        # projections, owners or locators are persisted in the passage cache.
+        for doc in documents:
+            parts = groups.get(doc.id, ())
+            for offset in range(0, len(parts), _DOCUMENT_BATCH):
+                batch = [part.document(doc) for part in parts[offset:offset + _DOCUMENT_BATCH]]
+                key = hashlib.sha256("".join(map(_content_key, batch)).encode("ascii")).hexdigest()
+                value = self.passages.get(key, self._passage_arrays, persist=require_disk)
+                if value is None or len(value[0]) != len(batch):
+                    windows = [list(_wide_windows(row, self.model.tokenize)) for row in batch]
+                    counts = self.np.array([len(rows) for rows in windows], dtype=self.np.int32)
+                    encoded = self.model.encode_windows(windows, project=False)
+                    value = (counts, self.np.concatenate([rows for rows, _ in encoded]))
+                    self.passages.put(key, value)
+                    count("passages_built", len(batch))
+                if require_disk and (not self.passages.directory or
+                                     not (self.passages.directory / f"{key}.npz").is_file()):
+                    raise OSError("Passage index is not persistent")
+                yield doc.id, offset, value
+
+    def best_passages(self, documents, groups, query):
+        best = {}
+        # Stream one block at a time. A 1,000-page file still has just one vote
+        # in the document ranking. Re-associate identical text with live locators.
+        for uid, offset, (counts, rows) in self.passage_groups(documents, groups):
+            starts = self.np.r_[0, self.np.cumsum(counts[:-1])]
+            scores = self.np.maximum.reduceat(rows @ query, starts)
+            winner = int(scores.argmax())
+            score = float(scores[winner])
+            if uid not in best or score > best[uid][0]:
+                best[uid] = (score, offset + winner)
+        return best
 
     def _put_tokens(self, key, tokens):
         value = self.np.asarray([len(row) for row in tokens], dtype=self.np.int32), self.np.concatenate(tokens)
@@ -383,6 +432,17 @@ def _load(model_dir, tokenizer_path, projection_path):
                 _retry_after = monotonic() + _RETRY_SECONDS
                 log.warning("search_deep_model_unavailable error_type=%s", type(error).__name__)
         return _model
+
+
+def release_model():
+    """Drop the idle indexing worker's model and its in-process cache."""
+    global _model
+    with _load_lock:
+        if _model is not None:
+            _model.cache = None
+            _model = None
+            # Files may have been replaced while the worker was idle.
+            _verified_files.discard(_active_files)
 
 
 def _document_map(documents):
@@ -452,7 +512,7 @@ def prepare_documents(documents, *, model_dir=None, tokenizer_path=None, project
             return False
         with model.lock:
             cache = _cache(model, cache_dir)
-            cache.documents(unique, warm=True)
+            cache.documents(unique, warm=True, persist=require_disk)
             if require_disk:
                 return cache.directory is not None and all(
                     (cache.directory / lane / f"{key}.npz").is_file()
@@ -464,8 +524,26 @@ def prepare_documents(documents, *, model_dir=None, tokenizer_path=None, project
         return False
 
 
+def prepare_passages(documents, groups, *, model_dir, cache_dir, require_disk=False):
+    if not model_dir or (require_disk and not cache_dir):
+        return False
+    try:
+        model = _load(model_dir, None, None)
+        if model is None:
+            return False
+        with model.lock:
+            cache = _cache(model, cache_dir)
+            for _ in cache.passage_groups(documents, groups, require_disk=require_disk):
+                pass
+        return True
+    except Exception as error:
+        log.warning("search_part_prepare_failed error_type=%s", type(error).__name__)
+        return False
+
+
 @timed("semantic_total")
-def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, projection_path=None, cache_dir=None):
+def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, projection_path=None, cache_dir=None,
+                      parts=None):
     """Score supplied notes against a fresh question. Return None if the model is unavailable."""
     if not model_dir or not query.strip():
         return None
@@ -483,7 +561,19 @@ def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, 
             with stage("query_encode"):
                 ids = _shorten(model.tokenize(query.strip()), MAX_TOKENS)
                 query_dense, (query_tokens,) = model.encode([ids], project=True)
+            with stage("passage_rank"):
+                best = cache.best_passages(documents, parts, query_dense[0]) if parts else {}
         dense, coarse, chunks, chunk_order = _dense_scores(model, query_dense[0], indices, rows)
+        selected = {}
+        for uid, (score, index) in best.items():
+            if score >= dense[uid]:
+                selected[uid] = index
+                dense[uid] = score
+                chunks[uid] = max(chunks.get(uid, -1.0), score)
+        if selected:
+            # Only augment the previous chunk shortlist with matching part owners.
+            candidates = dict.fromkeys((*chunk_order, *selected))
+            chunk_order = _ordered({key: chunks[key] for key in candidates})[:_QLVB_DEPTH]
 
         def score_tokens(candidate_ids):
             try:
@@ -492,7 +582,7 @@ def semantic_features(query, documents, *, model_dir=None, tokenizer_path=None, 
                 log.warning("search_deep_maxsim_unavailable error_type=%s", type(error).__name__)
                 return {}
 
-        return SemanticFeatures(dense, _ordered(dense)[:DEPTH], coarse, chunks, score_tokens, chunk_order)
+        return SemanticFeatures(dense, _ordered(dense)[:DEPTH], coarse, chunks, score_tokens, chunk_order, selected)
     except Exception as error:
         log.warning("search_deep_features_unavailable error_type=%s", type(error).__name__)
         return None

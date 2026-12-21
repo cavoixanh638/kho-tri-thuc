@@ -11,8 +11,13 @@ if (Test-Path -LiteralPath $ktState) {
         if ($ktProcess.ExecutablePath -ine $ktPython) {
             throw "Process identity changed. Inspect PID $($ktEntry.pid) before stopping."
         }
-        $ktMarker = if ($ktEntry.name -eq 'worker') { 'manage.py run_worker' } else { '-m waitress ' }
-        if (-not $ktProcess.CommandLine.Contains($ktMarker)) {
+        $ktCommandMatches = switch ($ktEntry.name) {
+            'worker' { $ktProcess.CommandLine.EndsWith(' manage.py run_worker') }
+            'search-worker' { $ktProcess.CommandLine.EndsWith(' manage.py run_worker --queue deep-search') }
+            'api' { $ktProcess.CommandLine.Contains(' -m waitress ') }
+            default { throw 'Unexpected process name in runtime state.' }
+        }
+        if (-not $ktCommandMatches) {
             throw "Unexpected process command for PID $($ktEntry.pid)."
         }
         Stop-Process -Id ([int]$ktEntry.pid) -ErrorAction Stop
