@@ -1,7 +1,7 @@
 """P02 / KT127: bounded, owner-scoped Markdown vault (not a database backup).
 
-Only Markdown and portable metadata travel in the archive. No Drive file ID,
-OAuth credential, signed URL, remote media fetch, or background job is emitted.
+Only Markdown and portable metadata travel in the archive. Drive file IDs,
+OAuth credentials, and signed URLs are excluded. Import never fetches remote media.
 The router and UI deliberately remain unmounted until G00 integrates them.
 """
 
@@ -24,6 +24,7 @@ from django.core import signing
 from django.db import transaction
 from django.utils import timezone
 from ingestion.models import CaptureEvent
+from search.index_jobs import schedule_item_index
 from storage.models import Asset
 
 from .models import Item, ItemTopic, ItemTopicExclusion, Source, Topic
@@ -870,6 +871,9 @@ def apply_import(owner, archive: bytes, receipt: str, selected: list[str]):
                 )
                 values["updated_at"] = timezone.now()
             Item.objects.filter(pk=key, owner=owner).update(**values)
+            if any(values[field] != getattr(local, field)
+                   for field in ("title", "description", "note", "deleted_at")):
+                schedule_item_index(local.pk)
             updated += 1
     local_exclusions = {
         (str(item_id), topic_id) for item_id, topic_id in

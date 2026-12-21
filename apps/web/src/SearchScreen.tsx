@@ -74,13 +74,38 @@ function formatLocator(value: unknown) {
   }
 }
 
+function deepLocator(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const loc = value as Record<string, unknown>;
+  if (loc.schema_version !== undefined && loc.schema_version !== 1) return;
+  const fields: string[] = [];
+  const positive = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n > 0;
+  const text = (s: unknown) => typeof s === 'string' && !/[<>]/.test(s) ? s.trim().slice(0, 160) : '';
+  if (positive(loc.page)) fields.push(`Trang ${loc.page}`);
+  if (text(loc.sheet)) fields.push(`Trang tính ${text(loc.sheet)}`);
+  if (positive(loc.row)) fields.push(`Dòng ${loc.row}`);
+  if (text(loc.section)) fields.push(text(loc.section));
+  if (positive(loc.block)) fields.push(`Đoạn ${loc.block}`);
+  const start = loc.start_seconds;
+  const end = loc.end_seconds;
+  if (typeof start === 'number' && Number.isFinite(start) && start >= 0 && start <= 1e9 &&
+      !('start_ms' in loc) && (end === undefined || (typeof end === 'number' && Number.isFinite(end) && end >= start))) {
+    const seconds = Math.floor(start);
+    const clock = [Math.floor(seconds / 60) % 60, seconds % 60];
+    if (seconds >= 3600) clock.unshift(Math.floor(seconds / 3600));
+    fields.push(clock.map(n => String(n).padStart(2, '0')).join(':'));
+  }
+  if (positive(loc.cue)) fields.push(`Phụ đề ${loc.cue}`);
+  return fields.join(' · ');
+}
+
 function SearchHighlighted({ text, query }: { text: string; query: string }) {
   return <>{highlightSearch(text, query).map((part, index) => part.match
     ? <mark key={index}>{part.text}</mark>
     : <Fragment key={index}>{part.text}</Fragment>)}</>;
 }
 
-function ResultEvidence({ result, checked, query }: { result: Result; checked: boolean; query: string }) {
+function ResultEvidence({ result, checked, query, deep = false }: { result: Result; checked: boolean; query: string; deep?: boolean }) {
   const verification = checked && result.verification;
   if (verification) {
     return <div className="search-evidence search-verification">
@@ -93,7 +118,7 @@ function ResultEvidence({ result, checked, query }: { result: Result; checked: b
   }
   return result.evidence.map((evidence, index) => {
     const label = Object.hasOwn(sourceLabels, evidence.source) ? sourceLabels[evidence.source] : 'Nội dung đã lưu';
-    const locator = formatLocator(evidence.locator);
+    const locator = deep ? deepLocator(evidence.locator) : formatLocator(evidence.locator);
     return <div className="search-evidence" key={index}>
       <span className="list-meta">{label}{locator && ` · ${locator}`}</span>
       {evidence.snippet && <p><SearchHighlighted text={evidence.snippet} query={query} /></p>}
@@ -194,7 +219,7 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
             otherSources && hits?.length && 'search-other-sources-warning'].filter(Boolean).join(' ') || undefined}>
           {hits.map((result) => <li key={result.item_id} className="search-result">
             <h3><a href={itemHref(result.item_id)}><SearchHighlighted text={result.title || 'Mở mục trong thư viện'} query={criteria.q} /></a></h3>
-            <ResultEvidence result={result} checked={checked} query={criteria.q} />
+            <ResultEvidence result={result} checked={checked} query={criteria.q} deep={otherSources && results.data?.ranking === 'deep_context'} />
           </li>)}
         </ol> : checked
           ? <div id="search-insufficient-evidence" role="status"><Empty>Chưa tìm thấy trích dẫn đủ để trả lời trên trang này.</Empty></div>

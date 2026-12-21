@@ -120,6 +120,33 @@ test('search explains partial matches on the same results page and only for a no
   }
 });
 
+test('deep source evidence shows validated page, time, section and sheet locators only in deep other sources', async () => {
+  globalThis.fetch = async path => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname === '/api/v1/groups') return response({ topics: [], projects: [], tags: [] });
+    return response({ ranking: 'deep_context', results: [{ item_id: 'note-id', title: 'Nguồn', evidence: [
+      { source: 'derived_content', snippet: 'PDF', locator: { page: 2 } },
+      { source: 'derived_content', snippet: 'Video', locator: { start_seconds: 72, end_seconds: 80 } },
+      { source: 'item', snippet: 'Mục', locator: { section: 'Chương mở đầu' } },
+      { source: 'derived_content', snippet: 'Bảng', locator: { sheet: 'Dữ liệu', row: 4 } },
+      { source: 'derived_content', snippet: 'Lạ', locator: { page: '2', section: '<img>' } },
+    ] }], next_cursor: null });
+  };
+  await render(ui.SearchScreen, { path: '#/tim-kiem?q=nguon&other_sources=true' });
+  const lines = [...container.querySelectorAll('.search-evidence .list-meta')].map(node => node.textContent);
+  assert.ok(lines.some(value => value.includes('Trang 2')));
+  assert.ok(lines.some(value => value.includes('01:12')));
+  assert.ok(lines.some(value => value.includes('Chương mở đầu')));
+  assert.ok(lines.some(value => value.includes('Trang tính Dữ liệu') && value.includes('Dòng 4')));
+  assert.equal(lines.some(value => value.includes(' · ' + '<img>')), false);
+  assert.equal(container.querySelectorAll('.search-evidence a, .search-evidence button, .search-evidence img').length, 0);
+  await render(ui.SearchScreen, { path: '#/tim-kiem?q=nguon' });
+  const normal = [...container.querySelectorAll('.search-evidence .list-meta')].map(node => node.textContent);
+  assert.ok(normal.some(value => value.includes('Trang 2')));
+  assert.ok(normal.some(value => value.includes('Trang tính Dữ liệu')));
+  assert.ok(normal.every(value => !/01:12|Chương mở đầu|Dòng 4/.test(value)));
+});
+
 test('approximate search is explicit and keeps group filters and pagination in the chosen mode', async () => {
   const requested = [];
   const next = { score: 3, item_id: 'first' };

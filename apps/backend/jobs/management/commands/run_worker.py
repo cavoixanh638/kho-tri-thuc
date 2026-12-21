@@ -7,10 +7,12 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, close_old_connections, connection
 
 from config.health import check_database
-from jobs.handlers import HANDLERS
+from jobs.handlers import DEEP_SEARCH_HANDLERS, HANDLERS
 from jobs.worker import Worker
+from search.index_jobs import indexing_enabled
 
 POLL_SECONDS = 1
+DEEP_MODEL_IDLE_SECONDS = 30
 
 
 class Command(BaseCommand):
@@ -21,6 +23,12 @@ class Command(BaseCommand):
             "--check",
             action="store_true",
             help="Check the database connection and exit.",
+        )
+        parser.add_argument(
+            "--queue",
+            choices=("default", "deep-search"),
+            default="default",
+            help="Process ordinary jobs or the isolated deep-search index queue.",
         )
 
     def handle(self, *args, **options):
@@ -35,6 +43,7 @@ class Command(BaseCommand):
             self.stdout.write("Worker database check passed.")
             return
 
+        index_only = options["queue"] == "deep-search"
         stopped = Event()
 
         def stop(_signal_number, _frame):
@@ -46,9 +55,9 @@ class Command(BaseCommand):
             for shutdown_signal in shutdown_signals
         }
 
-        worker = Worker(HANDLERS)
+        worker = Worker(DEEP_SEARCH_HANDLERS if index_only else HANDLERS)
+        last_index_work = None
         refresh_running = Event()
-        catalog_thread = None
         next_catalog_tick = 0.0
 
         def refresh_catalog():
@@ -64,10 +73,20 @@ class Command(BaseCommand):
                 connections.close_all()
                 refresh_running.clear()
 
-        self.stdout.write("Worker started.")
         try:
+            if index_only and not indexing_enabled():
+                # Compose and the Windows launcher supervise a long-lived process.
+                # Do not drain previously queued jobs while indexing is disabled.
+                self.stdout.write("Deep-search indexing is disabled. Waiting for shutdown.")
+                stopped.wait()
+                return
+            self.stdout.write("Deep-search index worker started." if index_only else "Worker started.")
             while not stopped.is_set():
-                if os.getenv("GEMINI_API_KEY") and monotonic() >= next_catalog_tick:
+                if (
+                    not index_only
+                    and os.getenv("GEMINI_API_KEY")
+                    and monotonic() >= next_catalog_tick
+                ):
                     next_catalog_tick = monotonic() + 600
                     if not refresh_running.is_set():
                         refresh_running.set()
@@ -83,6 +102,16 @@ class Command(BaseCommand):
                 except DatabaseError:
                     self.stderr.write("Worker database operation failed. Retrying.")
                     worked = False
+                if index_only and worked:
+                    last_index_work = monotonic()
+                elif (
+                    last_index_work is not None
+                    and monotonic() - last_index_work >= DEEP_MODEL_IDLE_SECONDS
+                ):
+                    from search.deep_encoder import release_model
+
+                    release_model()
+                    last_index_work = None
                 if not worked:
                     stopped.wait(POLL_SECONDS)
         finally:

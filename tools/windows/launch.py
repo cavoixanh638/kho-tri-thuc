@@ -317,6 +317,7 @@ def start():
             ],
         ),
         ("worker", ["manage.py", "run_worker"]),
+        ("search-worker", ["manage.py", "run_worker", "--queue", "deep-search"]),
     ]:
         with (STATE / (name + ".log")).open("ab") as output:
             process = subprocess.Popen(
@@ -325,7 +326,10 @@ def start():
                 env=env,
                 stdout=output,
                 stderr=subprocess.STDOUT,
-                creationflags=CREATE_FLAGS,
+                creationflags=(
+                    CREATE_FLAGS | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+                    if name == "search-worker" else CREATE_FLAGS
+                ),
             )
         processes.append({"name": name, "pid": process.pid})
     state_file.write_text(json.dumps(processes), encoding="utf-8")

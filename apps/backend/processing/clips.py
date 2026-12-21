@@ -10,6 +10,8 @@ from django.contrib.auth import get_user_model
 from django.core import signing
 from django.db import transaction
 from django.http import Http404
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from ingestion.models import CaptureEvent
 from ingestion.services import CaptureSubmission, submit_capture
 from ingestion.source_identity import source_identity
@@ -181,6 +183,7 @@ def preview(owner, payload):
                     verification="current" if located else "unverified",
                     processor=result.provenance.processor,
                     body_sha256=result.provenance.body_sha256,
+                    attempted_at=(getattr(result.provenance, "attempted_at", None) or timezone.now()).isoformat(),
                 )
             else:
                 data["verification"] = "unverified" if payload.quote else "link_only"
@@ -213,8 +216,14 @@ def submit(owner, receipt, key):
         # Ingestion deduplicates by canonical identity, not the raw URL spelling.
         # Reuse that same identity when attaching evidence to an existing Source.
         identity = source_identity(data["url"]) if data["url"] else None
+        # Match source_jobs._persist's Item -> Source order. A deferred FK
+        # check at commit would otherwise wait on Item while holding Source.
+        if identity and not Item.objects.select_for_update().filter(
+            pk=event.item_id, owner=owner, deleted_at__isnull=True
+        ).exists():
+            raise Http404
         source = (
-            Source.objects.filter(
+            Source.objects.select_for_update().filter(
                 item=event.item,
                 canonical_url=identity.canonical_url,
                 identity_hash=identity.identity_hash,
@@ -249,6 +258,13 @@ def submit(owner, receipt, key):
             ):
                 raise ClipError("quote_source_changed")
         elif data["text"] and source:
+            # A preview can be submitted after a newer fetch or clip. Never roll
+            # the source version back, or pair new text with an old body hash.
+            metadata = dict(source.metadata or {})
+            previous = metadata.get("fetch", {}).get("provenance", {}).get("attempted_at")
+            attempted = data.get("attempted_at")
+            if previous and (not attempted or parse_datetime(previous) > parse_datetime(attempted)):
+                raise ClipError("quote_source_changed")
             part = DerivedContent.objects.filter(
                 item=event.item,
                 asset__isnull=True,
@@ -258,6 +274,7 @@ def submit(owner, receipt, key):
                 processor=data["processor"],
                 processor_version=data["processor_version"],
                 source_locator__source_id=source.pk,
+                source_locator__body_sha256=data["body_sha256"],
             ).first()
             if not part:
                 DerivedContent.objects.filter(
@@ -276,10 +293,27 @@ def submit(owner, receipt, key):
                     processor_version=data["processor_version"],
                     source_locator={
                         "source_id": source.pk,
-                        "source_url": data["url"],
+                        "source_url": source.original_url,
                         "body_sha256": data["body_sha256"],
                     },
                 )
+                metadata["evidence_revision"] = metadata.get("evidence_revision", 0) + 1
+            metadata["fetch"] = {
+                "status": "fetched",
+                "error_code": None,
+                "available": ["web_text"],
+                "provenance": {
+                    "source_url": source.original_url,
+                    "requested_url": data["url"],
+                    "attempted_at": attempted,
+                    "http_status": data["http_status"],
+                    "processor": data["processor"],
+                    "processor_version": data["processor_version"],
+                    "body_sha256": data["body_sha256"],
+                },
+            }
+            source.metadata = metadata
+            source.save(update_fields=["metadata"])
         ClipAnnotation.objects.create(
             item=event.item,
             capture=event,

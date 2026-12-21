@@ -1,12 +1,16 @@
 # Kho Tri Thức — Lưu khoa học, mở rộng bền vững
 
+[Tìm theo trang, đề mục và mốc thời gian](evals/deep-start/TIM_THEO_TUNG_PHAN.md) · [So sánh các cách tra véc-tơ trên 10.000 văn bản](evals/deep-scale/README.md) · Kiểm tra ngày 21/12/2026. Tìm mặc định cho kết quả trùng bản trước trên cả 1.000 câu.
+
 [Kết quả kiểm tra ngày 20/12/2026](docs/workstreams/parallel-20261215/ket-qua/G04-G05-G06-G08-G09.md) · Thử thư viện 10.000 mục, tìm sâu với 1.000 câu và xử lý tệp đổi phiên bản.
 
 **Bản đang dùng trên Windows** · [Đăng nhập và kết nối Google Drive](docs/operations/WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive) · [Hiện trạng](docs/CURRENT_STATE.md) · [Cập nhật và khởi động lại](docs/operations/WINDOWS_SETUP.md) · [Sao lưu và khôi phục](docs/operations/BACKUP_RESTORE.md)
 
 Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy mục cần tìm, bấm **Tìm nguồn khác**. Ứng dụng tìm sâu bằng câu hỏi vừa nhập. Bạn có thể bổ sung một chi tiết hoặc chọn **Về kết quả ban đầu**. [Kết quả thử tìm sâu khi ngắt mạng](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
 
-**Tìm đúng nguồn đến đâu?** Trên bộ thử công khai, bấm **Tìm nguồn khác** đưa đúng ghi chú lên đầu ở 872/940 câu có tài liệu và vào năm mục đầu ở 920/940 câu. Cả 60 câu đã rút nguồn vẫn có gợi ý. Hãy mở ghi chú để xác nhận nội dung. [So sánh từng câu với QLVB](evals/deep-start/DOI_CHIEU_QLVB.md) · [Thời gian chờ](evals/deep-start/README.md)
+Khi đã có mô hình trên máy, tiến trình nền chuẩn bị dữ liệu tìm sâu sau khi lưu. Nếu thông tin nằm trong tệp, hãy xem vị trí cạnh đoạn trích rồi mở ghi chú để kiểm tra. [Cách bật hoặc tắt tính trước](docs/operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu)
+
+**Tìm đúng nguồn đến đâu?** Trong lần đo tìm sâu ngày 20/12 trên bộ thử công khai, bấm **Tìm nguồn khác** đưa đúng ghi chú lên đầu ở 872/940 câu có tài liệu và vào năm mục đầu ở 920/940 câu. Cả 60 câu đã rút nguồn vẫn có gợi ý. Hãy mở ghi chú để xác nhận nội dung. [So sánh từng câu với QLVB](evals/deep-start/DOI_CHIEU_QLVB.md) · [Thời gian chờ](evals/deep-start/README.md)
 
 ## Các lần thử trước
 

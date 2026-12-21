@@ -5,6 +5,7 @@ Trang điều hướng này chỉ **trỏ tới nguồn chuẩn**; không viết
 | Cần biết | Đọc tài liệu |
 | --- | --- |
 | **Giao việc song song ngày 15/12/2026** | **[Kế hoạch, 10 đề bài độc lập và bảng nghiệm thu](workstreams/parallel-20261215/README.md)** |
+| Tìm theo trang, đề mục và thời gian | [Thử tệp và kiểm tra tìm mặc định](../evals/deep-start/TIM_THEO_TUNG_PHAN.md) · [Đo 10.000 véc-tơ](../evals/deep-scale/README.md) · [Cấu hình chạy nền](operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu) |
 | Tìm nguồn khác và QLVB | [Độ chính xác khi tìm nguồn, ưu điểm và hạn chế](../evals/deep-start/DOI_CHIEU_QLVB.md) · [Cách chia đoạn, tạo và tra véc-tơ](ARCHITECTURE_AND_DATA.md#71-ứng-dụng-tìm-theo-từ-và-theo-nghĩa-như-thế-nào) |
 | Kết quả G04, G05, G06, G08 và G09 | [Thư viện 10.000 mục, tìm sâu, trình xem, phân nhóm và tệp đổi phiên bản](workstreams/parallel-20261215/ket-qua/G04-G05-G06-G08-G09.md) |
 | Kết quả G01, G02, G03 và G07 | [Gửi tệp, lịch sử, không gian làm việc và quyền Drive](workstreams/parallel-20261215/ket-qua/G01-G02-G03-G07.md) |

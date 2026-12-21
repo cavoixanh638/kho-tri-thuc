@@ -1,6 +1,8 @@
 import logging
 from collections.abc import Callable, Mapping
 
+from search.index_jobs import DEEP_INDEX_KIND
+
 from .handlers import JobFailure
 from .models import Job
 from .repository import JobRepository
@@ -29,7 +31,7 @@ class Worker:
             settled = JobRepository.complete(job)
         if not settled:
             logger.warning("Lease no longer active for job %s", job.pk)
-        elif job.item_id and job.kind != "export_knowledge":
+        elif job.item_id and job.kind not in {"export_knowledge", DEEP_INDEX_KIND}:
             # Some processors use bulk updates, which do not emit model signals.
             from processing.knowledge_sync import request_sync
 

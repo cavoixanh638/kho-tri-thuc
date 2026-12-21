@@ -7,7 +7,7 @@ from uuid import UUID
 from django.conf import settings
 from django.db import connection
 
-from . import deep_encoder, deep_qlvb, reranking
+from . import deep_encoder, deep_parts, deep_qlvb, reranking
 from .deep_lexical import DeepDocument
 from .deep_ranking import rank_deep_context
 from .deep_start_profile import count, stage, timed
@@ -38,9 +38,20 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
     count("visible_documents", len(documents))
     if not documents:
         return SearchPage(match_kind="other_sources", ranking="deep_context")
-    signals = deep_encoder.semantic_features(query, documents, model_dir=directory, cache_dir=settings.SEARCH_DEEP_CACHE_DIR)
+    parts = deep_parts.passages_for(documents)
+    signals = deep_encoder.semantic_features(
+        query, documents, model_dir=directory, cache_dir=settings.SEARCH_DEEP_CACHE_DIR, parts=parts
+    )
     if signals is None:
         return None
+    selected = {key: parts[key][index] for key, index in signals.selected_parts.items()} if parts else {}
+    if selected:
+        # Keep one candidate per note and put the matching text before long
+        # metadata. The reranker otherwise sees only the beginning of the note.
+        documents = tuple(
+            DeepDocument(doc.id, doc.title, selected[doc.id].text, "", doc.source_url)
+            if doc.id in selected else doc for doc in documents
+        )
     app_order = tuple(str(hit.item_id) for hit in app_hits)
     with stage("qlvb_retrieval"):
         wide_order = deep_qlvb.retrieval_order(query, filters, signals)
@@ -74,17 +85,30 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
             cursor.execute(f"""WITH {VISIBLE_ITEMS} SELECT id, title, description, note
                                 FROM visible_items WHERE id = ANY(%(ids)s::uuid[])""", {**asdict(filters), "ids": order})
             visible = {uid: (title, description, note) for uid, title, description, note in cursor.fetchall()}
+        # Re-read source version and locator too. An active PDF/transcript can
+        # be replaced even when neither the note nor its visibility changed.
+        check = [DeepDocument(str(uid), title, note, description)
+                 for uid, (title, description, note) in visible.items() if str(uid) in selected]
+        current = deep_parts.passages_for(check) if check else {}
     hits = []
     for uid in order:
         if uid not in visible:
             continue
         title, description, note = visible[uid]
         excerpt = ranked.excerpts.get(str(uid))
-        if excerpt and any(excerpt in field for field in (note, description, title)):
-            snippet = excerpt
+        part = selected.get(str(uid))
+        if part:
+            if part not in current.get(str(uid), ()):
+                continue
+            snippet = excerpt if excerpt and excerpt in part.text else part.text[:320]
+            source = "derived_content" if part.provenance else "item"
+            evidence = (SearchEvidence(source, snippet, part.locator or None, part.provenance),)
         else:
-            snippet = (note or description or title)[:320]
-        evidence = (SearchEvidence("item", snippet, None, {}),) if snippet else ()
+            if excerpt and any(excerpt in field for field in (note, description, title)):
+                snippet = excerpt
+            else:
+                snippet = (note or description or title)[:320]
+            evidence = (SearchEvidence("item", snippet, None, {}),) if snippet else ()
         hits.append(SearchHit(uid, title, 1.0 / (len(hits) + 1), evidence))
         if len(hits) == limit:
             break

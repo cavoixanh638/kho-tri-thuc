@@ -101,6 +101,7 @@ _local_data = (Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Loca
                if os.name == "nt" else Path("/var/lib/kho-tri-thuc"))
 SEARCH_DEEP_MODEL_DIR = os.getenv("SEARCH_DEEP_MODEL_DIR", str(_local_data / "models" / "bge-m3"))
 SEARCH_DEEP_CACHE_DIR = os.getenv("SEARCH_DEEP_CACHE_DIR", str(_local_data / "deep-search-cache"))
+SEARCH_DEEP_INDEX_ENABLED = os.getenv("SEARCH_DEEP_INDEX_ENABLED", "1") == "1"
 SEARCH_MEMORY_CANDIDATES = os.getenv("SEARCH_MEMORY_CANDIDATES", "0") == "1"
 SEARCH_QUOTE_EVIDENCE_ENABLED = os.getenv("SEARCH_QUOTE_EVIDENCE_ENABLED", "0") == "1"
 SEARCH_QUOTE_READER_URL = os.getenv("SEARCH_QUOTE_READER_URL", "http://127.0.0.1:19587/v1/chat/completions")

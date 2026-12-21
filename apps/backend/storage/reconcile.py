@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from processing.models import DerivedContent
+from search.index_jobs import schedule_item_index
 
 from .drive import DriveError
 from .models import StorageLocation
@@ -169,9 +170,11 @@ def _snapshot(location):
 
 
 def _mark_derived_stale(asset):
-    DerivedContent.objects.filter(
+    staled = DerivedContent.objects.filter(
         asset=asset, status=DerivedContent.Status.ACTIVE
     ).update(status=DerivedContent.Status.STALE)
+    if staled:
+        schedule_item_index(asset.item_id)
     RelatedItem.objects.filter(
         Q(item_a=asset.item_id) | Q(item_b=asset.item_id),
         status=RelatedItem.Status.ACTIVE,
