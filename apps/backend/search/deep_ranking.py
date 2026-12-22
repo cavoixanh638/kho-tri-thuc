@@ -9,12 +9,15 @@ from math import exp, fsum, isfinite, log1p, sqrt
 from typing import Literal
 
 from .deep_lexical import DEPTH, DeepDocument, DeepLexicalIndex, _terms, _tokens
-from .deep_start_profile import timed
+from .deep_start_profile import count, timed
 from .reranking import MAX_PASSAGE_CHARS
 
 
 PAGE_SIZE = 5
 PROTECTED = 3
+FAST_TOKEN_DEPTH = 8
+WEAK_EVIDENCE_CUTOFF = 0.025
+WEAK_PAIR_CUTOFF = -4.0
 QLVB_POOL = 8
 APP_POOL = 3
 EXPANSION_DEPTH = 2
@@ -34,6 +37,15 @@ class DeepRanking:
     scores: dict[str, float]
     pair_count: int
     excerpts: dict[str, str]
+    page_logits: Mapping[str, float] | None = None
+
+    def weak_evidence_for(self, shown: Sequence[str]) -> bool:
+        # Verification precedes the final two candidates. A strong match
+        # there must be able to veto an earlier low-confidence signal.
+        if not shown or self.route != "withheld" or not self.page_logits:
+            return False
+        return (self.confidence < WEAK_EVIDENCE_CUTOFF
+                and all(self.page_logits.get(key, 0.0) < WEAK_PAIR_CUTOFF for key in shown))
 
 
 @dataclass(frozen=True)
@@ -171,8 +183,8 @@ def rank_deep_context(
     query: str,
     documents: Sequence[DeepDocument] | DeepLexicalIndex,
     *,
-    app_order: Sequence[str],
-    qlvb_order: Sequence[str],
+    get_orders: Callable[[], tuple[Sequence[str], Sequence[str]]],
+    allow_shortcut: bool,
     dense_scores: Mapping[str, float],
     token_ranker: Callable[[tuple[str, ...]], Sequence[str]],
     score_pairs: Callable[[str, list[str]], Sequence[float] | None],
@@ -182,8 +194,6 @@ def rank_deep_context(
     if any(key not in dense_scores or not isfinite(dense_scores[key]) for key in index.documents):
         return None
 
-    app = _scoped_order(app_order, index.documents)
-    qlvb = _scoped_order(qlvb_order, index.documents)
     query_words = _tokens(query)
     terms = set(_terms(query_words))
     passages = index.passages(terms)
@@ -192,6 +202,20 @@ def rank_deep_context(
     fast = _wide_page(dense, sparse)
     probability = _FAST_POLICY.probability(_wide_features(fast, dense, sparse, dense_scores, passages))
 
+    if allow_shortcut and len(fast) == PAGE_SIZE and probability >= _FAST_POLICY.cutoff:
+        # Preserve the previous first three. Select the last two by token-level
+        # similarity, using only documents in the current, already scoped index.
+        scope = _unique(dense[:FAST_TOKEN_DEPTH], sparse[:FAST_TOKEN_DEPTH])
+        tokens = tuple(token_ranker(scope))
+        if len(tokens) == len(scope) and set(tokens) == set(scope):
+            page = _unique(fast[:PROTECTED], tokens, fast)[:PAGE_SIZE]
+            excerpts = {key: passages[key].text[:320] for key in page if key in passages}
+            count("fast_token_page")
+            return DeepRanking(page, fast, (), fast[:1], "one", probability, {}, 0, excerpts)
+
+    app_order, qlvb_order = get_orders()
+    app = _scoped_order(app_order, index.documents)
+    qlvb = _scoped_order(qlvb_order, index.documents)
     reader = _PairReader(query, index.documents, score_pairs)
     initial = _unique(qlvb[:QLVB_POOL], app[:APP_POOL])
     if not reader.read(initial):
@@ -233,4 +257,5 @@ def rank_deep_context(
     page = _unique(base[:PROTECTED], tail, base[PROTECTED:])[:PAGE_SIZE]
     guarded = base if route == "verify" else ()
     excerpts = {key: passages[key].text[:320] for key in page if key in passages}
-    return DeepRanking(page, base, historic, guarded, route, probability, scores, len(reader.logits), excerpts)
+    return DeepRanking(page, base, historic, guarded, route, probability, scores, len(reader.logits), excerpts,
+                       page_logits={key: reader.logits[key] for key in page})

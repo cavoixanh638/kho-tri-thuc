@@ -19,7 +19,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from protocol import compare_quality, digest, latency, cold_summary, retrieval_fixture
+from protocol import compare_quality, digest, latency, cold_summary, reference_rows, retrieval_fixture
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -196,10 +196,14 @@ def worker(config_path, out):
                     stream.flush()
                 for case in cases[resumed:]:
                     _, default = search(case, "default", False)
-                    _, button = search(case, "button", True)
+                    page, button = search(case, "button", True)
+                    counts = button["profile"]["counts"]
                     row = {"id": case["id"], "default": default["top5"], "button": button["top5"],
                            "default_digest": default["page_digest"], "ranking": button["ranking"],
-                           "default_ms": default["ms"], "button_ms": button["ms"]}
+                           "default_ms": default["ms"], "button_ms": button["ms"],
+                           "evidence_status": getattr(page, "evidence_status", None),
+                           "fast_token_page": bool(counts.get("fast_token_page")),
+                           "deep_pairs": counts.get("deep_pairs")}
                     if blocked:
                         raise RuntimeError("Unexpected Python network attempts")
                     stream.write(offline.json_line(row))
@@ -283,6 +287,14 @@ def run(args):
                    "urls": {row["id"]: row["source_url"] for row in context["rows"] if row["source_url"]}}
         if len(fixture["urls"]) != 658:
             raise ValueError("Public source mapping differs from reference")
+        receipt = FUSION / "offline-button-1000.json.gz"
+        with gzip.open(receipt, "rt", encoding="utf-8") as stream:
+            historical = json.load(stream)
+        if historical["corpus_sha256"] != offline.CORPUS_SHA:
+            raise ValueError("Historical corpus digest differs")
+        if args.reference_journal:
+            base["reference_sha256"] = offline.sha(args.reference_journal)
+            reference = reference_rows(args.reference_journal.read_bytes(), historical["rows"])
     else:
         fixture = synthetic(args.notes)
     with TemporaryDirectory(prefix="kt-g05-", dir=args.stage_dir) as temp, ExitStack() as stack:
@@ -337,14 +349,15 @@ def run(args):
                 return {**offline.read(result), "process_wall_ms": (perf_counter() - start) * 1000, "label": label}
             child("fallback", "seed", work / "seed-cache", "seed")
             if args.corpus:
-                runs = [child(arm, "quality", work / arm, arm) for arm in ("default", "basic")]
-                with gzip.open(FUSION / "offline-button-1000.json.gz", "rt", encoding="utf-8") as stream:
-                    historical = json.load(stream)
-                if historical["corpus_sha256"] != offline.CORPUS_SHA:
-                    raise ValueError("Historical corpus digest differs")
-                comparison = compare_quality(fixture["cases"], runs[0]["rows"], runs[1]["rows"], historical["rows"])
+                arms = ("default",) if args.reference_journal else ("default", "basic")
+                runs = [child(arm, "quality", work / arm, arm) for arm in arms]
+                baseline = reference if args.reference_journal else runs[0]["rows"]
+                comparison = compare_quality(fixture["cases"], baseline, runs[-1]["rows"], historical["rows"])
+                if args.reference_journal:
+                    comparison["quality_gate"] = (comparison["quality_gate"] and comparison["notice_check"]
+                                                  and comparison["changed_top3"] == 0)
                 report = {**base, "status": "MEASURED", "kind": "quality", "runs": runs, "comparison": comparison,
-                          "corpus_sha256": offline.CORPUS_SHA, "published_receipt_sha256": offline.sha(FUSION / "offline-button-1000.json.gz")}
+                          "corpus_sha256": offline.CORPUS_SHA, "published_receipt_sha256": offline.sha(receipt)}
             else:
                 arms = ["fallback"] if args.fallback_only else ["default", "basic"]
                 runs, prepare = [], []
@@ -410,12 +423,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pg-bin", "out", "model-dir", "reranker-dir", "stage-dir", "corpus", "raw-dir"):
         parser.add_argument("--" + name, type=Path, required=name in ("pg-bin", "out"))
+    parser.add_argument("--reference-journal", type=Path,
+                        help="Run production once against a previous, complete G05 default journal")
     parser.add_argument("--processes", type=int, default=3)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--notes", type=int, default=12)
     parser.add_argument("--timeout", type=int, default=14400)
     parser.add_argument("--fallback-only", action="store_true")
     args = parser.parse_args()
+    if args.reference_journal and not args.corpus:
+        parser.error("--reference-journal requires --corpus")
     if args.processes < 2 or args.repeats < 2 or args.notes < 2 or args.timeout < 1:
         parser.error("Require at least two processes, repeats and notes, and positive timeout")
     return run(args)

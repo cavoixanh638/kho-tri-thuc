@@ -23,6 +23,7 @@ type SearchPage = {
   ranking?: 'lexical' | 'bge' | 'deep_context' | 'local_lexical' | 'local_bge';
   can_expand?: boolean;
   quote_check?: { status: 'checked' | 'unavailable' };
+  evidence_status?: 'insufficient';
 };
 
 const sourceLabels: Record<string, string> = {
@@ -202,6 +203,7 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
   const unavailable = quoteStatus === 'unavailable';
   const localFallback = results.data?.ranking === 'local_lexical' || results.data?.ranking === 'local_bge';
   const partial = !quoteStatus && results.data?.match_kind === 'partial' && Boolean(hits?.length);
+  const weakEvidence = otherSources && Boolean(hits?.length) && results.data?.evidence_status === 'insufficient';
   const hasQuery = Boolean(criteria.q.trim());
   const showOtherSources = otherSources || (mode.kind === 'standard' && hasQuery && results.data);
 
@@ -210,7 +212,9 @@ function SearchResults({ criteria, mode }: { criteria: Criteria; mode: SearchMod
     {showOtherSources && <OtherSourceControls criteria={criteria} detail={otherSources ? mode.detail : undefined} />}
     {localFallback && <p role="status">Mô hình tìm sâu chưa sẵn sàng. Ứng dụng đang dùng cách tìm dự phòng trên máy.</p>}
     {partial && <p id="search-partial-match" role="status">Ghi chú khớp một phần từ khóa</p>}
-    {otherSources && hits?.length ? <p id="search-other-sources-warning">Mở từng ghi chú để kiểm tra xem nội dung có trả lời đúng câu hỏi của bạn hay không.</p> : null}
+    {otherSources && hits?.length ? (weakEvidence
+      ? <p id="search-other-sources-warning" role="status"><strong>Chưa đủ căn cứ để trả lời.</strong> Hãy mở các ghi chú dưới đây để kiểm tra hoặc thêm một chi tiết bạn còn nhớ.</p>
+      : <p id="search-other-sources-warning">Mở từng ghi chú để kiểm tra xem nội dung có trả lời đúng câu hỏi của bạn hay không.</p>) : null}
     {unavailable && <p id="search-quote-unavailable" role="status">Chưa kiểm tra được trích dẫn. Các gợi ý trên trang này chưa được đối chiếu với câu hỏi.</p>}
     {results.error ? <ErrorNotice retry={results.retry}>Chưa tải được kết quả tìm kiếm.</ErrorNotice>
       : !hits ? <Loading label={otherSources ? 'Đang tìm nguồn khác' : expanded ? 'Đang tải kết quả tìm gần đúng' : undefined} />

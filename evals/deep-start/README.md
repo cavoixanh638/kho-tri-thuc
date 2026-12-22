@@ -1,4 +1,5 @@
 # G05 · Đo thời gian và chất lượng khi bấm Tìm nguồn khác
+> [Ngày 22/12 · Tốc độ và cảnh báo khi chưa đủ căn cứ](TOC_DO_VA_CANH_BAO.md) · Đã so từng câu với bản sau PR #118 và tách riêng các lần cảnh báo khi danh sách vẫn có nguồn đúng.
 
 ## Sau khi gộp PR #118 ngày 21/12/2026
 

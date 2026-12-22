@@ -18,6 +18,21 @@ def latency(values):
             "p95_ms": values[math.ceil(len(values) * .95) - 1], "max_ms": values[-1]}
 
 
+def reference_rows(raw, published):
+    """Accept only a complete production journal matching the published retrieval pages."""
+    records = [json.loads(line) for line in raw.splitlines()]
+    if len(records) != 1001 or len(published) != 1000:
+        raise ValueError("Expected a complete G05 reference")
+    header, *rows = records
+    if header.get("type") != "g05-quality-v1" or header.get("arm") != "default":
+        raise ValueError("Wrong reference arm")
+    for row, receipt in zip(rows, published, strict=True):
+        if (any(row[k] != receipt[k] for k in ("id", "default", "button"))
+                or row["ranking"] != "deep_context" or len(row["default_digest"]) != 64):
+            raise ValueError("Reference differs from the published retrieval pages")
+    return rows
+
+
 def compare_quality(cases, baseline, candidate, published):
     """Require all 1000 cases, explicit deep path, and compare both live and published pages."""
     ids = [case["id"] for case in cases]
@@ -43,7 +58,16 @@ def compare_quality(cases, baseline, candidate, published):
     def metrics(rows):
         found = {row["id"] for row in rows if accept[row["id"]] & set(row["button"])}
         default = {row["id"] for row in rows if accept[row["id"]] & set(row["default"])}
+        warned = {row["id"] for row in rows if row.get("evidence_status") == "insufficient"}
+        if any(row.get("evidence_status") not in (None, "insufficient") or
+               (row.get("evidence_status") and not row["button"]) for row in rows):
+            raise ValueError("Invalid evidence status")
         return found, default, {"with_source": len(found), "answer_no": len(found & no),
+                                "top1": sum(bool(accept[r["id"]] & set(r["button"][:1])) for r in rows),
+                                "top3": sum(bool(accept[r["id"]] & set(r["button"][:3])) for r in rows),
+                                "warned_withheld": len(warned & withheld),
+                                "warned_available": len(warned - withheld),
+                                "warned_found": len(warned & found), "warned_no": len(warned & no),
                                 "withheld_shown": sum(bool(row["button"]) for row in rows if row["id"] in withheld),
                                 "default_found": len(default), "default_lost": sorted(default - found)}
 
@@ -56,14 +80,19 @@ def compare_quality(cases, baseline, candidate, published):
     changed = [a["id"] for a, b in zip(baseline, candidate, strict=True)
                if a["default_digest"] != b["default_digest"] or a["default"] != b["default"]]
     historical_changed = [a["id"] for a, b in zip(published, candidate, strict=True) if a["default"] != b["default"]]
+    top3_changes = sum(a["button"][:3] != b["button"][:3] for a, b in zip(baseline, candidate, strict=True))
     return {"cases": len(ids), "historical": historical, "baseline": base, "candidate": trial,
             "default_full_equal": len(ids) - len(changed), "default_changed_ids": changed,
+            "changed_top3": top3_changes,
+            "notice_check": (trial["warned_withheld"] > 0 and trial["warned_no"] == 0
+                             and trial["withheld_shown"] == len(withheld)),
+            "changed_sets": sum(set(a["button"]) != set(b["button"]) for a, b in zip(baseline, candidate, strict=True)),
             "published_default_top5_changed_ids": historical_changed,
             "gained_vs_live": sorted(after - before), "lost_vs_live": sorted(before - after),
             "gained_vs_published": sorted(after - old), "lost_vs_published": sorted(old - after),
             "quality_gate": not changed and not historical_changed and not trial["default_lost"]
                             and not (before - after) and trial["with_source"] >= 920
-                            and trial["answer_no"] == 19 and trial["withheld_shown"] <= 60}
+                            and trial["answer_no"] == 19 and not trial["warned_no"] and trial["withheld_shown"] <= 60}
 
 
 def retrieval_fixture(fixture):

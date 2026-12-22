@@ -1,7 +1,9 @@
 """Build the explicit five-source page from notes the requester can open now."""
 
 from dataclasses import asdict
+from functools import cache
 from pathlib import Path
+from stat import S_ISREG
 from uuid import UUID
 
 from django.conf import settings
@@ -12,10 +14,13 @@ from .deep_lexical import DeepDocument
 from .deep_ranking import rank_deep_context
 from .deep_start_profile import count, stage, timed
 from .detail_ranking import candidate_order, rank_with_detail, source_host
+from .prepare_bge import MODEL_FILES as RERANKER_FILES
 from .queries import VISIBLE_ITEMS
-from .services import SearchEvidence, SearchHit, SearchPage
+from .services import DeepSearchPage, SearchEvidence, SearchHit, SearchPage
+from .structured import QUOTES, normalize_query
 
 
+_QUOTE_MARKS = frozenset(QUOTES).union(QUOTES.values())
 _ITEMS = f"""
 WITH {VISIBLE_ITEMS}
 SELECT i.id, i.title, i.note, i.description,
@@ -23,6 +28,19 @@ SELECT i.id, i.title, i.note, i.description,
                  WHERE s.item_id = i.id HAVING count(DISTINCT s.canonical_url) = 1), '')
 FROM visible_items i ORDER BY i.id
 """
+
+
+def _reranker_files_present(directory):
+    # Provisioning verifies the hashes. A partial copy must not opt into
+    # the shortcut, which does not load the pair model itself.
+    try:
+        for name, (expected_size, _) in RERANKER_FILES.items():
+            info = (Path(directory) / name).stat()
+            if not S_ISREG(info.st_mode) or info.st_size != expected_size:
+                return False
+    except OSError:
+        return False
+    return True
 
 
 @timed("deep_total")
@@ -52,10 +70,18 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
             DeepDocument(doc.id, doc.title, selected[doc.id].text, "", doc.source_url)
             if doc.id in selected else doc for doc in documents
         )
-    app_order = tuple(str(hit.item_id) for hit in app_hits)
-    with stage("qlvb_retrieval"):
-        wide_order = deep_qlvb.retrieval_order(query, filters, signals)
-    ranked = rank_deep_context(query, documents, app_order=app_order, qlvb_order=wide_order,
+
+    @cache
+    def orders():
+        app = tuple(str(hit.item_id) for hit in app_hits())
+        with stage("qlvb_retrieval"):
+            return app, deep_qlvb.retrieval_order(query, filters, signals)
+
+    # Token vectors represent the note, not a selected PDF/transcript passage.
+    # Preserve the full candidate pools for details and exact phrases as well.
+    allow_shortcut = (not selected and not detail and _QUOTE_MARKS.isdisjoint(normalize_query(query))
+                      and _reranker_files_present(settings.SEARCH_BGE_MODEL_DIR))
+    ranked = rank_deep_context(query, documents, get_orders=orders, allow_shortcut=allow_shortcut,
                                dense_scores=signals.dense_scores, token_ranker=signals.token_ranker,
                                score_pairs=reranking.score_passages)
     if ranked is None:
@@ -68,7 +94,8 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
             from .related_sources import _documents, detail_hits
 
             by_id = {UUID(doc.id): doc for doc in documents}
-            known = {hit.item_id: hit for hit in app_hits}
+            known = {hit.item_id: hit for hit in app_hits()}
+            _, wide_order = orders()
             extras = detail_hits(filters, detail)
             candidates = candidate_order(order, list(known), [UUID(key) for key in wide_order],
                                          [hit.item_id for hit in extras])
@@ -112,4 +139,8 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
         hits.append(SearchHit(uid, title, 1.0 / (len(hits) + 1), evidence))
         if len(hits) == limit:
             break
-    return SearchPage(hits=tuple(hits), match_kind="other_sources", ranking="deep_context")
+    count("deep_pairs", ranked.pair_count)
+    # Detail reranking uses new evidence outside the verified pool.
+    weak = not detail and ranked.weak_evidence_for([str(hit.item_id) for hit in hits])
+    return DeepSearchPage(hits=tuple(hits), match_kind="other_sources", ranking="deep_context",
+                          evidence_status="insufficient" if weak else None)

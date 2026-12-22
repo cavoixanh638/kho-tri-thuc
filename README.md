@@ -6,7 +6,9 @@
 
 **Bản đang dùng trên Windows** · [Đăng nhập và kết nối Google Drive](docs/operations/WINDOWS_SETUP.md#đăng-nhập-và-kết-nối-google-drive) · [Hiện trạng](docs/CURRENT_STATE.md) · [Cập nhật và khởi động lại](docs/operations/WINDOWS_SETUP.md) · [Sao lưu và khôi phục](docs/operations/BACKUP_RESTORE.md)
 
-Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy mục cần tìm, bấm **Tìm nguồn khác**. Ứng dụng tìm sâu bằng câu hỏi vừa nhập. Bạn có thể bổ sung một chi tiết hoặc chọn **Về kết quả ban đầu**. [Kết quả thử tìm sâu khi ngắt mạng](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
+Nhập câu hỏi để tìm trong thư viện trên máy. Bạn có thể bấm **Tìm nguồn khác** ngay cả khi đã có kết quả. Ứng dụng dùng lại câu hỏi ban đầu. Nếu thấy **Chưa đủ căn cứ để trả lời**, hãy mở ghi chú để kiểm tra hoặc bấm **Thêm chi tiết**. Các gợi ý vẫn còn trên màn hình. Chọn **Về kết quả ban đầu** để trở lại cách tìm mặc định.
+
+[Thử ngoại tuyến ngày 22/12](evals/deep-start/TOC_DO_VA_CANH_BAO.md) · 668/1.000 lượt tìm sâu mất dưới hai giây. Ứng dụng vẫn tìm được nguồn đúng trong năm gợi ý ở 920/940 câu có tài liệu. Cảnh báo nhận ra 31/60 câu đã rút nguồn và có thể xuất hiện cả khi đã tìm đúng. [Kết quả thử tìm sâu trước đây](evals/vietnamese-journeys/public-fusion/TIM_SAU_NGOAI_TUYEN.md)
 
 Khi đã có mô hình trên máy, tiến trình nền chuẩn bị dữ liệu tìm sâu sau khi lưu. Nếu thông tin nằm trong tệp, hãy xem vị trí cạnh đoạn trích rồi mở ghi chú để kiểm tra. [Cách bật hoặc tắt tính trước](docs/operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu)
 

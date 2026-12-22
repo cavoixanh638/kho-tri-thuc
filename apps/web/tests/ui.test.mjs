@@ -244,6 +244,33 @@ test('other sources open directly in one click, including when the default page 
   assert.match(container.querySelector('.empty-state').textContent, /Chưa tìm thấy nguồn khác/);
 });
 
+test('other sources show insufficient evidence notice only when flagged and keep all source links', async () => {
+  let flagged = true;
+  globalThis.fetch = async path => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname === '/api/v1/groups') return response({ topics: [], projects: [], tags: [] });
+    return response({ results: [
+      { item_id: 'one', title: 'Nguồn thứ nhất', evidence: [{ source: 'derived_content', snippet: 'Có nội dung liên quan.' }] },
+      { item_id: 'two', title: 'Nguồn thứ hai', evidence: [{ source: 'item', snippet: 'Một ghi chú khác.' }] },
+    ], next_cursor: null, ...(flagged ? { evidence_status: 'insufficient' } : {}) });
+  };
+  const route = async hash => render(ui.SearchScreen, { key: hash, path: hash });
+  await route('#/tim-kiem?q=chung&other_sources=true');
+  const notice = container.querySelector('#search-other-sources-warning');
+  assert.equal(notice.getAttribute('role'), 'status');
+  assert.match(notice.textContent, /Chưa đủ căn cứ để trả lời/);
+  assert.match(notice.textContent, /Hãy mở các ghi chú dưới đây để kiểm tra/);
+  assert.equal(container.querySelectorAll('.search-result').length, 2);
+  assert.equal(container.querySelectorAll('.search-result h3 a').length, 2);
+  assert.ok([...container.querySelectorAll('button')].some(button => button.textContent.includes('Thêm chi tiết')));
+  flagged = false;
+  await route('#/tim-kiem?q=chung&other_sources=true&detail=them');
+  assert.match(container.querySelector('#search-other-sources-warning').textContent, /Mở từng ghi chú để kiểm tra/);
+  assert.doesNotMatch(container.querySelector('#search-other-sources-warning').textContent, /Chưa đủ căn cứ/);
+  assert.equal(container.querySelectorAll('.search-result').length, 2);
+  assert.ok([...container.querySelectorAll('button')].some(button => button.textContent.includes('Sửa chi tiết')));
+});
+
 test('other sources preserve the original query and filters without inheriting default pagination', async () => {
   const requested = [];
   globalThis.fetch = async path => {

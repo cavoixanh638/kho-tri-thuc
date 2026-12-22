@@ -1,0 +1,208 @@
+{
+  "report": "P16-G05-20261222",
+  "app_commit": "5c42a0a1fa039d4838e3ea35c71e1a2fff0c6d3b",
+  "app_sha256": "705c02879b77fb81d885985c1340c9ee9bc0eacb3ff6339132fa99c13b3eacc7",
+  "fixture_sha256": "9294d33ab9a853679173cf6548d0e418a057eee55d176f43586a04ee4a0279d8",
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "reference_sha256": "75372368523ae34173cb16c8d35c25d11209139d1969e0f78809e66c3c609fa7",
+  "published_receipt_sha256": "2f0a5f75585ae78e01f730f922b8be8c4765fb23781bba8b8dcbf9d7531811a3",
+  "runner_sha256": "b61f900009f888493fa139d2ba818e82276944d8ada9318158f0715f8c742c47",
+  "protocol_sha256": "fb664cc5a70a6997b15aa2be008e0af0b3fd8b16cb2eb2e4f97bb366939e435d",
+  "isolation_sha256": "5fb9e036ae7b066c482a7a57b5f3a7a26721eccd851c9fd05c7c3e90a16e0ce6",
+  "lowbox_sha256": "d90fb786c8a5a765c9eeb4e3d007cef71f764ec18787bde5d4179a490efd35c5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 12,
+  "python": "3.13.15",
+  "reference_commit": "e9733c010eefc67ea6b8a8f459844c663694b333",
+  "journal_sha256": "6b09fb0fc415e0c3a036db1c74429276651ed52ecd50ec6d304819adaf50284f",
+  "status": "MEASURED",
+  "counts": {
+    "n": 1000,
+    "default_changed": 0,
+    "changed_top3": 0,
+    "changed_5_order": 606,
+    "changed_5_set": 560,
+    "source": 940,
+    "top1": 872,
+    "top3": 906,
+    "top5": 920,
+    "gains": 0,
+    "losses": 0,
+    "no": 19,
+    "no_found": 19,
+    "absent": 60,
+    "warn_missing": 31,
+    "warn_available": 14,
+    "warn_correct": 9,
+    "warn_no": 0,
+    "fast": 663,
+    "pairs": 6767,
+    "shown_5": 1000,
+    "warn_yes": 0
+  },
+  "comparison": {
+    "cases": 1000,
+    "historical": {
+      "with_source": 920,
+      "answer_no": 19,
+      "top1": 872,
+      "top3": 906,
+      "warned_withheld": 0,
+      "warned_available": 0,
+      "warned_found": 0,
+      "warned_no": 0,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "baseline": {
+      "with_source": 920,
+      "answer_no": 19,
+      "top1": 872,
+      "top3": 906,
+      "warned_withheld": 0,
+      "warned_available": 0,
+      "warned_found": 0,
+      "warned_no": 0,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "candidate": {
+      "with_source": 920,
+      "answer_no": 19,
+      "top1": 872,
+      "top3": 906,
+      "warned_withheld": 31,
+      "warned_available": 14,
+      "warned_found": 9,
+      "warned_no": 0,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "default_full_equal": 1000,
+    "default_changed_ids": [],
+    "changed_top3": 0,
+    "notice_check": true,
+    "changed_sets": 560,
+    "published_default_top5_changed_ids": [],
+    "gained_vs_live": [],
+    "lost_vs_live": [],
+    "gained_vs_published": [],
+    "lost_vs_published": [],
+    "quality_gate": true
+  },
+  "button_ms": {
+    "baseline": {
+      "n": 1000,
+      "median": 5998.33,
+      "p95": 11855.15,
+      "mean": 6937.6,
+      "total_s": 6937.6,
+      "under_2s": 38,
+      "max": 638651.64
+    },
+    "trial": {
+      "n": 1000,
+      "median": 147.5,
+      "p95": 10934.64,
+      "mean": 3207.7,
+      "total_s": 3207.7,
+      "under_2s": 668,
+      "max": 620231.5
+    },
+    "fast": {
+      "n": 663,
+      "median": 134.18,
+      "p95": 182.98,
+      "mean": 138.69,
+      "total_s": 91.95,
+      "under_2s": 663,
+      "max": 340.69
+    },
+    "complete": {
+      "n": 337,
+      "median": 7832.99,
+      "p95": 12376.48,
+      "mean": 9245.56,
+      "total_s": 3115.75,
+      "under_2s": 5,
+      "max": 620231.5
+    },
+    "after_first_baseline": {
+      "n": 999,
+      "median": 5990.04,
+      "p95": 11855.15,
+      "mean": 6305.25,
+      "total_s": 6298.95,
+      "under_2s": 38,
+      "max": 18631.37
+    },
+    "after_first_trial": {
+      "n": 999,
+      "median": 147.49,
+      "p95": 10934.64,
+      "mean": 2590.06,
+      "total_s": 2587.47,
+      "under_2s": 668,
+      "max": 14152.06
+    }
+  },
+  "first_button_ms": {
+    "baseline": 638651.64,
+    "trial": 620231.5
+  },
+  "default_ms": {
+    "baseline": {
+      "n": 1000,
+      "median": 964.95,
+      "p95": 1582.53,
+      "mean": 1003.63,
+      "total_s": 1003.63,
+      "under_2s": 991,
+      "max": 3901.82
+    },
+    "trial": {
+      "n": 1000,
+      "median": 275.04,
+      "p95": 335.64,
+      "mean": 284.8,
+      "total_s": 284.8,
+      "under_2s": 1000,
+      "max": 1787.39
+    }
+  },
+  "run": {
+    "arm": "default",
+    "mode": "quality",
+    "network_guard": "Windows AppContainer; zero capabilities; private PostgreSQL relay; Python audit",
+    "resumed": 0,
+    "process_wall_ms": 3499432.9932000255
+  },
+  "paired_warm_sample": {
+    "n": 25,
+    "disabled": {
+      "n": 25,
+      "median_ms": 5301.4,
+      "mean_ms": 5902.81,
+      "p95_ms": 11905.12,
+      "under_2s": 2,
+      "total_pairs": 339
+    },
+    "enabled": {
+      "n": 25,
+      "median_ms": 214.14,
+      "mean_ms": 3621.41,
+      "p95_ms": 11954.71,
+      "under_2s": 15,
+      "total_pairs": 210
+    },
+    "fast": 15,
+    "faster": 21,
+    "same_top3": 25,
+    "same_correctness": 25,
+    "order": "0,40,...,960; alternate off-on / on-off after one warmup off at 999",
+    "journal_sha256": "67bdea4c311c3a10e39e26e5632761febebde6678278fd567b164e643d445379"
+  }
+}
