@@ -353,6 +353,9 @@ def run(args):
                 runs = [child(arm, "quality", work / arm, arm) for arm in arms]
                 baseline = reference if args.reference_journal else runs[0]["rows"]
                 comparison = compare_quality(fixture["cases"], baseline, runs[-1]["rows"], historical["rows"])
+                if args.reference_journal:
+                    comparison["quality_gate"] = (comparison["quality_gate"] and comparison["notice_check"]
+                                                  and comparison["changed_top3"] == 0)
                 report = {**base, "status": "MEASURED", "kind": "quality", "runs": runs, "comparison": comparison,
                           "corpus_sha256": offline.CORPUS_SHA, "published_receipt_sha256": offline.sha(receipt)}
             else:

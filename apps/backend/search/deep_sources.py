@@ -125,6 +125,6 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
             break
     count("deep_pairs", ranked.pair_count)
     # Detail reranking uses new evidence outside the verified pool.
-    weak = bool(hits) and not detail and ranked.weak_evidence
+    weak = not detail and ranked.weak_evidence_for([str(hit.item_id) for hit in hits])
     return DeepSearchPage(hits=tuple(hits), match_kind="other_sources", ranking="deep_context",
                           evidence_status="insufficient" if weak else None)

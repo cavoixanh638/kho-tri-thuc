@@ -37,14 +37,15 @@ class DeepRanking:
     scores: dict[str, float]
     pair_count: int
     excerpts: dict[str, str]
-    best_page_logit: float | None = None
+    page_logits: Mapping[str, float] | None = None
 
-    @property
-    def weak_evidence(self) -> bool:
+    def weak_evidence_for(self, shown: Sequence[str]) -> bool:
         # Verification precedes the final two candidates. A strong match
         # there must be able to veto an earlier low-confidence signal.
-        return (self.route == "withheld" and self.confidence < WEAK_EVIDENCE_CUTOFF
-                and self.best_page_logit is not None and self.best_page_logit < WEAK_PAIR_CUTOFF)
+        if not shown or self.route != "withheld" or not self.page_logits:
+            return False
+        return (self.confidence < WEAK_EVIDENCE_CUTOFF
+                and all(self.page_logits.get(key, 0.0) < WEAK_PAIR_CUTOFF for key in shown))
 
 
 @dataclass(frozen=True)
@@ -256,6 +257,5 @@ def rank_deep_context(
     page = _unique(base[:PROTECTED], tail, base[PROTECTED:])[:PAGE_SIZE]
     guarded = base if route == "verify" else ()
     excerpts = {key: passages[key].text[:320] for key in page if key in passages}
-    best_logit = max((reader.logits[key] for key in page), default=None)
     return DeepRanking(page, base, historic, guarded, route, probability, scores, len(reader.logits), excerpts,
-                       best_page_logit=best_logit)
+                       page_logits={key: reader.logits[key] for key in page})

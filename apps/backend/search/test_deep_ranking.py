@@ -55,14 +55,16 @@ class DeepRankingTests(TestCase):
                 self.assertGreater(actual.pair_count, 0)
 
     def test_weak_evidence_only_uses_the_verification_score_on_uncertain_pages(self):
-        ranked = replace(self.run_page(), best_page_logit=-6.0)
+        ranked = replace(self.run_page(), page_logits={"lake": -6.0, "rice": -4.0, "port": 3.0})
         for route in ("one", "verify"):
-            self.assertFalse(replace(ranked, route=route, confidence=0.0).weak_evidence)
+            self.assertFalse(replace(ranked, route=route, confidence=0.0).weak_evidence_for(["lake"]))
         weak = replace(ranked, route="withheld", confidence=.0249)
-        self.assertTrue(weak.weak_evidence)
-        for late_match in (-4.0, 3.0, None):
-            self.assertFalse(replace(weak, best_page_logit=late_match).weak_evidence)
-        self.assertFalse(replace(ranked, route="withheld", confidence=.025).weak_evidence)
+        # A strong result no longer shown (limit or deletion) cannot veto this notice.
+        self.assertTrue(weak.weak_evidence_for(["lake"]))
+        for late_match in ("rice", "port", "unscored"):
+            self.assertFalse(weak.weak_evidence_for(["lake", late_match]))
+        self.assertFalse(weak.weak_evidence_for([]))
+        self.assertFalse(replace(weak, confidence=.025).weak_evidence_for(["lake"]))
 
     def test_missing_or_nonfinite_model_signals_do_not_produce_a_deep_page(self):
         self.assertIsNone(self.run_page(dense_scores={"lake": 0.98}))

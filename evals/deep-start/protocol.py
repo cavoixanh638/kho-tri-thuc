@@ -80,9 +80,12 @@ def compare_quality(cases, baseline, candidate, published):
     changed = [a["id"] for a, b in zip(baseline, candidate, strict=True)
                if a["default_digest"] != b["default_digest"] or a["default"] != b["default"]]
     historical_changed = [a["id"] for a, b in zip(published, candidate, strict=True) if a["default"] != b["default"]]
+    top3_changes = sum(a["button"][:3] != b["button"][:3] for a, b in zip(baseline, candidate, strict=True))
     return {"cases": len(ids), "historical": historical, "baseline": base, "candidate": trial,
             "default_full_equal": len(ids) - len(changed), "default_changed_ids": changed,
-            "changed_top3": sum(a["button"][:3] != b["button"][:3] for a, b in zip(baseline, candidate, strict=True)),
+            "changed_top3": top3_changes,
+            "notice_check": (trial["warned_withheld"] > 0 and trial["warned_no"] == 0
+                             and trial["withheld_shown"] == len(withheld)),
             "changed_sets": sum(set(a["button"]) != set(b["button"]) for a, b in zip(baseline, candidate, strict=True)),
             "published_default_top5_changed_ids": historical_changed,
             "gained_vs_live": sorted(after - before), "lost_vs_live": sorted(before - after),

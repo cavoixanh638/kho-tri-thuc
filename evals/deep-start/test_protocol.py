@@ -65,10 +65,13 @@ class ProtocolTests(unittest.TestCase):
     def test_notices_are_separate_from_recall_and_no_answers_are_protected(self):
         cases, baseline = fixture()
         trial = [dict(row) for row in baseline]
+        self.assertFalse(compare_quality(cases, baseline, trial, baseline)["notice_check"])
         for i in (25, 920, 940):
             trial[i]["evidence_status"] = "insufficient"
         result = compare_quality(cases, baseline, trial, baseline)
         self.assertTrue(result["quality_gate"])
+        self.assertTrue(result["notice_check"])
+        self.assertEqual(result["changed_top3"], 0)
         self.assertEqual(result["candidate"]["warned_withheld"], 1)
         self.assertEqual(result["candidate"]["warned_available"], 2)
         self.assertEqual(result["candidate"]["warned_found"], 1)
