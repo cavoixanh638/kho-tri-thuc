@@ -1,4 +1,5 @@
 # G05 · Đo thời gian và chất lượng khi bấm Tìm nguồn khác
+> [Ngày 22/12 · Tốc độ và cảnh báo khi chưa đủ căn cứ](TOC_DO_VA_CANH_BAO.md) · Đã so từng câu với bản sau PR #118 và tách riêng các lần cảnh báo khi danh sách vẫn có nguồn đúng.
 
 **Giữ cấu hình hiện tại.** Hai cấu hình cho cùng danh sách, đúng cùng thứ tự trong cả 1.000 câu. Thay mức tối ưu của ONNX Runtime sang `ORT_ENABLE_BASIC` chưa giúp mở lần đầu nhanh hơn. Thay đổi trong ứng dụng chỉ phục vụ đo khi bật chế độ thử. Không nạp mô hình khi khởi động và không thay tìm kiếm mặc định.
 

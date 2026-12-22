@@ -1,4 +1,11 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
+## Tăng tốc Tìm nguồn khác và cảnh báo khi chưa đủ căn cứ, ngày 22/12/2026
+
+Đã [đo ngoại tuyến trên mã 5c42a0a](../evals/deep-start/TOC_DO_VA_CANH_BAO.md) và đối chiếu với [bản sau PR #118](https://github.com/cavoixanh638/kho-tri-thuc/commit/e9733c010eefc67ea6b8a8f459844c663694b333). Kết quả áp dụng cho mã đã đo. Chưa cập nhật bản Windows đang sử dụng.
+
+- **Tốc độ.** 668/1.000 lượt dưới hai giây, trước đó là 38. Thời gian trung vị giảm từ gần 6 giây xuống khoảng 0,15 giây. 5% lượt chậm nhất vẫn mất khoảng 11 giây trở lên. Khi phải tạo chỉ mục từ đầu cho 940 ghi chú, lượt đầu mất 10 phút 20 giây.
+- **Tìm đúng nguồn.** Giữ 920/940 câu có nguồn trong năm gợi ý, gồm 19/19 câu có đáp án “Không”. Cả 1.000 trang tìm mặc định và ba vị trí đầu khi tìm sâu đều giữ nguyên. Hai vị trí cuối có thể thay đổi.
+- **Cảnh báo.** Ứng dụng nhắc kiểm tra ở 31/60 câu đã rút tài liệu. Có 14 cảnh báo khi tài liệu còn trong kho, trong đó 9 lần nguồn đúng vẫn nằm trong năm gợi ý. Người dùng vẫn mở được các nguồn.
 
 ## Tìm theo từng phần của tài liệu, ngày 21/12/2026
 
