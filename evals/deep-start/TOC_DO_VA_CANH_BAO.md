@@ -28,7 +28,7 @@ Cả 19 câu có đáp án **“Không”** đều có nguồn đúng trong năm
 | Trung bình của 999 lượt sau lượt đầu | 6,31 giây | 2,59 giây |
 | Lượt đầu gồm tạo chỉ mục cho 940 ghi chú | 10 phút 39 giây | 10 phút 20 giây |
 
-Trong lần đo mới, **663 câu** đi theo cách xử lý nhanh, trung vị 134 ms. **337 câu** vẫn cần xử lý đầy đủ, trung vị 7,83 giây. Cả hai lần đo bắt đầu với bộ nhớ đệm véc-tơ trống. Khi dữ liệu đã được chuẩn bị trước, người dùng có thể tránh phần lớn thời gian tạo chỉ mục ở lượt đầu.
+Trong lần đo mới, **663 câu** đi theo cách xử lý nhanh, trung vị 134 ms. **337 câu** vẫn cần xử lý đầy đủ, trung vị 7,83 giây. Cả 663 lượt nhanh và 5 lượt xử lý đầy đủ kết thúc trong dưới hai giây, tổng cộng 668 lượt. Cả hai lần đo bắt đầu với bộ nhớ đệm véc-tơ trống. Khi dữ liệu đã được chuẩn bị trước, người dùng có thể tránh phần lớn thời gian tạo chỉ mục ở lượt đầu.
 
 Hai lần chạy diễn ra khác ngày. Ngay cả cách tìm mặc định giữ nguyên mã xử lý cũng có trung vị khác nhau, lần lượt 965 ms và 275 ms. Vì vậy, tỷ lệ giữa hai số trung vị trong bảng chưa cho biết riêng phần cải thiện do thay đổi thuật toán.
 
@@ -62,6 +62,12 @@ Bộ chấm so mã của từng ghi chú với danh sách nguồn được chấ
 - [Bộ xếp hạng](../../apps/backend/search/deep_ranking.py) kết hợp kết quả tìm theo từ khóa và theo nghĩa. Khi đã có năm ứng viên và điểm của nguồn dẫn đầu đạt ngưỡng sẵn có, ứng dụng giữ ba nguồn đầu. Để chọn hai nguồn cuối, ứng dụng so từng phần nhỏ của câu hỏi với nội dung ghi chú bằng MaxSim. Mỗi cách tìm đóng góp tối đa tám ứng viên, bỏ trùng trước khi so.
 - Nhờ vậy, [dịch vụ tìm sâu](../../apps/backend/search/deep_sources.py) có thể bỏ qua lượt truy vấn mở rộng và bước dùng BGE đọc lại từng cặp câu hỏi và ghi chú. Khi điểm chưa đủ, thiếu kết quả so sánh, có cụm từ đặt trong ngoặc kép, có chi tiết bổ sung hoặc đã chọn một phần văn bản trích riêng, ứng dụng vẫn dùng quy trình đầy đủ. Quyền đọc, bộ lọc và trạng thái xóa đều được kiểm tra lại trước khi hiển thị.
 - [API tìm kiếm](../../apps/backend/search/api.py) chỉ thêm `evidence_status` với giá trị `insufficient` khi tìm sâu theo câu hỏi gốc, có kết quả và bằng chứng yếu. Nhánh kiểm tra phải trả về `withheld`, điểm kiểm tra dưới 0,025 và điểm BGE thô của **từng nguồn còn hiển thị** dưới −4. Một nguồn khớp mạnh được bổ sung ở vị trí cuối có thể ngăn cảnh báo. Các điểm này dùng để quyết định hiện lời nhắc, không biểu thị xác suất câu trả lời đúng.
+
+## Kiểm tra bổ sung trước khi gộp PR #120
+
+Đã tái hiện và sửa lỗi nhận diện cụm từ trong dấu «…» và ＂…＂. Cả hai kiểu này nay đều giữ quy trình tìm đầy đủ như dấu “…” và dấu kép thẳng. Ứng dụng cũng kiểm tra loại tệp và kích thước tệp mô hình trước khi chọn nhánh nhanh để tránh dùng nhánh này khi tải dở. Việc kiểm tra mã băm của tệp thuộc bước chuẩn bị mô hình.
+
+Sau khi sửa, 33 bài kiểm tra tìm kiếm đều đạt. Đã đối chiếu hai điều kiện vừa sửa với bộ tệp mô hình đã xác minh và toàn bộ 1.000 câu gốc. Không câu nào đổi cách xử lý. Chấm lại nhật ký cũ vẫn cho 920/940 nguồn. Thời gian trong bảng được đo trên mã 5c42a0a, trước lần sửa này.
 
 ## Phạm vi và cách đối chiếu
 

@@ -3,6 +3,7 @@
 from dataclasses import asdict
 from functools import cache
 from pathlib import Path
+from stat import S_ISREG
 from uuid import UUID
 
 from django.conf import settings
@@ -16,8 +17,10 @@ from .detail_ranking import candidate_order, rank_with_detail, source_host
 from .prepare_bge import MODEL_FILES as RERANKER_FILES
 from .queries import VISIBLE_ITEMS
 from .services import DeepSearchPage, SearchEvidence, SearchHit, SearchPage
+from .structured import QUOTES, normalize_query
 
 
+_QUOTE_MARKS = frozenset(QUOTES).union(QUOTES.values())
 _ITEMS = f"""
 WITH {VISIBLE_ITEMS}
 SELECT i.id, i.title, i.note, i.description,
@@ -25,6 +28,19 @@ SELECT i.id, i.title, i.note, i.description,
                  WHERE s.item_id = i.id HAVING count(DISTINCT s.canonical_url) = 1), '')
 FROM visible_items i ORDER BY i.id
 """
+
+
+def _reranker_files_present(directory):
+    # Provisioning verifies the hashes. A partial copy must not opt into
+    # the shortcut, which does not load the pair model itself.
+    try:
+        for name, (expected_size, _) in RERANKER_FILES.items():
+            info = (Path(directory) / name).stat()
+            if not S_ISREG(info.st_mode) or info.st_size != expected_size:
+                return False
+    except OSError:
+        return False
+    return True
 
 
 @timed("deep_total")
@@ -63,8 +79,8 @@ def find_deep_sources(filters, query, detail, limit, app_hits):
 
     # Token vectors represent the note, not a selected PDF/transcript passage.
     # Preserve the full candidate pools for details and exact phrases as well.
-    allow_shortcut = (not selected and not detail and not any(mark in query for mark in '"“”')
-                      and all((Path(settings.SEARCH_BGE_MODEL_DIR) / name).is_file() for name in RERANKER_FILES))
+    allow_shortcut = (not selected and not detail and _QUOTE_MARKS.isdisjoint(normalize_query(query))
+                      and _reranker_files_present(settings.SEARCH_BGE_MODEL_DIR))
     ranked = rank_deep_context(query, documents, get_orders=orders, allow_shortcut=allow_shortcut,
                                dense_scores=signals.dense_scores, token_ranker=signals.token_ranker,
                                score_pairs=reranking.score_passages)

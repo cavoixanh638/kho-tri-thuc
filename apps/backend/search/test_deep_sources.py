@@ -112,10 +112,22 @@ class DeepSourceApiTests(TestCase):
             path = incomplete / name
             path.parent.mkdir(exist_ok=True)
             path.touch()
+        with patch("search.reranking.score_passages", return_value=None):
+            truncated = self.request(other_sources="true")
+            self.assertEqual(truncated["ranking"], "local_lexical")
+        # Model calls are mocked. Use small fixtures with the declared sizes.
+        fixtures = {name: (1, "") for name in RERANKER_FILES}
+        self.enterContext(patch("search.deep_sources.RERANKER_FILES", fixtures))
+        for name in fixtures:
+            (incomplete / name).write_bytes(b"x")
         with patch("search.deep_sources.rank_deep_context", wraps=rank_deep_context) as rank:
-            for options in ({"q": "“vườn bách thảo”"}, {"detail": "hoa lan"}):
-                self.request(other_sources="true", **options)
-                self.assertFalse(rank.call_args.kwargs["allow_shortcut"])
+            for options in ({"q": '"vườn bách thảo"'}, {"q": "“vườn bách thảo”"}, {"q": "«vườn bách thảo»"},
+                            {"q": "＂vườn bách thảo＂"}, {"detail": "hoa lan"}):
+                with self.subTest(options=options):
+                    rank.reset_mock()
+                    self.request(other_sources="true", **options)
+                    rank.assert_called_once()
+                    self.assertFalse(rank.call_args.kwargs["allow_shortcut"])
         self.mutate = lambda: Item.objects.filter(pk=first.pk).update(deleted_at=timezone.now())
         with patch("search.deep_qlvb.retrieval_order") as wide, patch("search.reranking.score_passages") as pairs:
             page = self.request(other_sources="true")
