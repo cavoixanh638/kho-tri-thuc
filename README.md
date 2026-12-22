@@ -10,7 +10,7 @@ Nhập từ khóa để tìm trong thư viện trên máy. Nếu chưa thấy m�
 
 Khi đã có mô hình trên máy, tiến trình nền chuẩn bị dữ liệu tìm sâu sau khi lưu. Nếu thông tin nằm trong tệp, hãy xem vị trí cạnh đoạn trích rồi mở ghi chú để kiểm tra. [Cách bật hoặc tắt tính trước](docs/operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu)
 
-**Tìm đúng nguồn đến đâu?** Trong lần đo tìm sâu ngày 20/12 trên bộ thử công khai, bấm **Tìm nguồn khác** đưa đúng ghi chú lên đầu ở 872/940 câu có tài liệu và vào năm mục đầu ở 920/940 câu. Cả 60 câu đã rút nguồn vẫn có gợi ý. Hãy mở ghi chú để xác nhận nội dung. [So sánh từng câu với QLVB](evals/deep-start/DOI_CHIEU_QLVB.md) · [Thời gian chờ](evals/deep-start/README.md)
+**Tìm đúng nguồn đến đâu?** Trong [lần kiểm tra đủ 1.000 câu sau PR #118](evals/deep-start/README.md) ngày 21/12, bấm **Tìm nguồn khác** đưa đúng ghi chú lên đầu ở 872/940 câu có tài liệu và vào năm mục đầu ở 920/940 câu (97,87%). Không thêm hoặc mất câu nào so với lần trước. Cả 60 câu đã rút nguồn vẫn có gợi ý. Hãy mở ghi chú để xác nhận nội dung. [So sánh từng câu với QLVB](evals/deep-start/DOI_CHIEU_QLVB.md) · [Thời gian chờ](evals/deep-start/README.md)
 
 ## Các lần thử trước
 
