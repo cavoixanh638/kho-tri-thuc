@@ -1,6 +1,7 @@
 """Pure runner checks; run with python -m unittest discover -s evals/deep-start."""
+import json
 import unittest
-from protocol import cold_summary, compare_quality, digest, latency, retrieval_fixture
+from protocol import cold_summary, compare_quality, digest, latency, reference_rows, retrieval_fixture
 
 
 def fixture():
@@ -40,6 +41,42 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(result["cold_stages"]["load"]["processes_with_stage"], 1)
         self.assertEqual(result["cold_stages"]["load"]["processes"], 2)
         self.assertEqual(result["cold_stages"]["load"]["exclusive_ms"]["median_ms"], 3)
+
+    def test_reference_must_match_published_order_and_production_arm(self):
+        _, baseline = fixture()
+        header = {"type": "g05-quality-v1", "arm": "default"}
+        rows = [dict(row) for row in baseline]
+
+        def read():
+            return reference_rows("\n".join(map(json.dumps, [header, *rows])).encode(), baseline)
+
+        self.assertEqual(read(), baseline)
+        header["arm"] = "basic"
+        with self.assertRaises(ValueError):
+            read()
+        header["arm"] = "default"
+        rows[1]["button"] = []
+        with self.assertRaises(ValueError):
+            read()
+        rows.pop()
+        with self.assertRaises(ValueError):
+            read()
+
+    def test_notices_are_separate_from_recall_and_no_answers_are_protected(self):
+        cases, baseline = fixture()
+        trial = [dict(row) for row in baseline]
+        for i in (25, 920, 940):
+            trial[i]["evidence_status"] = "insufficient"
+        result = compare_quality(cases, baseline, trial, baseline)
+        self.assertTrue(result["quality_gate"])
+        self.assertEqual(result["candidate"]["warned_withheld"], 1)
+        self.assertEqual(result["candidate"]["warned_available"], 2)
+        self.assertEqual(result["candidate"]["warned_found"], 1)
+        trial[1]["evidence_status"] = "insufficient"
+        self.assertFalse(compare_quality(cases, baseline, trial, baseline)["quality_gate"])
+        trial[2]["evidence_status"] = "unknown"
+        with self.assertRaises(ValueError):
+            compare_quality(cases, baseline, trial, baseline)
 
     def test_quality_gate_and_deltas(self):
         cases, baseline = fixture()

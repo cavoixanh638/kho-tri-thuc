@@ -12,7 +12,9 @@ from django.utils import timezone
 from catalog.models import Item, ItemTag, Source, Tag
 
 from .deep_lexical import DeepDocument
+from .deep_ranking import rank_deep_context
 from .deep_qlvb import document_inputs, retrieval_order
+from .prepare_bge import MODEL_FILES as RERANKER_FILES
 from .services import SearchFilters
 
 
@@ -75,6 +77,55 @@ class DeepSourceApiTests(TestCase):
         self.mutate = lambda: Item.objects.filter(pk=note.pk).update(deleted_at=timezone.now())
         self.assertEqual(self.request(other_sources="true", **scope)["results"], [])
 
+    def test_weak_evidence_is_advisory_and_specific_to_the_verified_page(self):
+        for i in range(6):
+            self.item(f"Biển đảo {i}", note="Tàu cá đã về bến.")
+        with patch("search.reranking.score_passages", side_effect=lambda q, rows: [-12.] * len(rows)):
+            page = self.request(other_sources="true")
+            self.assertEqual(page["evidence_status"], "insufficient")
+            self.assertEqual(len(page["results"]), 5)
+            self.assertNotIn("evidence_status", self.request())
+            self.assertNotIn("evidence_status", self.request(other_sources="true", detail="tàu cá"))
+            self.mutate = lambda: Item.objects.filter(owner=self.owner).update(deleted_at=timezone.now())
+            gone = self.request(other_sources="true")
+            self.assertEqual(gone["results"], [])
+            self.assertNotIn("evidence_status", gone)
+
+    def test_shortcut_never_skips_visibility_check_and_preserves_detail_and_phrase_pools(self):
+        first = self.item("Vườn bách thảo", note="Vườn bách thảo có hoa lan.")
+        for i in range(6):
+            self.item(f"Biển đảo {i}", note="Tàu về bến.")
+
+        def strong(query, documents, **options):
+            signals = self.signals(query, documents, **options)
+            signals.dense_scores = {d.id: .99 if d.id == str(first.pk) else .01 for d in documents}
+            return signals
+
+        self.features.side_effect = strong
+        incomplete = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(self.settings(SEARCH_BGE_MODEL_DIR=str(incomplete)))
+        with patch("search.reranking.score_passages", return_value=None):
+            fallback = self.request(other_sources="true")
+            self.assertEqual(fallback["ranking"], "local_lexical")
+            self.assertNotIn("evidence_status", fallback)
+        for name in RERANKER_FILES:
+            path = incomplete / name
+            path.parent.mkdir(exist_ok=True)
+            path.touch()
+        with patch("search.deep_sources.rank_deep_context", wraps=rank_deep_context) as rank:
+            for options in ({"q": "“vườn bách thảo”"}, {"detail": "hoa lan"}):
+                self.request(other_sources="true", **options)
+                self.assertFalse(rank.call_args.kwargs["allow_shortcut"])
+        self.mutate = lambda: Item.objects.filter(pk=first.pk).update(deleted_at=timezone.now())
+        with patch("search.deep_qlvb.retrieval_order") as wide, patch("search.reranking.score_passages") as pairs:
+            page = self.request(other_sources="true")
+        self.assertEqual(page["ranking"], "deep_context")
+        self.assertNotIn("evidence_status", page)
+        self.assertEqual(len(page["results"]), 4)
+        self.assertNotIn(str(first.pk), [hit["item_id"] for hit in page["results"]])
+        wide.assert_not_called()
+        pairs.assert_not_called()
+
     def test_detail_keeps_a_source_from_outside_the_original_five(self):
         notes = [self.item(f"Tư liệu {i}", note="Vườn lan bên hồ") for i in range(9)]
         page = self.request(other_sources="true", q="vườn lan")
@@ -93,6 +144,7 @@ class DeepSourceApiTests(TestCase):
         self.features.side_effect = lambda *args, **kwargs: None
         page = self.request(other_sources="true")
         self.assertIn(page["ranking"], {"local_bge", "local_lexical"})
+        self.assertNotIn("evidence_status", page)
         self.assertTrue(page["results"])
         self.features.reset_mock()
         tag = Tag.objects.create(owner=self.owner, name="Nhãn trống")

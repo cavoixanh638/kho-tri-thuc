@@ -64,6 +64,11 @@ class SearchPage:
     quote_check: quote_reader.QuoteCheck | None = None
 
 
+@dataclass(frozen=True)
+class DeepSearchPage(SearchPage):
+    evidence_status: Literal["insufficient"] | None = None
+
+
 class SearchService:
     def search(
         self,

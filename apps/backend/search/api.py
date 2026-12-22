@@ -1,5 +1,6 @@
 import math
 from dataclasses import asdict
+from typing import Literal
 from uuid import UUID
 
 from ninja import Router, Schema, Status
@@ -8,7 +9,7 @@ from ninja.security import django_auth
 from catalog.models import Item
 
 from .quote_reader import QuoteCheck, Verification
-from .services import MAX_PAGE_SIZE, SearchCursor, SearchFilters, SearchService
+from .services import MAX_PAGE_SIZE, DeepSearchPage, SearchCursor, SearchFilters, SearchService
 
 router = Router(tags=["Search"], auth=django_auth)
 
@@ -40,6 +41,7 @@ class Page(Schema):
     can_expand: bool = False
     ranking: str = "lexical"
     quote_check: QuoteCheck | None = None
+    evidence_status: Literal["insufficient"] | None = None
 
 
 class Error(Schema):
@@ -137,6 +139,8 @@ def search(
             "match_kind": page.match_kind,
             "can_expand": page.can_expand,
             "ranking": page.ranking,
+            **({"evidence_status": page.evidence_status}
+               if isinstance(page, DeepSearchPage) and page.evidence_status else {}),
             **({"quote_check": asdict(page.quote_check)} if page.quote_check is not None else {}),
         }
     except (ValueError, UnicodeError):

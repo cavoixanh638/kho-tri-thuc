@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import asdict, replace
+from functools import cache
 from math import sqrt
 
 from django.db import connection
@@ -122,10 +123,15 @@ def find_other_sources(service, filters, original_query, detail, limit):
     if not any(character.isalnum() for character in query):
         return page
     detail = normalize_query(detail)
-    app = service.search(filters, original_query, limit=PRIOR_DEPTH, expand=True, verify_quotes=False).hits
-    deep = find_deep_sources(filters, original_query.strip(), detail, limit, app)
+
+    @cache
+    def app_hits():
+        return service.search(filters, original_query, limit=PRIOR_DEPTH, expand=True, verify_quotes=False).hits
+
+    deep = find_deep_sources(filters, original_query.strip(), detail, limit, app_hits)
     if deep is not None:
         return deep
+    app = app_hits()
     extras = detail_hits(filters, detail)
     broad = _broader_hits(filters, query)
     primary_ids = list(dict.fromkeys(
