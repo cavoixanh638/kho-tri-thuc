@@ -28,7 +28,7 @@ Bốn tệp nhỏ dùng để kiểm tra cấu trúc và tọa độ. Tất cả
 | DOCX | Thời điểm hái cà phê | Đúng tệp, đề mục “Lịch thu hoạch”, khối 4 |
 | Markdown | Nhạc cụ một dây | Đúng tệp, đề mục “Nhạc cụ” |
 
-Bốn ví dụ này xác nhận luồng đọc tệp hoạt động. Còn thiếu một tập tệp dài có người chấm độc lập để đo mức cải thiện khi sử dụng hằng ngày. Bộ 1.000 câu công khai dùng 940 ghi chú văn bản, không có đề mục khớp quy tắc tách mới. Đợt này chạy lại **tìm mặc định** trên toàn bộ 1.000 câu. Số **920/940** của nút tìm sâu thuộc [lần đo trước](DOI_CHIEU_QLVB.md). Cả 60 câu bị rút nguồn vẫn có gợi ý trong lần đo đó. Đừng xem thứ hạng là bằng chứng cho kết luận có hoặc không.
+Bốn ví dụ này xác nhận luồng đọc tệp hoạt động. Còn thiếu một tập tệp dài có người chấm độc lập để đo mức cải thiện khi sử dụng hằng ngày. Bộ 1.000 câu công khai dùng 940 ghi chú văn bản, không có đề mục khớp quy tắc tách mới. Sau khi gộp, đã [chạy lại đủ 1.000 câu](README.md) theo cả hai cách trên main. Tìm sâu giữ đúng 920/940 như [lần đo trước](DOI_CHIEU_QLVB.md). Cả 60 câu bị rút nguồn vẫn có gợi ý. Đừng xem thứ hạng là bằng chứng cho kết luận có hoặc không.
 
 ## Cách kiểm tra lại
 

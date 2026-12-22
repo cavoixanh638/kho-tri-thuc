@@ -1,0 +1,132 @@
+{
+  "app_commit": "e9733c010eefc67ea6b8a8f459844c663694b333",
+  "tree": "ccccbe8af04a179d4ed77487ce803d05e32dc5cf",
+  "app_sha256": "cac092f07d408f52507f4d043ddf5269ddfce956cc873895d7850452ba18c859",
+  "corpus_sha256": "55e801155d4da1c525283921560ba8d85237259a58c78ad3b98245353ec042ec",
+  "fixture_sha256": "9294d33ab9a853679173cf6548d0e418a057eee55d176f43586a04ee4a0279d8",
+  "reference_sha256": "b03a8c45f1ffed5841418d2592ce2bfd9d116edaebb97b37c487d5074594207e",
+  "published_receipt_sha256": "2f0a5f75585ae78e01f730f922b8be8c4765fb23781bba8b8dcbf9d7531811a3",
+  "harness_sha256": "eea8d540d8a45f93a9416aafbbda22016de2e7650b27571a732aacb7b2df8805",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.15",
+  "cpu_count": 12,
+  "runner_sha256": "3fbc43e38c61763bb4c6250af2f4e9d5bf599b9404367d55dd375ac7e81d6015",
+  "protocol_sha256": "98afa4af0b4eacf2fbcef43aa67dea34af13858c2b8dc0bcb9c9a4221b4e3953",
+  "isolation_sha256": "5fb9e036ae7b066c482a7a57b5f3a7a26721eccd851c9fd05c7c3e90a16e0ce6",
+  "lowbox_sha256": "d90fb786c8a5a765c9eeb4e3d007cef71f764ec18787bde5d4179a490efd35c5",
+  "started": "2026-12-21T03:36:40.531833+00:00",
+  "finished": "2026-12-21T05:49:47.472714+00:00",
+  "status": "MEASURED",
+  "journal_sha256": "75372368523ae34173cb16c8d35c25d11209139d1969e0f78809e66c3c609fa7",
+  "worker": {
+    "resumed": 0,
+    "latency": {
+      "default_ms": {
+        "n": 1000,
+        "min_ms": 48.73300000326708,
+        "median_ms": 964.9496500060195,
+        "p95_ms": 1582.532700005686,
+        "max_ms": 3901.817799982382
+      },
+      "button_ms": {
+        "n": 1000,
+        "min_ms": 626.7820000066422,
+        "median_ms": 5998.327799985418,
+        "p95_ms": 11855.146799993236,
+        "max_ms": 638651.6408000025
+      }
+    },
+    "memory_end": {
+      "rss_bytes": 2998149120,
+      "peak_rss_bytes": 3277561856
+    },
+    "startup": {
+      "ms": 1953.1691999873146,
+      "isolation_setup_ms": 3021.682699996745,
+      "rss_bytes": 75116544,
+      "peak_rss_bytes": 75800576,
+      "encoder_loaded": false,
+      "reranker_loaded": false
+    },
+    "arm": "default",
+    "mode": "quality",
+    "network_guard": "Windows AppContainer; zero capabilities; private PostgreSQL relay; Python audit"
+  },
+  "process_wall_s": 7948.62929360001,
+  "summary": {
+    "top1": {
+      "before": 872,
+      "now": 872,
+      "correct_no": 16,
+      "gains": 0,
+      "losses": 0,
+      "default": 378,
+      "same_order": 1000
+    },
+    "top3": {
+      "before": 906,
+      "now": 906,
+      "correct_no": 18,
+      "gains": 0,
+      "losses": 0,
+      "default": 389,
+      "same_order": 1000
+    },
+    "top5": {
+      "before": 920,
+      "now": 920,
+      "correct_no": 19,
+      "gains": 0,
+      "losses": 0,
+      "default": 392,
+      "same_order": 1000
+    },
+    "absent_shown": 60,
+    "ranking": {
+      "deep_context": 1000
+    },
+    "with_gold": 940,
+    "no": 19,
+    "absent": 60,
+    "first_button_ms": 638651.6408000025,
+    "rest_button_ms": {
+      "n": 999,
+      "min_ms": 626.7820000066422,
+      "median_ms": 5990.043699974194,
+      "p95_ms": 11855.146799993236,
+      "max_ms": 18631.372000003466
+    }
+  },
+  "comparison": {
+    "cases": 1000,
+    "historical": {
+      "with_source": 920,
+      "answer_no": 19,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "baseline": {
+      "with_source": 920,
+      "answer_no": 19,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "candidate": {
+      "with_source": 920,
+      "answer_no": 19,
+      "withheld_shown": 60,
+      "default_found": 392,
+      "default_lost": []
+    },
+    "default_full_equal": 1000,
+    "default_changed_ids": [],
+    "published_default_top5_changed_ids": [],
+    "gained_vs_live": [],
+    "lost_vs_live": [],
+    "gained_vs_published": [],
+    "lost_vs_published": [],
+    "quality_gate": true
+  }
+}

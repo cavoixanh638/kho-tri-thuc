@@ -1,10 +1,18 @@
 # HIỆN TRẠNG THỰC TẾ — KHO TRI THỨC
 
-## Tìm theo từng phần của tài liệu, ngày 21/12/2026
+## Sau khi gộp PR #118 ngày 21/12/2026
+
+[PR #118](https://github.com/cavoixanh638/kho-tri-thuc/pull/118) đã vào [main ở e9733c0](https://github.com/cavoixanh638/kho-tri-thuc/commit/e9733c010eefc67ea6b8a8f459844c663694b333). [GitHub Actions trên main](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50722281085) đạt 623 bài máy chủ, 371 bài giao diện, 13 luồng trình duyệt và 104 thao tác. Có 9 bài máy chủ bỏ qua theo điều kiện. Khôi phục vào cơ sở dữ liệu mới và đối chiếu nội dung thành công.
+
+**Đã chạy lại [đủ 1.000 câu ngoại tuyến](../evals/deep-start/README.md).** Trong 940 câu có nguồn, tìm sâu đưa đúng tài liệu lên đầu ở 872 câu và vào năm mục đầu ở 920 câu (97,87%). Không tìm thêm hoặc mất câu nào so với lần trước. Cả 19 câu có đáp án “Không” đều tìm được nguồn trong năm mục đầu. 60 câu đã rút nguồn vẫn có gợi ý. Thứ tự năm kết quả tìm sâu và toàn bộ trang tìm mặc định trùng bản đối chiếu trên cả 1.000 câu.
+
+Trung vị tìm sâu tăng từ 4,89 lên 6,00 giây. Trung vị tìm mặc định tăng từ 264 lên 965 ms. Cần đo xen kẽ hai phiên bản cùng điều kiện để xác định nguyên nhân. Lượt đầu trên kho chưa có chỉ mục gồm thời gian tạo véc-tơ cho 940 ghi chú. Bản Windows cá nhân chưa được cập nhật trong đợt kiểm tra này.
+
+## Tìm theo từng phần của tài liệu trước khi gộp, ngày 21/12/2026
 
 [PR #117](https://github.com/cavoixanh638/kho-tri-thuc/pull/117) đã vào [main ở a8b8757](https://github.com/cavoixanh638/kho-tri-thuc/commit/a8b87570eb94f1ab03ab5489ed61c0ffd7f09180). [Kiểm tra sau khi gộp](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50643737571) đã đạt. Các thay đổi tiếp theo dưới đây được kiểm tra trên [mã de67aaf](https://github.com/cavoixanh638/kho-tri-thuc/commit/de67aafc2d6ab4d8c7bea43eec3879337a5fda03) trong môi trường riêng. Chưa cập nhật ứng dụng Windows đang sử dụng.
 
-- **Giữ tìm mặc định.** Đối chiếu toàn bộ trang kết quả của 1.000 câu với nhật ký G05, không có trang nào thay đổi. Mốc tìm sâu 920/940 ở lần đo trước chưa được đo lại trên mã mới.
+- **Giữ tìm mặc định.** Đối chiếu toàn bộ trang kết quả của 1.000 câu với nhật ký G05, không có trang nào thay đổi. Lần chạy đủ 1.000 câu tìm sâu sau khi gộp được ghi ở đầu trang.
 - **Tạo véc-tơ sau khi lưu.** Khi máy có mô hình, [tiến trình riêng](operations/LOCAL_SETUP.md#tính-trước-sau-khi-lưu) chuẩn bị cả ghi chú và các phần văn bản đã trích. Có thể tắt tính trước, vẫn tìm được như cũ.
 - **Tìm nguồn khác.** Cả [bốn tệp thử với mô hình thật](../evals/deep-start/TIM_THEO_TUNG_PHAN.md) đều lên đầu đúng trang, mốc phụ đề hoặc đề mục. Đã kiểm tra thay tệp, sửa nội dung khi đang lập chỉ mục và ngăn bản xem trước web cũ ghi đè bản mới.
 - **Quy mô.** [Đo 500 câu trên 10.000 văn bản công khai](../evals/deep-scale/README.md). HNSW ở mức dò 160 giữ đủ 407 nguồn đúng trong năm kết quả đầu, mất 1,55 ms ở trung vị so với 1,42 ms của NumPy. Giữ quét trực tiếp. Ứng dụng không cần cài pgvector.

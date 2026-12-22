@@ -1,10 +1,48 @@
 # G05 · Đo thời gian và chất lượng khi bấm Tìm nguồn khác
 
+## Sau khi gộp PR #118 ngày 21/12/2026
+
+**Tìm nguồn khác vẫn tìm được đúng nguồn trong năm mục đầu ở 920/940 câu (97,87%).** Giữ nguyên 20 câu chưa tìm thấy. Danh sách tối đa năm mã ghi chú, kể cả thứ tự, trùng bản trước ở cả 1.000 câu. Tìm mặc định giữ nguyên cả 1.000 trang kết quả theo dấu kiểm tra toàn trang.
+
+[Mã đã đo trên main](https://github.com/cavoixanh638/kho-tri-thuc/commit/e9733c010eefc67ea6b8a8f459844c663694b333) · [Số liệu tổng hợp](ket-qua-20261221.json) · [Đối chiếu lần trước](ket-qua-20261220.json) · [Kiểm tra sau khi gộp](https://github.com/cavoixanh638/kho-tri-thuc/actions/runs/50722281085)
+
+| Vị trí của nguồn gốc | Tìm mặc định | Tìm sâu trước #118 | Tìm sâu sau #118 | Tìm thêm / mất so với lần trước |
+| --- | ---: | ---: | ---: | ---: |
+| Đầu tiên | 378/940 | 872/940 | 872/940 | 0 / 0 |
+| Trong 3 mục đầu | 389/940 | 906/940 | 906/940 | 0 / 0 |
+| Trong 5 mục đầu | 392/940 | 920/940 | 920/940 | 0 / 0 |
+
+- So với tìm mặc định trên cùng phiên bản, tìm sâu giữ đủ 392 câu đã tìm được nguồn, thêm 528 câu.
+- Có 19 câu mà tài liệu trả lời “Không”. Tìm sâu đưa đúng nguồn lên đầu ở 16 câu, vào ba mục đầu ở 18 câu và vào năm mục đầu ở cả 19 câu.
+- Ở nhóm 60 câu đã chủ động rút nguồn, tìm sâu vẫn gợi ý cho cả 60 câu. Nhóm này nằm ngoài mẫu số 940. Tỷ lệ 97,87% đo khả năng đưa tài liệu gốc vào danh sách, chưa đo khả năng tự trả lời hay nhận biết kho thiếu bằng chứng.
+
+### Thời gian chờ
+
+| Thao tác | Lần trước | Sau #118 |
+| --- | ---: | ---: |
+| Lượt tìm sâu đầu tiên khi chưa có chỉ mục | 11 phút 19,4 giây | 10 phút 38,7 giây |
+| Trung vị tìm sâu, 1.000 lượt | 4,89 giây | 6,00 giây |
+| Mốc 95% tìm sâu | 10,40 giây | 11,86 giây |
+| Trung vị tìm mặc định | 264 ms | 965 ms |
+| Mốc 95% tìm mặc định | 317 ms | 1.583 ms |
+
+Lượt đầu bao gồm nạp mô hình và tính véc-tơ cho cả 940 ghi chú. Trong 999 lượt tiếp theo, trung vị tìm sâu là 5,99 giây. Hai lần đo chạy ở hai thời điểm khác nhau. Chưa đủ dữ liệu để quy phần chậm hơn cho bản sửa. Muốn tách nguyên nhân, cần đo hai phiên bản luân phiên trên cùng máy với cùng tải và cùng trạng thái bộ nhớ đệm.
+
+### Cách đối chiếu
+
+Chạy trên Windows 11, Python 3.13.15 và PostgreSQL 18 tạm. Dùng [tiến trình G05](benchmark.py) của bản đã gộp, trong Windows AppContainer bị chặn mạng. Tiến trình chỉ có kết nối riêng đến cơ sở dữ liệu thử. Dùng 940 ghi chú, 658 đường dẫn và 1.000 câu hỏi gốc đã cố định. Dữ liệu chấm điểm được giữ riêng. Mỗi câu gọi tìm mặc định rồi gọi `SearchService.search` với `other_sources=True` và giới hạn năm nguồn. Cả 1.000 lượt đều dùng `deep_context`, không có lượt dùng phương án dự phòng. Không gọi API trả phí.
+
+Lần này chỉ chạy cấu hình ứng dụng, từ đầu với thư mục đệm trống. Để kiểm tra lại, dùng lệnh có `--corpus` trong phần hướng dẫn bên dưới và lấy tệp `.default.jsonl` của cấu hình ứng dụng. Trường `button` trong tệp này là danh sách tìm sâu. Trường `default` là năm mục đầu của tìm mặc định. Lệnh đầy đủ còn chạy thêm cấu hình thí nghiệm `basic`. Dùng [cách chấm G05](protocol.py) để so cùng mã câu, nguồn được chấp nhận, thứ tự và `default_digest`. Tệp JSON công khai chứa số liệu tổng hợp cùng SHA-256 của dữ liệu và nhật ký đối chiếu.
+
+Phép thử này đo dịch vụ tìm kiếm khi tự tạo chỉ mục ở lần bấm đầu. [Thử nghiệm đã tính trước và tìm theo từng phần của tệp](TIM_THEO_TUNG_PHAN.md) dùng dữ liệu riêng. Bộ 940 ghi chú văn bản chưa kiểm tra độ chính xác khi tìm trong những tệp dài nhiều trang.
+
+## So sánh hai cấu hình ngày 19–20/12/2026
+
 **Giữ cấu hình hiện tại.** Hai cấu hình cho cùng danh sách, đúng cùng thứ tự trong cả 1.000 câu. Thay mức tối ưu của ONNX Runtime sang `ORT_ENABLE_BASIC` chưa giúp mở lần đầu nhanh hơn. Thay đổi trong ứng dụng chỉ phục vụ đo khi bật chế độ thử. Không nạp mô hình khi khởi động và không thay tìm kiếm mặc định.
 
 [Đối chiếu với QLVB theo từng câu](DOI_CHIEU_QLVB.md) cho biết người dùng tìm thêm và mất những nguồn nào khi chỉ xem một, ba hoặc năm mục. Phép đo G05 dưới đây so hai cấu hình của Kho Tri Thức.
 
-## Đo ngoại tuyến trên 940 ghi chú ngày 19–20/12/2026
+### Đo ngoại tuyến trên 940 ghi chú ngày 19–20/12/2026
 
 Đã chạy [mã tìm kiếm và công cụ tại dc9cdb4](https://github.com/cavoixanh638/kho-tri-thuc/commit/dc9cdb47c3744a724f2a67eafbc1b5530fde93cc) trên Windows 11 với PostgreSQL 18 tạm. Chạy lần lượt cấu hình mặc định rồi cấu hình thử. Mỗi cấu hình dùng một tiến trình mới và thư mục chỉ mục riêng, bắt đầu trống. Đo qua `SearchService` trong tiến trình tìm. Lượt thử này không bao gồm thời gian hiển thị trên trình duyệt hay mở từng ghi chú.
 
